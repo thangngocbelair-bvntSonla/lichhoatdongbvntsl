@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v29.3)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v29.4)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1256,15 +1256,20 @@
         import { getFirestore, collection, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js';
 
         const firebaseConfig = {
-            apiKey: 'AIzaSyBoP2hW7sbLAEQrUnLTLdeXjmdtDkLjD-o',
-            authDomain: 'kehoach-hanhdong-ad.firebaseapp.com',
-            projectId: 'kehoach-hanhdong-ad',
-            storageBucket: 'kehoach-hanhdong-ad.firebasestorage.app',
-            messagingSenderId: '989994115036',
-            appId: '1:989994115036:web:69f3acfdbb7f46b3eaf919',
-            measurementId: 'G-P12TEMD5NG'
+            apiKey: 'AIzaSyAsba2NY5OU-on1rRt7NzzRJG6kj3Tx9UQ',
+            authDomain: 'lichhoatdongbvntsl.firebaseapp.com',
+            projectId: 'lichhoatdongbvntsl',
+            storageBucket: 'lichhoatdongbvntsl.firebasestorage.app',
+            messagingSenderId: '145505283323',
+            appId: '1:145505283323:web:e7decf27ed83598dc8945e',
+            measurementId: 'G-LKWY6DG22V'
         };
+        const hasCustomFirebaseConfig = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
         try {
+            if (!hasCustomFirebaseConfig) {
+                window.firebaseConfigPending = true;
+                throw new Error('FIREBASE_CONFIG_PENDING_LICHHOATDONGBVNTSL');
+            }
             const firebaseApp = initializeApp(firebaseConfig);
             const auth = getAuth(firebaseApp);
             const db = getFirestore(firebaseApp);
@@ -1344,7 +1349,7 @@
             setInterval(updateVietnamClock, 1000);
             initializeFirebaseConnection();
             window.addEventListener('firebase-workspace-ready', initializeFirebaseConnection);
-            window.addEventListener('firebase-workspace-error', () => setFirebaseStatus('Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.'));
+            window.addEventListener('firebase-workspace-error', () => setFirebaseStatus(window.firebaseConfigPending ? 'Chờ dán cấu hình Firebase dự án lichhoatdongbvntsl (Đang lưu cục bộ)' : 'Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.'));
             document.addEventListener('click', function(event) {
                 const wrapper = document.getElementById('utilityMenuWrapper');
                 if (wrapper && !wrapper.contains(event.target)) closeUtilityMenu();
@@ -1559,7 +1564,12 @@
         let backgroundFirebaseAttempted = false;
 
         async function ensureBackgroundFirebaseSync(forceRetry = false) {
-            if (!window.firebaseWorkspace) return;
+            if (!window.firebaseWorkspace) {
+                if (window.firebaseConfigPending) {
+                    setFirebaseStatus('Lưu cục bộ · Chờ cấu hình lichhoatdongbvntsl');
+                }
+                return;
+            }
             if (firebaseCurrentUser) {
                 if (!firebaseInitialSyncComplete) startFirebaseActivitySync(true);
                 return;
@@ -1574,9 +1584,9 @@
             } catch (error) {
                 console.warn('Background anonymous Firebase sync skipped:', error && error.code);
                 if (error && (error.code === 'auth/admin-restricted-operation' || error.code === 'auth/operation-not-allowed')) {
-                    setFirebaseStatus('Lưu cục bộ (Bật Anonymous Auth trên Firebase để tự đồng bộ)');
+                    setFirebaseStatus('Lưu cục bộ (Bật Anonymous Auth trên lichhoatdongbvntsl để tự đồng bộ)');
                 } else {
-                    setFirebaseStatus('Đang lưu cục bộ (mạng yếu)');
+                    setFirebaseStatus('Đang lưu cục bộ');
                 }
             }
         }
