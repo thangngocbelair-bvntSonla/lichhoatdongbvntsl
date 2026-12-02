@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bvnt-schedule-v29-2';
+const CACHE_NAME = 'bvnt-schedule-v29-3';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
