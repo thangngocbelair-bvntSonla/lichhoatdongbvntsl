@@ -874,11 +874,28 @@
                     </div>
                     <div class="pt-1 sm:pt-4">
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl w-full">
-                            <input type="checkbox" id="actJfwRequested" class="w-4 h-4 accent-rose-600 rounded">
-                            <span class="text-xs font-extrabold text-rose-800">🚩 Đề xuất hỗ trợ (TN / TB / AD)</span>
+                            <input type="checkbox" id="actJfwRequested" onchange="toggleJfwTargetSelectors()" class="w-4 h-4 accent-rose-600 rounded">
+                            <span id="actJfwToggleLabel" class="text-xs font-extrabold text-rose-800">🚩 Đề xuất hỗ trợ (JFW)</span>
                         </label>
                     </div>
-                    <div id="actJfwFeedbackPreview" class="sm:col-span-2 hidden p-2.5 rounded-xl border text-xs"></div>
+                    <div id="actJfwTargetsContainer" class="sm:col-span-2 hidden p-2.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                        <p class="text-[11px] font-extrabold text-rose-900">Chọn cấp quản lý nhờ hỗ trợ (có thể chọn nhiều cấp):</p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label id="jfwTargetLabelTN" class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-white border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-gray-800">
+                                <input type="checkbox" id="jfwTargetTN" class="w-3.5 h-3.5 accent-rose-600 rounded">
+                                <span>Trưởng Nhóm (TN)</span>
+                            </label>
+                            <label id="jfwTargetLabelTB" class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-white border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-gray-800">
+                                <input type="checkbox" id="jfwTargetTB" class="w-3.5 h-3.5 accent-rose-600 rounded">
+                                <span>Trưởng Ban (TB)</span>
+                            </label>
+                            <label id="jfwTargetLabelAD" class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-white border border-rose-200 px-2.5 py-1.5 rounded-lg text-xs font-bold text-gray-800">
+                                <input type="checkbox" id="jfwTargetAD" class="w-3.5 h-3.5 accent-rose-600 rounded">
+                                <span>AD Khu vực</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="actJfwFeedbackPreview" class="sm:col-span-2 hidden p-2.5 rounded-xl border text-xs space-y-1.5"></div>
                     <div id="actOwnerInfoBanner" class="sm:col-span-2 text-[11px] text-gray-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-200/80"></div>
                 </div>
 
@@ -3286,9 +3303,12 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const actBvln = document.getElementById('actActBvln').value;
             const visibilityScope = document.getElementById('actVisibilityScope').value;
             const jfwRequested = document.getElementById('actJfwRequested').checked;
-
             const existing = id ? activities.find(a => String(a.id) === String(id)) : null;
             const user = getCurrentUser();
+            const jfwTargets = jfwRequested ? collectJfwTargetsForUser(user, existing) : [];
+            const normalizedResponses = jfwRequested ? buildNormalizedJfwResponses(existing) : { TN: null, TB: null, AD: null };
+            const acceptedEntry = getPrimaryAcceptedJfwEntry(normalizedResponses, existing, jfwRequested);
+
             const ownerCode = existing?.ownerCode || user.code;
             const ownerName = existing?.ownerName || user.name;
             const ownerRole = existing?.ownerRole || user.role;
@@ -3304,9 +3324,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 updatedAt: new Date().toISOString(),
                 ownerCode, ownerName, ownerRole, banCode, banName, nhomCode, nhomName,
                 visibilityScope: effectiveVisibilityScope, jfwRequested,
-                jfwConfirmedBy: jfwRequested ? (existing?.jfwConfirmedBy || '') : '',
-                jfwConfirmedByCode: jfwRequested ? (existing?.jfwConfirmedByCode || '') : '',
-                jfwResponseStatus: jfwRequested ? (existing?.jfwResponseStatus || (existing?.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING')) : '',
+                jfwTargets,
+                jfwResponses: normalizedResponses,
+                jfwConfirmedBy: acceptedEntry ? acceptedEntry.responderName : '',
+                jfwConfirmedByCode: acceptedEntry ? acceptedEntry.responderCode : '',
+                jfwResponseStatus: jfwRequested ? (acceptedEntry ? 'ACCEPTED' : (existing?.jfwResponseStatus || 'PENDING')) : '',
                 jfwResponseNote: jfwRequested ? (existing?.jfwResponseNote || '') : '',
                 jfwRespondedBy: jfwRequested ? (existing?.jfwRespondedBy || '') : '',
                 jfwRespondedAt: jfwRequested ? (existing?.jfwRespondedAt || '') : '',
@@ -3384,6 +3406,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
             document.getElementById('actJfwRequested').checked = Boolean(item.jfwRequested);
             configureModalForCurrentUser(item);
+            applyJfwTargetsToForm(item, getCurrentUser());
             if (item.visibilityScope) document.getElementById('actVisibilityScope').value = item.visibilityScope;
             document.getElementById('modalTitle').innerText = getCurrentUser().role === 'TVV' ? 'Cập nhật lịch hoạt động' : 'Cập nhật Lịch & Kết quả';
             toggleSpecialFields();
@@ -4313,9 +4336,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 if (hierarchyScopeMode === 'MINE') {
                     const myCodeUpper = String(user.code || '').toUpperCase();
                     const isMine = String(act.ownerCode || '').toUpperCase() === myCodeUpper;
-                    const isAcceptedJfwForMe = Boolean(act.jfwRequested) &&
-                        (act.jfwResponseStatus === 'ACCEPTED' || Boolean(act.jfwConfirmedBy)) &&
-                        String(act.jfwConfirmedByCode || '').toUpperCase() === myCodeUpper;
+                    const isAcceptedJfwForMe = isJfwAcceptedByUser(act, user);
                     if (!isMine && !isAcceptedJfwForMe) return false;
                 } else if (hierarchyScopeMode === 'SHARED') {
                     if (scope === 'PERSONAL') return false;
@@ -4550,23 +4571,13 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 document.getElementById('specialFields')?.classList.add('hidden');
             }
 
+            setupJfwTargetOptionsForRole(user, existingItem);
             const fbPreview = document.getElementById('actJfwFeedbackPreview');
             if (fbPreview) {
                 if (existingItem && existingItem.jfwRequested) {
-                    const status = existingItem.jfwResponseStatus || (existingItem.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING');
-                    const responder = existingItem.jfwRespondedBy || existingItem.jfwConfirmedBy || '';
-                    const note = existingItem.jfwResponseNote || '';
                     fbPreview.classList.remove('hidden');
-                    if (status === 'ACCEPTED') {
-                        fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs text-emerald-900 space-y-1';
-                        fbPreview.innerHTML = `<div class="font-extrabold">✅ ${escapeHtml(responder || 'Quản lý')} đã đồng ý tham dự hỗ trợ (JFW)</div>${note ? `<div>Phản hồi: <em>"${escapeHtml(note)}"</em></div>` : ''}`;
-                    } else if (status === 'DECLINED') {
-                        fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-slate-300 bg-slate-100 text-xs text-slate-800 space-y-1';
-                        fbPreview.innerHTML = `<div class="font-extrabold">❌ ${escapeHtml(responder || 'Quản lý')} phản hồi chưa thu xếp được</div>${note ? `<div>Lý do / Ghi chú: <em>"${escapeHtml(note)}"</em></div>` : ''}`;
-                    } else {
-                        fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900';
-                        fbPreview.innerHTML = `<div class="font-bold">⏳ Đã gửi đề xuất hỗ trợ — đang chờ TN / TB / AD phản hồi.</div>`;
-                    }
+                    fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-bvblue-200 bg-bvblue-50/50 text-xs text-gray-800 space-y-1.5';
+                    fbPreview.innerHTML = renderPerTierJfwResponsesHtml(existingItem);
                 } else {
                     fbPreview.classList.add('hidden');
                     fbPreview.innerHTML = '';
@@ -4590,7 +4601,162 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             _baseToggleSpecialFields();
         };
 
-        // Read-only detail modal, 2-way JFW Feedback & Notification Engine
+        // Read-only detail modal, Per-Tier JFW Feedback (TN / TB / AD) & Notification Engine
+        function getAllowedJfwTargetsForCreatorRole(creatorRole) {
+            if (creatorRole === 'TVV') return ['TN', 'TB', 'AD'];
+            if (creatorRole === 'TN') return ['TB', 'AD'];
+            if (creatorRole === 'TB') return ['AD'];
+            return [];
+        }
+
+        function setupJfwTargetOptionsForRole(user, existingItem) {
+            const toggleLabel = document.getElementById('actJfwToggleLabel');
+            const allowed = getAllowedJfwTargetsForCreatorRole(user.role);
+            const lblTN = document.getElementById('jfwTargetLabelTN');
+            const lblTB = document.getElementById('jfwTargetLabelTB');
+            const lblAD = document.getElementById('jfwTargetLabelAD');
+
+            if (toggleLabel) {
+                if (user.role === 'TVV') toggleLabel.innerText = '🚩 Đề xuất hỗ trợ (chọn TN / TB / AD)';
+                else if (user.role === 'TN') toggleLabel.innerText = '🚩 Đề xuất hỗ trợ (chọn TB / AD)';
+                else if (user.role === 'TB') toggleLabel.innerText = '🚩 Đề xuất hỗ trợ (chọn AD)';
+                else toggleLabel.innerText = '🚩 Đề xuất hỗ trợ (JFW)';
+            }
+
+            if (lblTN) lblTN.classList.toggle('hidden', !allowed.includes('TN'));
+            if (lblTB) lblTB.classList.toggle('hidden', !allowed.includes('TB'));
+            if (lblAD) lblAD.classList.toggle('hidden', !allowed.includes('AD'));
+
+            applyJfwTargetsToForm(existingItem, user);
+        }
+
+        function applyJfwTargetsToForm(existingItem, user) {
+            const allowed = getAllowedJfwTargetsForCreatorRole(user.role);
+            const savedTargets = Array.isArray(existingItem?.jfwTargets) && existingItem.jfwTargets.length
+                ? existingItem.jfwTargets.map(t => String(t).toUpperCase())
+                : allowed;
+
+            const cbTN = document.getElementById('jfwTargetTN');
+            const cbTB = document.getElementById('jfwTargetTB');
+            const cbAD = document.getElementById('jfwTargetAD');
+
+            if (cbTN) cbTN.checked = allowed.includes('TN') && savedTargets.includes('TN');
+            if (cbTB) cbTB.checked = allowed.includes('TB') && savedTargets.includes('TB');
+            if (cbAD) cbAD.checked = allowed.includes('AD') && savedTargets.includes('AD');
+
+            toggleJfwTargetSelectors();
+        }
+
+        function toggleJfwTargetSelectors() {
+            const checkedMain = Boolean(document.getElementById('actJfwRequested')?.checked);
+            const user = getCurrentUser();
+            const allowed = user ? getAllowedJfwTargetsForCreatorRole(user.role) : [];
+            const box = document.getElementById('actJfwTargetsContainer');
+            if (!box) return;
+            box.classList.toggle('hidden', !(checkedMain && allowed.length > 0));
+        }
+
+        function collectJfwTargetsForUser(user, existingItem) {
+            const allowed = getAllowedJfwTargetsForCreatorRole(user.role);
+            if (!allowed.length) return [];
+            const picks = [];
+            if (allowed.includes('TN') && document.getElementById('jfwTargetTN')?.checked) picks.push('TN');
+            if (allowed.includes('TB') && document.getElementById('jfwTargetTB')?.checked) picks.push('TB');
+            if (allowed.includes('AD') && document.getElementById('jfwTargetAD')?.checked) picks.push('AD');
+            if (picks.length > 0) return picks;
+            if (Array.isArray(existingItem?.jfwTargets) && existingItem.jfwTargets.length) {
+                return existingItem.jfwTargets.map(t => String(t).toUpperCase()).filter(t => allowed.includes(t));
+            }
+            return [allowed[0]];
+        }
+
+        function buildNormalizedJfwResponses(existingItem) {
+            const base = { TN: null, TB: null, AD: null };
+            const rawMap = (existingItem && typeof existingItem.jfwResponses === 'object' && existingItem.jfwResponses) ? existingItem.jfwResponses : {};
+            ['TN', 'TB', 'AD'].forEach(tier => {
+                if (rawMap[tier] && typeof rawMap[tier] === 'object') {
+                    base[tier] = { ...rawMap[tier] };
+                }
+            });
+            // Backfill legacy single-response fields into the responder's tier if jfwResponses wasn't populated yet
+            if (!base.TN && !base.TB && !base.AD && (existingItem?.jfwConfirmedBy || existingItem?.jfwRespondedBy)) {
+                const label = String(existingItem.jfwRespondedBy || existingItem.jfwConfirmedBy || '');
+                const inferredTier = label.startsWith('AD ') ? 'AD' : label.startsWith('TB ') ? 'TB' : label.startsWith('TN ') ? 'TN' : 'AD';
+                base[inferredTier] = {
+                    status: existingItem.jfwResponseStatus || (existingItem.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING'),
+                    note: existingItem.jfwResponseNote || '',
+                    responderName: existingItem.jfwConfirmedBy || existingItem.jfwRespondedBy || '',
+                    responderCode: existingItem.jfwConfirmedByCode || '',
+                    respondedAt: existingItem.jfwRespondedAt || existingItem.updatedAt || ''
+                };
+            }
+            return base;
+        }
+
+        function getPrimaryAcceptedJfwEntry(responses, existingItem, jfwRequested) {
+            if (!jfwRequested) return null;
+            const map = responses || buildNormalizedJfwResponses(existingItem);
+            for (const tier of ['AD', 'TB', 'TN']) {
+                const entry = map[tier];
+                if (entry && entry.status === 'ACCEPTED' && entry.responderName) {
+                    return { tier, ...entry };
+                }
+            }
+            return null;
+        }
+
+        function isJfwAcceptedByUser(act, user) {
+            if (!act || !act.jfwRequested || !user) return false;
+            const myCodeUpper = String(user.code || '').toUpperCase();
+            const map = buildNormalizedJfwResponses(act);
+            for (const tier of ['TN', 'TB', 'AD']) {
+                const entry = map[tier];
+                if (entry && entry.status === 'ACCEPTED' && String(entry.responderCode || '').toUpperCase() === myCodeUpper) {
+                    return true;
+                }
+            }
+            return (act.jfwResponseStatus === 'ACCEPTED' || Boolean(act.jfwConfirmedBy)) &&
+                String(act.jfwConfirmedByCode || '').toUpperCase() === myCodeUpper;
+        }
+
+        function renderPerTierJfwResponsesHtml(item) {
+            const targets = Array.isArray(item.jfwTargets) && item.jfwTargets.length ? item.jfwTargets : ['TN', 'TB', 'AD'];
+            const map = buildNormalizedJfwResponses(item);
+            const tierLabels = { TN: 'Trưởng Nhóm (TN)', TB: 'Trưởng Ban (TB)', AD: 'AD Khu vực' };
+
+            const rowsHtml = ['TN', 'TB', 'AD'].map(tier => {
+                const entry = map[tier];
+                const isRequestedTier = targets.includes(tier);
+                if (!entry && !isRequestedTier) return '';
+
+                let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">⏳ Chờ phản hồi</span>';
+                let responderText = isRequestedTier ? 'Đã được nhờ hỗ trợ' : 'Không nhờ cấp này';
+                let noteText = '';
+
+                if (entry && entry.status === 'ACCEPTED') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✅ Đồng ý hỗ trợ</span>';
+                    responderText = entry.responderName || tierLabels[tier];
+                    noteText = entry.note || '';
+                } else if (entry && entry.status === 'DECLINED') {
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-800">❌ Chưa thu xếp được</span>';
+                    responderText = entry.responderName || tierLabels[tier];
+                    noteText = entry.note || '';
+                }
+
+                return `
+                    <div class="p-2 rounded-lg bg-white border border-gray-200 flex flex-col gap-0.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-bvblue-900">${tierLabels[tier]}: <span class="font-semibold text-gray-700">${escapeHtml(responderText)}</span></span>
+                            ${statusBadge}
+                        </div>
+                        ${noteText ? `<p class="text-[11px] text-gray-600 italic">"${escapeHtml(noteText)}"</p>` : ''}
+                    </div>
+                `;
+            }).filter(Boolean).join('');
+
+            return `<div class="font-extrabold text-bvblue-900 mb-1">📋 Phản hồi hỗ trợ theo từng cấp:</div><div class="space-y-1.5">${rowsHtml}</div>`;
+        }
+
         function openReadOnlyActivityModal(item) {
             readOnlyViewingActivityId = item.id;
             const user = getCurrentUser();
@@ -4598,21 +4764,9 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             document.getElementById('roActScopeBadge').innerText = scopeNames[inferEffectiveScope(item)] || 'Lịch hệ thống';
             document.getElementById('roActTitle').innerText = item.title || 'Hoạt động';
 
-            const jfwStatus = item.jfwResponseStatus || (item.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING');
-            const responderLabel = item.jfwRespondedBy || item.jfwConfirmedBy || '';
-            const jfwStatusHtml = !item.jfwRequested ? '' : (
-                jfwStatus === 'ACCEPTED'
-                    ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
-                        <div class="font-extrabold">✅ ${escapeHtml(responderLabel || 'Quản lý')} đã đồng ý tham dự hỗ trợ (JFW)</div>
-                        ${item.jfwResponseNote ? `<div>Lời nhắn phản hồi: <em>"${escapeHtml(item.jfwResponseNote)}"</em></div>` : ''}
-                       </div>`
-                    : jfwStatus === 'DECLINED'
-                    ? `<div class="p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 space-y-1">
-                        <div class="font-extrabold">❌ ${escapeHtml(responderLabel || 'Quản lý')} phản hồi chưa thu xếp được</div>
-                        ${item.jfwResponseNote ? `<div>Nội dung phản hồi: <em>"${escapeHtml(item.jfwResponseNote)}"</em></div>` : ''}
-                       </div>`
-                    : `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-extrabold">🚩 Đang đề xuất hỗ trợ (JFW) — Chờ TN / TB / AD phản hồi</div>`
-            );
+            const jfwStatusHtml = !item.jfwRequested
+                ? ''
+                : `<div class="p-2.5 rounded-lg bg-rose-50/70 border border-rose-200 text-gray-800">${renderPerTierJfwResponsesHtml(item)}</div>`;
 
             const bodyEl = document.getElementById('roActBody');
             bodyEl.innerHTML = `
@@ -4632,10 +4786,12 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             if (responseBox) {
                 responseBox.classList.toggle('hidden', !canRespondJfw);
                 if (canRespondJfw) {
+                    const map = buildNormalizedJfwResponses(item);
+                    const myTierEntry = map[user.role] || null;
                     const decisionSel = document.getElementById('roJfwDecision');
                     const noteInput = document.getElementById('roJfwResponseNote');
-                    if (decisionSel) decisionSel.value = (jfwStatus === 'DECLINED' || jfwStatus === 'PENDING') ? jfwStatus : 'ACCEPTED';
-                    if (noteInput) noteInput.value = item.jfwResponseNote || '';
+                    if (decisionSel) decisionSel.value = myTierEntry?.status || 'ACCEPTED';
+                    if (noteInput) noteInput.value = myTierEntry?.note || '';
                 }
             }
 
@@ -4653,7 +4809,6 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             if (!id) return;
             const item = activities.find(a => String(a.id) === String(id));
             if (!item || !canUserEditActivity(getCurrentUser(), item)) return;
-            // Open full edit form directly
             document.getElementById('activityId').value = item.id;
             document.getElementById('deleteEditingActivityButton').classList.remove('hidden');
             document.getElementById('actTitle').value = item.title;
@@ -4682,6 +4837,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             document.getElementById('actActBvln').value = item.actBvln || '';
             document.getElementById('actJfwRequested').checked = Boolean(item.jfwRequested);
             configureModalForCurrentUser(item);
+            applyJfwTargetsToForm(item, getCurrentUser());
             if (item.visibilityScope) document.getElementById('actVisibilityScope').value = item.visibilityScope;
             document.getElementById('modalTitle').innerText = 'Cập nhật Lịch & Kết quả';
             toggleSpecialFields();
@@ -4705,22 +4861,40 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             const responderTitle = `${user.role} ${user.name}`;
             const nowIso = new Date().toISOString();
 
-            act.jfwResponseStatus = decision;
-            act.jfwResponseNote = responseNote;
-            act.jfwRespondedBy = decision === 'PENDING' ? '' : responderTitle;
-            act.jfwRespondedAt = nowIso;
+            const responses = buildNormalizedJfwResponses(act);
+            responses[user.role] = {
+                tier: user.role,
+                status: decision,
+                note: responseNote,
+                responderName: responderTitle,
+                responderCode: user.code,
+                respondedAt: nowIso
+            };
+            act.jfwResponses = responses;
 
-            if (decision === 'ACCEPTED') {
-                act.jfwConfirmedBy = responderTitle;
-                act.jfwConfirmedByCode = user.code;
-                showToast(`Đã đồng ý hỗ trợ & đưa vào Lịch cá nhân của ${responderTitle}!`);
+            // Keep top-level summary fields synced with the primary accepted tier (AD -> TB -> TN) or latest response
+            const primaryAccepted = getPrimaryAcceptedJfwEntry(responses, act, true);
+            if (primaryAccepted) {
+                act.jfwConfirmedBy = primaryAccepted.responderName;
+                act.jfwConfirmedByCode = primaryAccepted.responderCode;
+                act.jfwResponseStatus = 'ACCEPTED';
             } else {
                 act.jfwConfirmedBy = '';
                 act.jfwConfirmedByCode = '';
-                showToast(decision === 'DECLINED' ? 'Đã gửi phản hồi chưa thu xếp được.' : 'Đã đặt lại trạng thái chờ phản hồi.', 'fa-info-circle');
+                act.jfwResponseStatus = decision;
             }
 
+            act.jfwResponseNote = responseNote;
+            act.jfwRespondedBy = responderTitle;
+            act.jfwRespondedAt = nowIso;
             act.updatedAt = nowIso;
+
+            if (decision === 'ACCEPTED') {
+                showToast(`Đã ghi nhận ${responderTitle} đồng ý hỗ trợ & hiện trong Lịch cá nhân của bạn!`);
+            } else {
+                showToast(decision === 'DECLINED' ? `Đã lưu phản hồi chưa thu xếp được của ${responderTitle}.` : `Đã cập nhật trạng thái chờ phản hồi của ${responderTitle}.`, 'fa-info-circle');
+            }
+
             saveToStorage();
 
             if (decision === 'ACCEPTED' || decision === 'DECLINED') {
@@ -4779,26 +4953,30 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             const actorTitle = `${user.role} ${user.name}`;
             const dateLabel = `${formatDateVietnam(dataObj.date)} (${dataObj.session}${dataObj.time ? ' · ' + dataObj.time : ''})`;
 
-            // 1. Notify managers (TN / TB / AD) when someone submits or re-enables a JFW support request
+            // 1. Notify selected manager tiers (TN / TB / AD) when someone submits a JFW request
             if (dataObj.jfwRequested && (!existing || !existing.jfwRequested)) {
-                const managers = (orgRoster || []).filter(u => {
+                const selectedTiers = Array.isArray(dataObj.jfwTargets) && dataObj.jfwTargets.length
+                    ? dataObj.jfwTargets.map(t => String(t).toUpperCase())
+                    : getAllowedJfwTargetsForCreatorRole(user.role);
+
+                const recipients = (orgRoster || []).filter(u => {
                     if (!u || u.status === 'PA') return false;
                     if (String(u.code).toUpperCase() === String(user.code).toUpperCase()) return false;
-                    if (u.role === 'AD') return true;
-                    if (u.role === 'TB' && u.banCode === dataObj.banCode) return true;
-                    if (u.role === 'TN' && u.nhomCode === dataObj.nhomCode) return true;
+                    if (u.role === 'AD' && selectedTiers.includes('AD')) return true;
+                    if (u.role === 'TB' && selectedTiers.includes('TB') && u.banCode === dataObj.banCode) return true;
+                    if (u.role === 'TN' && selectedTiers.includes('TN') && u.nhomCode === dataObj.nhomCode) return true;
                     return false;
                 }).map(u => u.code);
 
                 pushSystemNotification({
                     type: 'JFW_REQUEST',
                     activityId: String(dataObj.id),
-                    title: `🚩 ${actorTitle} đề xuất hỗ trợ (JFW): ${dataObj.title}`,
+                    title: `🚩 ${actorTitle} đề xuất hỗ trợ (${selectedTiers.join(', ')}): ${dataObj.title}`,
                     message: `Thời gian: ${dateLabel}${dataObj.notes ? ` · Địa bàn: ${dataObj.notes}` : ''}`,
                     actorCode: user.code,
                     actorName: user.name,
                     actorRole: user.role,
-                    targetCodes: managers,
+                    targetCodes: recipients,
                     banCode: dataObj.banCode,
                     nhomCode: dataObj.nhomCode
                 });
