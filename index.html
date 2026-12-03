@@ -3605,14 +3605,22 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const embeddedJson = JSON.stringify(partnerSafeSnapshot)
                 .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
                 .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-            const bootScript = `<script>window.__BVNT_READONLY_SNAPSHOT__=${embeddedJson};window.__BVNT_READONLY_MODE__=true;<\/script>\n`;
+            const bootScript = `<script>window.__BVNT_READONLY_SNAPSHOT__=${embeddedJson};window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=${JSON.stringify(label)};<\/script>\n`;
+
             let standalone = source
                 .replace(/<script type="module">[\s\S]*?<\/script>/i, '')
-                .replace(/<title>[^<]*Schedule &amp; Performance Tracker \(v28\.\d+\)<\/title>/i, '<title>Bảo Việt Nhân Thọ - Bản xem lịch chỉ đọc</title>')
-                .replace('let activities = JSON.parse(localStorage.getItem(\'bv_activities_data_v15\')) || [];', 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
-                .replace('initializeFirebaseConnection();\n            window.addEventListener(\'firebase-workspace-ready\', initializeFirebaseConnection);\n            window.addEventListener(\'firebase-workspace-error\', () => setFirebaseStatus(\'Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.\'));', "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');")
-                .replace('<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];', `${bootScript}<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];`);
+                .replace(/<title>[^<]*<\/title>/i, `<title>Bảo Việt Nhân Thọ - Lịch ${escapeHtml(label)}</title>`)
+                .replace("let activities = JSON.parse(localStorage.getItem('bv_activities_data_v15')) || [];", 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
+                .replace(
+                    "initializeFirebaseConnection();\n            window.addEventListener('firebase-workspace-ready', initializeFirebaseConnection);\n            window.addEventListener('firebase-workspace-error', () => setFirebaseStatus('Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.'));",
+                    "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');"
+                )
+                .replace(
+                    '<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];',
+                    `${bootScript}<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];`
+                );
 
+            // Inject clean read-only boot & interaction guard at the end of <body>
             const readonlyGuard = `<style>
 body[data-bvnt-readonly="true"] #authLoginGateModal,
 body[data-bvnt-readonly="true"] #userRoleButton,
@@ -3629,23 +3637,53 @@ body[data-bvnt-readonly="true"] button[onclick^="resetPlanningView"] { display:n
 body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !important; }
 </style>
 <script>
-document.body.dataset.bvntReadonly='true';
-window.addEventListener('DOMContentLoaded',function(){
-  document.getElementById('authLoginGateModal')?.classList.add('hidden');
-  document.getElementById('mainWorkspaceContainer')?.classList.remove('hidden');
-  if(typeof applyCurrentUserRoleUI==='function') applyCurrentUserRoleUI();
-  if(typeof refreshAllViews==='function') refreshAllViews();
-});
-document.addEventListener('click',function(event){
-  const control=event.target.closest('[onclick]');
-  if(control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal)/.test(control.getAttribute('onclick')||'')){
-    event.preventDefault(); event.stopImmediatePropagation();
+(function() {
+  document.body.dataset.bvntReadonly = 'true';
+  function initReadOnlyPartnerView() {
+    document.getElementById('authLoginGateModal')?.classList.add('hidden');
+    document.getElementById('mainWorkspaceContainer')?.classList.remove('hidden');
+    document.getElementById('userRoleButton')?.classList.add('hidden');
+    document.getElementById('notificationBellButton')?.classList.add('hidden');
+    document.getElementById('headerLogoutButton')?.classList.add('hidden');
+    document.getElementById('firebaseAuthButton')?.classList.add('hidden');
+    document.getElementById('utilityMenuWrapper')?.classList.add('hidden');
+    if (window.__BVNT_READONLY_SNAPSHOT__ && window.__BVNT_READONLY_SNAPSHOT__.length > 0) {
+      var firstYm = String(window.__BVNT_READONLY_SNAPSHOT__[0].date || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(firstYm)) {
+        if (typeof overviewPeriodMode !== 'undefined') overviewPeriodMode = 'MONTH';
+        if (typeof overviewSelectedMonth !== 'undefined') overviewSelectedMonth = firstYm;
+        if (typeof hnSelectedMonth !== 'undefined') hnSelectedMonth = firstYm;
+        var parts = firstYm.split('-').map(Number);
+        if (typeof currentDate !== 'undefined') currentDate = new Date(parts[0], parts[1] - 1, 1);
+      }
+    }
+    if (typeof applyCurrentUserRoleUI === 'function') applyCurrentUserRoleUI();
+    if (typeof refreshAllViews === 'function') refreshAllViews();
   }
-},true);
-document.addEventListener('submit',function(event){event.preventDefault();event.stopImmediatePropagation();},true);
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initReadOnlyPartnerView);
+  } else {
+    initReadOnlyPartnerView();
+  }
+  window.addEventListener('load', initReadOnlyPartnerView);
+  document.addEventListener('click', function(event) {
+    var control = event.target.closest('[onclick]');
+    if (control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal)/.test(control.getAttribute('onclick') || '')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener('submit', function(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+})();
 <\/script>`;
+
             const bodyClose = standalone.lastIndexOf('</body>');
-            if (bodyClose >= 0) standalone = standalone.slice(0, bodyClose) + readonlyGuard + '\n</body>' + standalone.slice(bodyClose + 7);
+            if (bodyClose >= 0) {
+                standalone = standalone.slice(0, bodyClose) + readonlyGuard + '\n</body>' + standalone.slice(bodyClose + 7);
+            }
 
             const monthSuffix = choice !== 'ALL' ? `_${choice}` : '_TatCaThang';
             const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
