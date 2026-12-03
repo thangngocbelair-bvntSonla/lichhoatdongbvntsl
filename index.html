@@ -263,6 +263,36 @@
 
         <!-- SECTION 1: MASTER CALENDAR & SCHEDULE VIEW -->
         <div id="sectionCalendar" class="space-y-6">
+            <!-- DATA VIEWING PERIOD BAR (KỲ XEM DỮ LIỆU) -->
+            <div id="overviewPeriodBar" class="bg-white px-4 py-3 rounded-2xl border border-bvblue-100 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-bvblue-800 flex items-center">
+                        <i class="fa-solid fa-filter-circle-dollar mr-1.5 text-bvyellow-500"></i> Kỳ xem dữ liệu:
+                    </span>
+                    <div class="inline-flex items-center gap-1 bg-gray-100 p-1 rounded-xl">
+                        <button type="button" id="btnOverviewPeriodMonth" onclick="setOverviewPeriodMode('MONTH')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-bvblue-600 text-white shadow-sm transition">
+                            Tháng này
+                        </button>
+                        <button type="button" id="btnOverviewPeriodWeek" onclick="setOverviewPeriodMode('WEEK')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:bg-white transition">
+                            Tuần này
+                        </button>
+                        <button type="button" id="btnOverviewPeriodAll" onclick="setOverviewPeriodMode('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:bg-white transition">
+                            Tất cả kỳ
+                        </button>
+                    </div>
+                    <div id="overviewMonthPickerWrap" class="inline-flex items-center gap-1 bg-gray-50 p-1 rounded-xl border border-gray-200">
+                        <button type="button" onclick="shiftOverviewMonth(-1)" title="Tháng trước" aria-label="Tháng trước" class="px-2 py-1 rounded-lg hover:bg-white text-bvblue-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <input type="month" id="overviewMonthInput" onchange="handleOverviewMonthChange()" class="px-2 py-0.5 bg-white border border-bvblue-200 rounded-lg text-xs font-extrabold text-bvblue-800 focus:ring-2 focus:ring-bvblue-500 outline-none">
+                        <button type="button" onclick="shiftOverviewMonth(1)" title="Tháng sau" aria-label="Tháng sau" class="px-2 py-1 rounded-lg hover:bg-white text-bvblue-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="overviewPeriodSummary" class="text-xs font-bold text-bvblue-800 bg-bvblue-50 px-3 py-1.5 rounded-xl border border-bvblue-100 text-center sm:text-right"></div>
+            </div>
+
             <!-- DASHBOARD CARDS -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
                 <div class="bg-white p-4 rounded-2xl border-l-4 border-l-bvblue-600 border border-gray-100 shadow-sm flex items-center justify-between">
@@ -1312,6 +1342,8 @@
         let currentView = 'matrix';
         let mainTab = 'calendar';
         let hnSelectedMonth = '';
+        let overviewPeriodMode = 'MONTH'; // 'MONTH' | 'WEEK' | 'ALL'
+        let overviewSelectedMonth = '';
         let firebaseCurrentUser = null;
         let firebaseUnsubscribe = null;
         let firebaseInitialSyncComplete = false;
@@ -1336,7 +1368,9 @@
                 }
             }
             hnSelectedMonth = getCurrentVietnamMonth();
+            overviewSelectedMonth = getCurrentVietnamMonth();
             applyCurrentUserRoleUI();
+            syncOverviewPeriodBarUI();
             syncHnMonthFilterBarUI();
             renderMatrix();
             renderCalendar();
@@ -2628,6 +2662,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const pri = document.getElementById('priorityFilter').value;
 
             return getRoleVisibleActivities().filter(act => {
+                if (currentView === 'list' && !matchesOverviewPeriod(act)) return false;
                 const searchStr = `${act.title} ${act.notes || ''} ${act.teamInvited || ''} ${act.tvvNames || ''}`.toLowerCase();
                 const matchesSearch = searchStr.includes(search);
                 const matchesCat = cat === 'ALL' || act.category === cat;
@@ -2653,6 +2688,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             resetTrackerColumnFilters('room', false);
             resetTrackerColumnFilters('boss', false);
             hnSelectedMonth = getCurrentVietnamMonth();
+            overviewPeriodMode = 'MONTH';
+            overviewSelectedMonth = getCurrentVietnamMonth();
             hierarchyScopeMode = 'ALL';
             filterBanCode = 'ALL';
             filterNhomCode = 'ALL';
@@ -2771,8 +2808,124 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             updateDashboard();
         }
 
+
+        function matchesOverviewPeriod(item) {
+            if (!item) return false;
+            if (overviewPeriodMode === 'ALL') return true;
+            if (overviewPeriodMode === 'WEEK') {
+                const mon = getMonday(getVietnamNow());
+                const sun = new Date(mon);
+                sun.setDate(sun.getDate() + 6);
+                const startIso = formatDateIso(mon);
+                const endIso = formatDateIso(sun);
+                return String(item.date || '') >= startIso && String(item.date || '') <= endIso;
+            }
+            const targetYm = overviewSelectedMonth || getCurrentVietnamMonth();
+            return extractYearMonth(item.date) === targetYm;
+        }
+
+        function getOverviewPeriodLabel() {
+            if (overviewPeriodMode === 'ALL') return 'Tất cả kỳ';
+            if (overviewPeriodMode === 'WEEK') {
+                const mon = getMonday(getVietnamNow());
+                const sun = new Date(mon);
+                sun.setDate(sun.getDate() + 6);
+                return `Tuần này (${mon.getDate()}/${mon.getMonth() + 1} – ${sun.getDate()}/${sun.getMonth() + 1})`;
+            }
+            return formatMonthVietnamLabel(overviewSelectedMonth || getCurrentVietnamMonth());
+        }
+
+        function syncOverviewPeriodBarUI() {
+            const btnM = document.getElementById('btnOverviewPeriodMonth');
+            const btnW = document.getElementById('btnOverviewPeriodWeek');
+            const btnA = document.getElementById('btnOverviewPeriodAll');
+            const pickerWrap = document.getElementById('overviewMonthPickerWrap');
+            const input = document.getElementById('overviewMonthInput');
+            const summaryEl = document.getElementById('overviewPeriodSummary');
+
+            const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-bvblue-600 text-white shadow-sm transition';
+            const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:bg-white transition';
+
+            if (btnM) {
+                btnM.className = overviewPeriodMode === 'MONTH' ? activeCls : inactiveCls;
+                const currentYm = getCurrentVietnamMonth();
+                btnM.textContent = (!overviewSelectedMonth || overviewSelectedMonth === currentYm) ? 'Tháng này' : 'Theo tháng';
+            }
+            if (btnW) btnW.className = overviewPeriodMode === 'WEEK' ? activeCls : inactiveCls;
+            if (btnA) btnA.className = overviewPeriodMode === 'ALL' ? activeCls : inactiveCls;
+            if (pickerWrap) pickerWrap.classList.toggle('hidden', overviewPeriodMode !== 'MONTH');
+            if (input && input.value !== overviewSelectedMonth) input.value = overviewSelectedMonth;
+
+            if (summaryEl) {
+                const roleActs = getRoleVisibleActivities();
+                const periodActs = roleActs.filter(matchesOverviewPeriod);
+                summaryEl.innerHTML = `<i class="fa-regular fa-calendar-check mr-1 text-bvblue-600"></i>Đang xem: <strong>${escapeHtml(getOverviewPeriodLabel())}</strong> (<strong>${periodActs.length}</strong> / ${roleActs.length} lịch)`;
+            }
+        }
+
+        function setOverviewPeriodMode(mode) {
+            overviewPeriodMode = mode;
+            if (mode === 'MONTH' && !overviewSelectedMonth) {
+                overviewSelectedMonth = getCurrentVietnamMonth();
+            }
+            if (mode === 'WEEK') {
+                currentWeekStart = getMonday(getVietnamNow());
+            } else if (mode === 'MONTH' && overviewSelectedMonth) {
+                const [y, m] = overviewSelectedMonth.split('-').map(Number);
+                if (y && m) {
+                    currentDate = new Date(y, m - 1, 1);
+                    if (overviewSelectedMonth === getCurrentVietnamMonth()) {
+                        currentWeekStart = getMonday(getVietnamNow());
+                    } else {
+                        currentWeekStart = getMonday(new Date(y, m - 1, 1));
+                    }
+                }
+            }
+            syncOverviewPeriodBarUI();
+            updateHierarchyPulseSummary();
+            applyFilters();
+        }
+
+        function handleOverviewMonthChange() {
+            const input = document.getElementById('overviewMonthInput');
+            overviewSelectedMonth = (input && input.value) ? input.value : getCurrentVietnamMonth();
+            overviewPeriodMode = 'MONTH';
+            const [y, m] = overviewSelectedMonth.split('-').map(Number);
+            if (y && m) {
+                currentDate = new Date(y, m - 1, 1);
+                currentWeekStart = overviewSelectedMonth === getCurrentVietnamMonth()
+                    ? getMonday(getVietnamNow())
+                    : getMonday(new Date(y, m - 1, 1));
+            }
+            syncOverviewPeriodBarUI();
+            updateHierarchyPulseSummary();
+            applyFilters();
+        }
+
+        function shiftOverviewMonth(delta) {
+            let year, month;
+            if (overviewSelectedMonth && /^\d{4}-\d{2}$/.test(overviewSelectedMonth)) {
+                [year, month] = overviewSelectedMonth.split('-').map(Number);
+            } else {
+                const now = getVietnamNow();
+                year = now.getFullYear();
+                month = now.getMonth() + 1;
+            }
+            const shifted = new Date(year, month - 1 + delta, 1);
+            overviewSelectedMonth = `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, '0')}`;
+            overviewPeriodMode = 'MONTH';
+            currentDate = new Date(shifted.getFullYear(), shifted.getMonth(), 1);
+            currentWeekStart = overviewSelectedMonth === getCurrentVietnamMonth()
+                ? getMonday(getVietnamNow())
+                : getMonday(currentDate);
+            syncOverviewPeriodBarUI();
+            updateHierarchyPulseSummary();
+            applyFilters();
+        }
+
         function updateDashboard() {
-            const visibleActs = getRoleVisibleActivities();
+            const visibleActs = getRoleVisibleActivities().filter(matchesOverviewPeriod);
+            syncOverviewPeriodBarUI();
             const total = visibleActs.length;
             const adminCount = visibleActs.filter(a => a.category === 'Hành chính').length;
             const events = visibleActs.filter(a => a.category.includes('HN') || a.category.startsWith('TVNN')).length;
@@ -3996,7 +4149,6 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
 
             const myCode = String(user.code || '').trim().toUpperCase();
             const actOwnerCode = String(act.ownerCode || '').trim().toUpperCase();
-            const actOwnerRole = String(act.ownerRole || '').trim().toUpperCase();
             const scope = inferEffectiveScope(act);
             const actBan = String(act.banCode || '').trim();
             const actNhom = String(act.nhomCode || '').trim();
@@ -4006,28 +4158,32 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
             if (user.role === 'AD') return true;
 
-            // 2. TVV: CHỈ thấy lịch cá nhân của chính TVV, lịch chung đúng Nhóm, lịch chung đúng Ban
-            // Tuyệt đối không thấy lịch của AD, lịch của TVV khác, nhóm khác, Ban khác
+            // 2. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TN và TVV
+            const isAdPrivate = String(act.ownerRole || '').trim().toUpperCase() === 'AD' && scope === 'PERSONAL';
+            if (isAdPrivate) return false;
+
+            // 3. Lịch chung toàn phòng / khu vực (scope === 'AREA') mở cho cả phòng xem
+            if (scope === 'AREA') return true;
+
+            // 4. TVV: thấy lịch cá nhân của chính TVV, lịch chung đúng Nhóm, lịch chung đúng Ban
+            // Không thấy lịch của TVV khác, nhóm khác, Ban khác hay lịch riêng của AD
             if (user.role === 'TVV') {
-                if (actOwnerRole === 'AD' || scope === 'AREA') return false;
                 if (actOwnerCode && actOwnerCode === myCode) return true;
                 if (scope === 'NHOM' && actNhom && userNhom && actNhom === userNhom) return true;
                 if (scope === 'BAN' && actBan && userBan && actBan === userBan) return true;
                 return false;
             }
 
-            // 3. TN: thấy lịch của chính TN, lịch thuộc Nhóm của TN, và lịch chung đúng Ban của TN
+            // 5. TN: thấy lịch của chính TN, lịch thuộc Nhóm của TN, và lịch chung đúng Ban của TN
             if (user.role === 'TN') {
-                if (actOwnerRole === 'AD' || scope === 'AREA') return false;
                 if (actOwnerCode && actOwnerCode === myCode) return true;
                 if (actNhom && userNhom && actNhom === userNhom) return true;
                 if (scope === 'BAN' && actBan && userBan && actBan === userBan) return true;
                 return false;
             }
 
-            // 4. TB: thấy lịch thuộc Ban của TB (không lấy lịch riêng của AD hoặc Ban khác)
+            // 6. TB: thấy lịch thuộc Ban của TB (không thấy lịch riêng của AD hoặc Ban khác)
             if (user.role === 'TB') {
-                if (actOwnerRole === 'AD' || scope === 'AREA') return false;
                 if (actOwnerCode && actOwnerCode === myCode) return true;
                 if (actBan && userBan && actBan === userBan) return true;
                 return false;
@@ -4191,10 +4347,10 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
         function updateHierarchyPulseSummary() {
             const el = document.getElementById('hierarchyPulseSummary');
             if (!el) return;
-            const visible = getRoleVisibleActivities();
+            const visible = getRoleVisibleActivities().filter(matchesOverviewPeriod);
             const jfwCount = visible.filter(a => a.jfwRequested && !a.jfwConfirmedBy).length;
             const activeAgents = new Set(visible.filter(a => a.ownerCode && a.ownerRole !== 'AD').map(a => a.ownerCode)).size;
-            el.innerHTML = `Hiển thị: <strong>${visible.length}</strong> lịch · <strong>${activeAgents}</strong> TVV/QL có lịch${jfwCount > 0 ? ` · <span class="text-rose-700">🚩 ${jfwCount} JFW chờ hỗ trợ</span>` : ''}`;
+            el.innerHTML = `Hiển thị (${escapeHtml(getOverviewPeriodLabel())}): <strong>${visible.length}</strong> lịch · <strong>${activeAgents}</strong> TVV/QL có lịch${jfwCount > 0 ? ` · <span class="text-rose-700">🚩 ${jfwCount} JFW chờ hỗ trợ</span>` : ''}`;
         }
 
         function applyCurrentUserRoleUI() {
