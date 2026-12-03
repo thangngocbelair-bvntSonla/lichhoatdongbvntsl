@@ -99,47 +99,49 @@
 
     <!-- HEADER BRANDING -->
     <header class="bg-bvblue-700 text-white border-b border-bvblue-600 sticky top-0 z-30 shadow-md">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 min-h-20 py-2 sm:py-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center space-x-3.5 min-w-0">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-white flex items-center justify-center text-bvblue-700 shadow-md ring-2 ring-bvyellow-400">
-                    <i class="fa-solid fa-shield-halved text-xl sm:text-2xl text-bvblue-700"></i>
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[72px] py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div class="flex items-center space-x-3 shrink-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-white flex items-center justify-center text-bvblue-700 shadow-md ring-2 ring-bvyellow-400">
+                    <i class="fa-solid fa-shield-halved text-lg sm:text-xl text-bvblue-700"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-[15px] sm:text-2xl font-black tracking-normal sm:tracking-wide text-white uppercase font-sans whitespace-nowrap">
+                    <h1 class="text-[15px] sm:text-xl font-black tracking-normal sm:tracking-wide text-white uppercase font-sans whitespace-nowrap leading-tight">
                         BẢO VIỆT NHÂN THỌ
                     </h1>
-                    <p class="text-xs sm:text-sm font-semibold text-bvyellow-400 tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-user-tie text-[11px]"></i> Design by AD Nghĩa
+                    <p class="text-[11px] sm:text-xs font-semibold text-bvyellow-400 tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-tie text-[10px]"></i> Design by AD Nghĩa
                     </p>
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-1 sm:gap-2 w-full sm:w-auto">
-                <span id="vietnamClock" class="hidden xl:inline text-[11px] font-semibold text-white/90 whitespace-nowrap" aria-live="off"></span>
-                <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap lg:flex-nowrap items-center justify-between lg:justify-end gap-1.5 w-full lg:w-auto min-w-0">
+                <span id="vietnamClock" class="hidden 2xl:inline text-[11px] font-semibold text-white/90 whitespace-nowrap mr-1" aria-live="off"></span>
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
                     <button id="userRoleButton" type="button" onclick="openUserAccountModal()" title="Tài khoản & Phân quyền (AD / TB / TN / TVV)" class="shrink-0 px-2.5 py-2 bg-bvyellow-400/20 hover:bg-bvyellow-400/30 border border-bvyellow-400/50 rounded-lg text-[11px] font-extrabold text-bvyellow-300 whitespace-nowrap flex items-center gap-1">
                         <i class="fa-solid fa-id-badge"></i><span id="userRoleBadgeText">Chưa đăng nhập</span>
                     </button>
                     <button id="notificationBellButton" type="button" onclick="openNotificationModal()" title="Thông báo phản hồi JFW & biến động lịch" class="hidden relative shrink-0 px-2.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-[11px] font-bold text-white whitespace-nowrap flex items-center gap-1">
-                        <i class="fa-solid fa-bell text-bvyellow-300"></i><span class="hidden md:inline">Thông báo</span>
+                        <i class="fa-solid fa-bell text-bvyellow-300"></i><span class="hidden sm:inline">Thông báo</span>
                         <span id="notificationUnreadBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-black bg-red-500 text-white leading-tight">0</span>
                     </button>
                     <button id="headerLogoutButton" type="button" onclick="logoutRoleAccount()" title="Đăng xuất tài khoản hiện tại" class="hidden shrink-0 px-2 py-2 bg-red-500/20 hover:bg-red-500/35 border border-red-300/40 rounded-lg text-[11px] font-bold text-red-100 whitespace-nowrap flex items-center gap-1">
-                        <i class="fa-solid fa-right-from-bracket"></i><span class="hidden md:inline">Đăng xuất</span>
+                        <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Đăng xuất</span>
                     </button>
-                    <span id="firebaseSyncStatus" class="hidden xl:inline text-[10px] text-white/85 whitespace-nowrap" aria-live="polite">Chỉ lưu trên máy này</span>
-                    <button id="firebaseAuthButton" type="button" onclick="openFirebaseAuthModal()" title="Đăng nhập đồng bộ đám mây" class="shrink-0 px-2.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-[11px] font-bold text-white whitespace-nowrap"><i class="fa-solid fa-cloud mr-1"></i><span id="firebaseAuthButtonText" class="max-[420px]:hidden">Đồng bộ</span></button>
+                    <span id="firebaseSyncStatus" class="hidden" aria-live="polite">Chỉ lưu trên máy này</span>
+                    <button id="firebaseAuthButton" type="button" onclick="openFirebaseAuthModal()" title="Đăng nhập đồng bộ đám mây" class="shrink-0 px-2.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-[11px] font-bold text-white whitespace-nowrap"><i class="fa-solid fa-cloud mr-1"></i><span id="firebaseAuthButtonText" class="hidden sm:inline">Đồng bộ</span></button>
                 </div>
-                <button onclick="openModal()" title="Thêm hoạt động" class="shrink-0 bg-bvyellow-500 hover:bg-bvyellow-600 text-bvblue-900 font-bold px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center shadow-lg transition-all">
-                    <i class="fa-solid fa-plus mr-1 sm:mr-2"></i><span class="sm:hidden">Thêm</span><span class="hidden sm:inline">Thêm hoạt động</span>
-                </button>
-                <button onclick="openReportModal()" title="Xuất báo cáo" class="shrink-0 bg-white hover:bg-bvblue-50 text-bvblue-800 font-bold px-2.5 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm flex items-center shadow transition-all">
-                    <i class="fa-solid fa-file-export mr-1 sm:mr-2"></i><span class="sm:hidden max-[374px]:hidden">Báo cáo</span><span class="hidden sm:inline">Xuất báo cáo</span>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openModal()" title="Thêm hoạt động" class="shrink-0 bg-bvyellow-500 hover:bg-bvyellow-600 text-bvblue-900 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-md transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-plus mr-1.5"></i><span>Thêm hoạt động</span>
+                    </button>
+                    <button onclick="openReportModal()" title="Xuất báo cáo" class="shrink-0 bg-white hover:bg-bvblue-50 text-bvblue-800 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow transition-all whitespace-nowrap">
+                        <i class="fa-solid fa-file-export mr-1.5"></i><span>Xuất báo cáo</span>
+                    </button>
+                </div>
                 
-                <div class="relative" id="utilityMenuWrapper">
-                    <button id="utilityMenuToggle" type="button" onclick="toggleUtilityMenu(event)" aria-haspopup="true" aria-expanded="false" aria-controls="utilityMenuPanel" title="Mở menu thao tác" class="shrink-0 p-2.5 rounded-xl bg-bvblue-800 border border-bvblue-600 hover:bg-bvblue-600 text-white transition">
-                        <i class="fa-solid fa-ellipsis-vertical text-base"></i>
+                <div class="relative shrink-0" id="utilityMenuWrapper">
+                    <button id="utilityMenuToggle" type="button" onclick="toggleUtilityMenu(event)" aria-haspopup="true" aria-expanded="false" aria-controls="utilityMenuPanel" title="Mở menu thao tác" class="shrink-0 px-2.5 py-2 rounded-xl bg-bvblue-800 border border-bvblue-600 hover:bg-bvblue-600 text-white transition">
+                        <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
                     </button>
                     <div id="utilityMenuPanel" class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 hidden z-50">
                         <button id="apm01MenuBtn" onclick="openApm01ManagerModal()" class="w-full text-left px-4 py-2 text-xs font-extrabold text-bvblue-800 bg-bvblue-50/70 hover:bg-bvblue-100 flex items-center">
@@ -199,41 +201,41 @@
             </div>
 
             <!-- Global Search -->
-            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full lg:w-auto px-2 pb-2 lg:pb-0">
-                <div class="relative col-span-2 w-full sm:col-span-1 sm:flex-1 sm:min-w-[14rem] lg:w-64">
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full lg:w-auto px-1 lg:px-0 pb-1 lg:pb-0 shrink-0">
+                <div class="relative col-span-2 w-full sm:col-span-1 sm:w-56 xl:w-64">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                     <input type="text" id="globalSearchInput" oninput="handleGlobalSearch()" placeholder="Tìm nhanh lịch, TVV, địa bàn..." class="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-bvblue-500 outline-none">
                 </div>
-                <button onclick="resetPlanningView()" title="Xóa bộ lọc và chuyển lịch về kỳ hiện tại; không xóa kế hoạch." class="w-full sm:w-auto justify-center px-2 sm:px-3 py-2 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl text-xs font-bold whitespace-nowrap transition">
+                <button onclick="resetPlanningView()" title="Xóa bộ lọc và chuyển lịch về kỳ hiện tại; không xóa kế hoạch." class="w-full sm:w-auto justify-center px-3 py-2 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl text-xs font-bold whitespace-nowrap transition">
                     <i class="fa-solid fa-crosshairs mr-1"></i> Về hiện tại
                 </button>
-                <button id="btnMasterResetPlan" onclick="openResetModal()" title="Chọn ngày, tuần hoặc tháng cụ thể để xóa kế hoạch trong phạm vi đó." class="w-full sm:w-auto justify-center px-2 sm:px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold whitespace-nowrap transition">
+                <button id="btnMasterResetPlan" onclick="openResetModal()" title="Chọn ngày, tuần hoặc tháng cụ thể để xóa kế hoạch trong phạm vi đó." class="w-full sm:w-auto justify-center px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold whitespace-nowrap transition">
                     <i class="fa-solid fa-trash-can mr-1"></i> Xóa kế hoạch
                 </button>
             </div>
         </div>
 
         <!-- ROLE-BASED HIERARCHY & JFW FILTER BAR (AD -> TB -> TN -> TVV) -->
-        <div id="hierarchyScopeBar" class="bg-white px-4 py-3 rounded-2xl border border-bvblue-100 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-                <span id="hierarchyRolePill" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-bvblue-700 text-white flex items-center gap-1.5">
+        <div id="hierarchyScopeBar" class="bg-white px-4 py-3 rounded-2xl border border-bvblue-100 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                <span id="hierarchyRolePill" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-bvblue-700 text-white flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-sitemap text-bvyellow-400"></i> <span id="hierarchyRoleLabel">Khu vực AD Nghĩa</span>
                 </span>
-                <div id="hierarchyQuickPills" class="flex flex-wrap items-center gap-1 bg-gray-100 p-1 rounded-xl">
-                    <button type="button" data-scope-mode="ALL" onclick="setHierarchyScopeMode('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bvblue-600 text-white transition">Tất cả phạm vi</button>
-                    <button type="button" data-scope-mode="MINE" onclick="setHierarchyScopeMode('MINE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white transition">Lịch cá nhân</button>
-                    <button type="button" data-scope-mode="SHARED" onclick="setHierarchyScopeMode('SHARED')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white transition">Lịch chung cấp trên</button>
-                    <button type="button" id="btnFilterJfw" data-scope-mode="JFW" onclick="setHierarchyScopeMode('JFW')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 hover:bg-white transition">🚩 Cần hỗ trợ JFW</button>
+                <div id="hierarchyQuickPills" class="flex flex-wrap sm:flex-nowrap items-center gap-1 bg-gray-100 p-1 rounded-xl">
+                    <button type="button" data-scope-mode="ALL" onclick="setHierarchyScopeMode('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bvblue-600 text-white whitespace-nowrap transition">Tất cả phạm vi</button>
+                    <button type="button" data-scope-mode="MINE" onclick="setHierarchyScopeMode('MINE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white whitespace-nowrap transition">Lịch cá nhân</button>
+                    <button type="button" data-scope-mode="SHARED" onclick="setHierarchyScopeMode('SHARED')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white whitespace-nowrap transition">Lịch chung cấp trên</button>
+                    <button type="button" id="btnFilterJfw" data-scope-mode="JFW" onclick="setHierarchyScopeMode('JFW')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 hover:bg-white whitespace-nowrap transition">🚩 Cần hỗ trợ JFW</button>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <select id="hierarchyBanFilter" onchange="handleHierarchyBanChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
+            <div class="flex flex-wrap items-center gap-2 xl:justify-end">
+                <select id="hierarchyBanFilter" onchange="handleHierarchyBanChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
                     <option value="ALL">🏢 Tất cả 4 Ban</option>
                 </select>
-                <select id="hierarchyNhomFilter" onchange="handleHierarchyNhomChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
+                <select id="hierarchyNhomFilter" onchange="handleHierarchyNhomChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
                     <option value="ALL">👥 Tất cả Nhóm / QLTT</option>
                 </select>
-                <select id="hierarchyMemberFilter" onchange="handleHierarchyMemberChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
+                <select id="hierarchyMemberFilter" onchange="handleHierarchyMemberChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
                     <option value="ALL">👤 Tất cả nhân sự</option>
                 </select>
                 <span id="hierarchyPulseSummary" class="text-[11px] font-bold text-bvblue-800 bg-bvblue-50 px-3 py-1.5 rounded-xl border border-bvblue-100 whitespace-nowrap"></span>
@@ -2211,7 +2213,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 const isToday = dateIso === todayIso;
 
                 const dayDiv = document.createElement('div');
-                dayDiv.className = `min-h-[180px] p-2 rounded-xl border flex flex-col justify-between ${
+                dayDiv.className = `min-h-[142px] p-2 rounded-xl border flex flex-col justify-between ${
                     isToday ? 'bg-bvblue-50/40 border-bvblue-500 shadow-md ring-2 ring-bvblue-400' : 'bg-white border-gray-200 hover:border-gray-400'
                 }`;
 
