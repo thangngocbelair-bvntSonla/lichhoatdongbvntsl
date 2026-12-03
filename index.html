@@ -120,6 +120,10 @@
                     <button id="userRoleButton" type="button" onclick="openUserAccountModal()" title="Tài khoản & Phân quyền (AD / TB / TN / TVV)" class="shrink-0 px-2.5 py-2 bg-bvyellow-400/20 hover:bg-bvyellow-400/30 border border-bvyellow-400/50 rounded-lg text-[11px] font-extrabold text-bvyellow-300 whitespace-nowrap flex items-center gap-1">
                         <i class="fa-solid fa-id-badge"></i><span id="userRoleBadgeText">Chưa đăng nhập</span>
                     </button>
+                    <button id="notificationBellButton" type="button" onclick="openNotificationModal()" title="Thông báo phản hồi JFW & biến động lịch" class="hidden relative shrink-0 px-2.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-[11px] font-bold text-white whitespace-nowrap flex items-center gap-1">
+                        <i class="fa-solid fa-bell text-bvyellow-300"></i><span class="hidden md:inline">Thông báo</span>
+                        <span id="notificationUnreadBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-black bg-red-500 text-white leading-tight">0</span>
+                    </button>
                     <button id="headerLogoutButton" type="button" onclick="logoutRoleAccount()" title="Đăng xuất tài khoản hiện tại" class="hidden shrink-0 px-2 py-2 bg-red-500/20 hover:bg-red-500/35 border border-red-300/40 rounded-lg text-[11px] font-bold text-red-100 whitespace-nowrap flex items-center gap-1">
                         <i class="fa-solid fa-right-from-bracket"></i><span class="hidden md:inline">Đăng xuất</span>
                     </button>
@@ -871,9 +875,10 @@
                     <div class="pt-1 sm:pt-4">
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl w-full">
                             <input type="checkbox" id="actJfwRequested" class="w-4 h-4 accent-rose-600 rounded">
-                            <span class="text-xs font-extrabold text-rose-800">🚩 Nhờ TN / TB đi cùng hỗ trợ (JFW)</span>
+                            <span class="text-xs font-extrabold text-rose-800">🚩 Đề xuất hỗ trợ (TN / TB / AD)</span>
                         </label>
                     </div>
+                    <div id="actJfwFeedbackPreview" class="sm:col-span-2 hidden p-2.5 rounded-xl border text-xs"></div>
                     <div id="actOwnerInfoBanner" class="sm:col-span-2 text-[11px] text-gray-600 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-200/80"></div>
                 </div>
 
@@ -978,9 +983,9 @@
         </div>
     </div>
 
-    <!-- READ-ONLY ACTIVITY DETAIL & JFW CONFIRMATION MODAL -->
+    <!-- READ-ONLY ACTIVITY DETAIL & JFW FEEDBACK MODAL -->
     <div id="readOnlyActivityModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[55] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-gray-100 space-y-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-gray-100 space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
                 <div>
                     <span id="roActScopeBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-bvblue-100 text-bvblue-800 mb-1">Lịch chung</span>
@@ -989,11 +994,66 @@
                 <button type="button" onclick="closeReadOnlyActivityModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div id="roActBody" class="space-y-2.5 text-xs text-gray-700"></div>
+
+            <!-- JFW RESPONSE / FEEDBACK SECTION FOR TN / TB / AD -->
+            <div id="roJfwResponseBox" class="hidden p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3">
+                <p class="text-xs font-extrabold text-rose-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-reply-all text-rose-600"></i> Phản hồi đề xuất hỗ trợ (JFW)
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="roJfwDecision" class="block text-[11px] font-bold text-gray-700 mb-1">Trạng thái phản hồi</label>
+                        <select id="roJfwDecision" class="w-full px-2.5 py-1.5 bg-white border border-rose-300 rounded-lg text-xs font-extrabold text-gray-800 outline-none focus:ring-2 focus:ring-rose-400">
+                            <option value="ACCEPTED">✅ Đồng ý tham dự hỗ trợ</option>
+                            <option value="DECLINED">❌ Chưa thu xếp được / Từ chối</option>
+                            <option value="PENDING">⏳ Chờ phản hồi</option>
+                        </select>
+                    </div>
+                    <div class="text-[11px] text-gray-600 flex items-end pb-1">
+                        <span>Khi chọn <strong>Đồng ý</strong>, lịch này sẽ tự hiện trên <strong>Lịch cá nhân</strong> của bạn.</span>
+                    </div>
+                </div>
+                <div>
+                    <label for="roJfwResponseNote" class="block text-[11px] font-bold text-gray-700 mb-1">Nội dung phản hồi gửi người đề xuất</label>
+                    <textarea id="roJfwResponseNote" rows="2" placeholder="VD: Anh xác nhận tham dự hỗ trợ đúng giờ, chuẩn bị sẵn bảng minh họa..." class="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs font-medium text-gray-900 outline-none focus:ring-2 focus:ring-rose-400 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" id="roJfwConfirmBtn" onclick="submitJfwResponse()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold rounded-xl shadow transition">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> Gửi phản hồi hỗ trợ
+                    </button>
+                </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gray-100">
-                <button type="button" id="roJfwConfirmBtn" onclick="toggleConfirmJfwOnReadOnly()" class="hidden px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold rounded-xl shadow transition">
-                    <i class="fa-solid fa-handshake-angle mr-1.5"></i> Xác nhận đi cùng hỗ trợ (JFW)
+                <button type="button" id="roEditAsManagerBtn" onclick="editActivityFromReadOnly()" class="hidden px-3.5 py-2 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-800 border border-bvblue-200 text-xs font-extrabold rounded-xl transition">
+                    <i class="fa-solid fa-pen-to-square mr-1.5"></i> Chỉnh sửa lịch này
                 </button>
                 <button type="button" onclick="closeReadOnlyActivityModal()" class="ml-auto px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION CENTER MODAL -->
+    <div id="notificationModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="notificationModalTitle">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+                <div>
+                    <h2 id="notificationModalTitle" class="text-lg font-extrabold text-bvblue-800 flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-bvyellow-500"></i> Trung tâm Thông báo
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Cập nhật phản hồi hỗ trợ JFW và thông báo thay đổi lịch sự kiện từ TN / TB.</p>
+                </div>
+                <button type="button" onclick="closeNotificationModal()" class="text-gray-400 hover:text-gray-700" aria-label="Đóng"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+                <span id="notificationSummaryText" class="font-bold text-bvblue-800">0 thông báo chưa đọc</span>
+                <button type="button" onclick="markAllNotificationsRead()" class="px-3 py-1.5 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl font-bold transition">
+                    <i class="fa-solid fa-check-double mr-1"></i> Đánh dấu đã đọc tất cả
+                </button>
+            </div>
+            <div id="notificationListContainer" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-gray-100 border border-gray-100 rounded-xl max-h-[55vh]"></div>
+            <div class="flex justify-end pt-2 border-t border-gray-100">
+                <button type="button" onclick="closeNotificationModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Đóng</button>
             </div>
         </div>
     </div>
@@ -1305,6 +1365,7 @@
             const db = getFirestore(firebaseApp);
             const activityDoc = id => doc(db, 'activities', encodeURIComponent(String(id)));
             const rosterDoc = doc(db, 'org_roster', 'current');
+            const notifDoc = id => doc(db, 'notifications', encodeURIComponent(String(id)));
             window.firebaseWorkspace = {
                 onAuth: callback => onAuthStateChanged(auth, callback),
                 login: (email, password) => signInWithEmailAndPassword(auth, email, password),
@@ -1314,7 +1375,9 @@
                 save: item => setDoc(activityDoc(item.id), item),
                 tombstone: (id, updatedAt) => setDoc(activityDoc(id), { id: String(id), _deleted: true, updatedAt, deletedAt: updatedAt }),
                 subscribeRoster: (callback, onError) => onSnapshot(rosterDoc, snap => { if (snap.exists()) callback(snap.data()); }, onError),
-                saveRoster: payload => setDoc(rosterDoc, payload)
+                saveRoster: payload => setDoc(rosterDoc, payload),
+                subscribeNotifications: (callback, onError) => onSnapshot(collection(db, 'notifications'), snapshot => callback(snapshot.docs.map(item => ({ ...item.data(), id: item.data().id || decodeURIComponent(item.id) }))), onError),
+                saveNotification: item => setDoc(notifDoc(item.id), item)
             };
             window.dispatchEvent(new Event('firebase-workspace-ready'));
         } catch (error) {
@@ -1335,6 +1398,9 @@
         let readOnlyViewingActivityId = null;
         let pendingApm01MergedRoster = null;
         let firebaseRosterUnsubscribe = null;
+        let firebaseNotifUnsubscribe = null;
+        let systemNotifications = JSON.parse(localStorage.getItem('bv_notifications_v1') || '[]');
+        let readNotificationIds = new Set(JSON.parse(localStorage.getItem('bv_read_notif_ids_v1') || '[]'));
 
         let activities = JSON.parse(localStorage.getItem('bv_activities_data_v15')) || [];
         let currentWeekStart = getMonday(getVietnamNow());
@@ -1652,6 +1718,12 @@
             if (!firebaseCurrentUser || !window.firebaseWorkspace) return;
             if (firebaseUnsubscribe) firebaseUnsubscribe();
             if (firebaseRosterUnsubscribe) { firebaseRosterUnsubscribe(); firebaseRosterUnsubscribe = null; }
+            if (firebaseNotifUnsubscribe) { firebaseNotifUnsubscribe(); firebaseNotifUnsubscribe = null; }
+            if (window.firebaseWorkspace.subscribeNotifications) {
+                firebaseNotifUnsubscribe = window.firebaseWorkspace.subscribeNotifications(remoteNotifs => {
+                    reconcileNotifications(remoteNotifs);
+                }, () => {});
+            }
             if (window.firebaseWorkspace.subscribeRoster) {
                 firebaseRosterUnsubscribe = window.firebaseWorkspace.subscribeRoster(data => {
                     if (data && Array.isArray(data.accounts) && data.accounts.length) {
@@ -2014,8 +2086,9 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                         const ownerTag = (user && user.role !== 'TVV' && item.ownerName && item.ownerCode !== user.code)
                             ? `<span class="text-[9px] font-bold px-1 rounded bg-white/80 text-gray-700 border border-gray-200/80">${escapeHtml(item.ownerRole || 'TVV')}: ${escapeHtml(item.ownerName.split(' ').slice(-2).join(' '))}</span>`
                             : '';
+                        const jfwStatus = item.jfwResponseStatus || (item.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING');
                         const jfwTag = item.jfwRequested
-                            ? `<span class="text-[9px] font-extrabold px-1 rounded ${item.jfwConfirmedBy ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${item.jfwConfirmedBy ? '✅ JFW' : '🚩 JFW'}</span>`
+                            ? `<span class="text-[9px] font-extrabold px-1 rounded ${jfwStatus === 'ACCEPTED' ? 'bg-emerald-600 text-white' : jfwStatus === 'DECLINED' ? 'bg-slate-600 text-white' : 'bg-rose-600 text-white'}">${jfwStatus === 'ACCEPTED' ? '✅ Đồng ý JFW' : jfwStatus === 'DECLINED' ? '❌ Từ chối JFW' : '🚩 Đề xuất JFW'}</span>`
                             : '';
                         html += `
                             <div onclick="editActivity('${item.id}')" class="p-1.5 rounded-lg border text-[11px] font-semibold leading-tight shadow-sm cursor-pointer hover:shadow-md transition ${bgTag}">
@@ -2170,6 +2243,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                                 }
                             </div>
                             ${item.notes ? `<p class="text-xs text-gray-400 mt-1"><i class="fa-solid fa-location-dot mr-1 text-bvyellow-500"></i> ${escapeHtml(item.notes)}</p>` : ''}
+                            ${item.jfwRequested ? `<p class="text-xs mt-1 font-bold ${(item.jfwResponseStatus === 'ACCEPTED' || item.jfwConfirmedBy) ? 'text-emerald-700' : item.jfwResponseStatus === 'DECLINED' ? 'text-slate-600' : 'text-rose-700'}">${(item.jfwResponseStatus === 'ACCEPTED' || item.jfwConfirmedBy) ? `✅ ${escapeHtml(item.jfwConfirmedBy || 'Quản lý')} đã đồng ý hỗ trợ` : item.jfwResponseStatus === 'DECLINED' ? `❌ ${escapeHtml(item.jfwRespondedBy || 'Quản lý')} chưa thu xếp được` : '🚩 Đang đề xuất hỗ trợ (JFW)'}${item.jfwResponseNote ? ` — "${escapeHtml(item.jfwResponseNote)}"` : ''}</p>` : ''}
                         </div>
                     </div>
                     <div class="flex items-center space-x-2">
@@ -3231,6 +3305,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 ownerCode, ownerName, ownerRole, banCode, banName, nhomCode, nhomName,
                 visibilityScope: effectiveVisibilityScope, jfwRequested,
                 jfwConfirmedBy: jfwRequested ? (existing?.jfwConfirmedBy || '') : '',
+                jfwConfirmedByCode: jfwRequested ? (existing?.jfwConfirmedByCode || '') : '',
+                jfwResponseStatus: jfwRequested ? (existing?.jfwResponseStatus || (existing?.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING')) : '',
+                jfwResponseNote: jfwRequested ? (existing?.jfwResponseNote || '') : '',
+                jfwRespondedBy: jfwRequested ? (existing?.jfwRespondedBy || '') : '',
+                jfwRespondedAt: jfwRequested ? (existing?.jfwRespondedAt || '') : '',
                 title, date, time, session, category, priority, status, notes,
                 groupFormat, bossFormat, costPerGuest, speakerFee, transportFee,
                 teamInvited, tvvNames, tvvCount, guestPlan, guestCount, closedContracts, 
@@ -3248,6 +3327,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 showToast('Thêm mới lịch thành công!');
             }
 
+            emitScheduleNotificationsOnSave(user, existing, dataObj);
             saveToStorage();
             closeModal();
             renderMatrix();
@@ -3262,7 +3342,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function editActivity(id) {
             const item = activities.find(a => a.id === id);
             if(!item) return;
-            if (!canUserEditActivity(getCurrentUser(), item)) {
+            const currentU = getCurrentUser();
+            const isSubordinateJfw = currentU && item.jfwRequested &&
+                String(item.ownerCode || '').toUpperCase() !== String(currentU.code || '').toUpperCase() &&
+                (currentU.role === 'AD' || currentU.role === 'TB' || currentU.role === 'TN');
+            if (!canUserEditActivity(currentU, item) || isSubordinateJfw) {
                 openReadOnlyActivityModal(item);
                 return;
             }
@@ -4227,7 +4311,12 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 // Apply quick scope pills
                 const scope = inferEffectiveScope(act);
                 if (hierarchyScopeMode === 'MINE') {
-                    if (String(act.ownerCode || '').toUpperCase() !== String(user.code).toUpperCase()) return false;
+                    const myCodeUpper = String(user.code || '').toUpperCase();
+                    const isMine = String(act.ownerCode || '').toUpperCase() === myCodeUpper;
+                    const isAcceptedJfwForMe = Boolean(act.jfwRequested) &&
+                        (act.jfwResponseStatus === 'ACCEPTED' || Boolean(act.jfwConfirmedBy)) &&
+                        String(act.jfwConfirmedByCode || '').toUpperCase() === myCodeUpper;
+                    if (!isMine && !isAcceptedJfwForMe) return false;
                 } else if (hierarchyScopeMode === 'SHARED') {
                     if (scope === 'PERSONAL') return false;
                 } else if (hierarchyScopeMode === 'JFW') {
@@ -4405,6 +4494,8 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
 
             if (isTvv && mainTab === 'room') switchMainTab('calendar');
 
+            document.getElementById('notificationBellButton')?.classList.remove('hidden');
+            updateNotificationBadge();
             populateHierarchyDropdowns();
             updateHierarchyPulseSummary();
         }
@@ -4459,9 +4550,32 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 document.getElementById('specialFields')?.classList.add('hidden');
             }
 
+            const fbPreview = document.getElementById('actJfwFeedbackPreview');
+            if (fbPreview) {
+                if (existingItem && existingItem.jfwRequested) {
+                    const status = existingItem.jfwResponseStatus || (existingItem.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING');
+                    const responder = existingItem.jfwRespondedBy || existingItem.jfwConfirmedBy || '';
+                    const note = existingItem.jfwResponseNote || '';
+                    fbPreview.classList.remove('hidden');
+                    if (status === 'ACCEPTED') {
+                        fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs text-emerald-900 space-y-1';
+                        fbPreview.innerHTML = `<div class="font-extrabold">✅ ${escapeHtml(responder || 'Quản lý')} đã đồng ý tham dự hỗ trợ (JFW)</div>${note ? `<div>Phản hồi: <em>"${escapeHtml(note)}"</em></div>` : ''}`;
+                    } else if (status === 'DECLINED') {
+                        fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-slate-300 bg-slate-100 text-xs text-slate-800 space-y-1';
+                        fbPreview.innerHTML = `<div class="font-extrabold">❌ ${escapeHtml(responder || 'Quản lý')} phản hồi chưa thu xếp được</div>${note ? `<div>Lý do / Ghi chú: <em>"${escapeHtml(note)}"</em></div>` : ''}`;
+                    } else {
+                        fbPreview.className = 'sm:col-span-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900';
+                        fbPreview.innerHTML = `<div class="font-bold">⏳ Đã gửi đề xuất hỗ trợ — đang chờ TN / TB / AD phản hồi.</div>`;
+                    }
+                } else {
+                    fbPreview.classList.add('hidden');
+                    fbPreview.innerHTML = '';
+                }
+            }
+
             if (ownerBanner) {
                 const ownerLabel = existingItem?.ownerName ? `${existingItem.ownerName} (${existingItem.ownerRole || 'TVV'})` : `${user.name} (${user.role})`;
-                const jfwConfirmed = existingItem?.jfwConfirmedBy ? `<span class="text-emerald-700 font-extrabold">✅ Đã xác nhận JFW bởi: ${escapeHtml(existingItem.jfwConfirmedBy)}</span>` : '';
+                const jfwConfirmed = existingItem?.jfwConfirmedBy ? `<span class="text-emerald-700 font-extrabold">✅ Đã nhận hỗ trợ: ${escapeHtml(existingItem.jfwConfirmedBy)}</span>` : '';
                 ownerBanner.innerHTML = `<span>Người lập lịch: <strong>${escapeHtml(ownerLabel)}</strong> · Ban: <strong>${escapeHtml(existingItem?.banName || user.ban)}</strong></span>${jfwConfirmed}`;
             }
         }
@@ -4476,13 +4590,29 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             _baseToggleSpecialFields();
         };
 
-        // Read-only detail modal & JFW confirmation
+        // Read-only detail modal, 2-way JFW Feedback & Notification Engine
         function openReadOnlyActivityModal(item) {
             readOnlyViewingActivityId = item.id;
             const user = getCurrentUser();
             const scopeNames = { AREA: '🌐 Lịch chung Khu vực / Công ty', BAN: '🏢 Lịch cấp Ban', NHOM: '👥 Lịch cấp Nhóm', PERSONAL: '👤 Lịch cá nhân' };
             document.getElementById('roActScopeBadge').innerText = scopeNames[inferEffectiveScope(item)] || 'Lịch hệ thống';
             document.getElementById('roActTitle').innerText = item.title || 'Hoạt động';
+
+            const jfwStatus = item.jfwResponseStatus || (item.jfwConfirmedBy ? 'ACCEPTED' : 'PENDING');
+            const responderLabel = item.jfwRespondedBy || item.jfwConfirmedBy || '';
+            const jfwStatusHtml = !item.jfwRequested ? '' : (
+                jfwStatus === 'ACCEPTED'
+                    ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+                        <div class="font-extrabold">✅ ${escapeHtml(responderLabel || 'Quản lý')} đã đồng ý tham dự hỗ trợ (JFW)</div>
+                        ${item.jfwResponseNote ? `<div>Lời nhắn phản hồi: <em>"${escapeHtml(item.jfwResponseNote)}"</em></div>` : ''}
+                       </div>`
+                    : jfwStatus === 'DECLINED'
+                    ? `<div class="p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 space-y-1">
+                        <div class="font-extrabold">❌ ${escapeHtml(responderLabel || 'Quản lý')} phản hồi chưa thu xếp được</div>
+                        ${item.jfwResponseNote ? `<div>Nội dung phản hồi: <em>"${escapeHtml(item.jfwResponseNote)}"</em></div>` : ''}
+                       </div>`
+                    : `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-extrabold">🚩 Đang đề xuất hỗ trợ (JFW) — Chờ TN / TB / AD phản hồi</div>`
+            );
 
             const bodyEl = document.getElementById('roActBody');
             bodyEl.innerHTML = `
@@ -4492,20 +4622,70 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                     <div><span class="text-gray-500">Người lập lịch:</span> <strong>${escapeHtml(item.ownerName || 'AD Nguyễn Trọng Nghĩa')}</strong> (${escapeHtml(item.ownerRole || 'AD')})</div>
                     <div><span class="text-gray-500">Đơn vị:</span> Ban <strong>${escapeHtml(item.banName || 'Khu vực')}</strong> — Nhóm <strong>${escapeHtml(item.nhomName || 'Chung')}</strong></div>
                     ${item.notes ? `<div><span class="text-gray-500">Địa bàn / Ghi chú:</span> <strong>${escapeHtml(item.notes)}</strong></div>` : ''}
-                    ${item.jfwRequested ? `<div class="pt-1 text-rose-700 font-extrabold">🚩 TVV đang đề nghị TN / TB đi cùng hỗ trợ (JFW)${item.jfwConfirmedBy ? ` — <span class="text-emerald-700">✅ Đã nhận hỗ trợ: ${escapeHtml(item.jfwConfirmedBy)}</span>` : ' — Chờ xác nhận'}</div>` : ''}
                 </div>
+                ${jfwStatusHtml}
             `;
 
-            const jfwBtn = document.getElementById('roJfwConfirmBtn');
-            const canConfirmJfw = item.jfwRequested && (user.role === 'TN' || user.role === 'TB' || user.role === 'AD');
-            jfwBtn.classList.toggle('hidden', !canConfirmJfw);
-            if (canConfirmJfw) {
-                jfwBtn.innerHTML = item.jfwConfirmedBy
-                    ? '<i class="fa-solid fa-rotate-left mr-1.5"></i> Hủy xác nhận JFW'
-                    : '<i class="fa-solid fa-handshake-angle mr-1.5"></i> Xác nhận đi cùng hỗ trợ (JFW)';
+            const responseBox = document.getElementById('roJfwResponseBox');
+            const isOwner = user && String(item.ownerCode || '').toUpperCase() === String(user.code || '').toUpperCase();
+            const canRespondJfw = Boolean(item.jfwRequested) && user && !isOwner && (user.role === 'TN' || user.role === 'TB' || user.role === 'AD');
+            if (responseBox) {
+                responseBox.classList.toggle('hidden', !canRespondJfw);
+                if (canRespondJfw) {
+                    const decisionSel = document.getElementById('roJfwDecision');
+                    const noteInput = document.getElementById('roJfwResponseNote');
+                    if (decisionSel) decisionSel.value = (jfwStatus === 'DECLINED' || jfwStatus === 'PENDING') ? jfwStatus : 'ACCEPTED';
+                    if (noteInput) noteInput.value = item.jfwResponseNote || '';
+                }
+            }
+
+            const editMgrBtn = document.getElementById('roEditAsManagerBtn');
+            if (editMgrBtn) {
+                editMgrBtn.classList.toggle('hidden', !canUserEditActivity(user, item));
             }
 
             document.getElementById('readOnlyActivityModal').classList.remove('hidden');
+        }
+
+        function editActivityFromReadOnly() {
+            const id = readOnlyViewingActivityId;
+            closeReadOnlyActivityModal();
+            if (!id) return;
+            const item = activities.find(a => String(a.id) === String(id));
+            if (!item || !canUserEditActivity(getCurrentUser(), item)) return;
+            // Open full edit form directly
+            document.getElementById('activityId').value = item.id;
+            document.getElementById('deleteEditingActivityButton').classList.remove('hidden');
+            document.getElementById('actTitle').value = item.title;
+            document.getElementById('actDate').value = item.date;
+            document.getElementById('actTime').value = item.time || '';
+            document.getElementById('actSession').value = item.session;
+            if (item.time) syncSessionFromTime();
+            document.getElementById('actCategory').value = item.category;
+            document.getElementById('actPriority').value = item.priority;
+            document.getElementById('actStatus').value = item.status;
+            document.getElementById('actNotes').value = item.notes || '';
+            document.getElementById('actGroupFormat').value = item.groupFormat || 'Tiệc mặn';
+            document.getElementById('actBossFormat').value = item.bossFormat || 'Tự điền';
+            document.getElementById('actCostPerGuest').value = item.costPerGuest || '';
+            document.getElementById('actSpeakerFee').value = item.speakerFee || '';
+            document.getElementById('actTransportFee').value = item.transportFee || '';
+            document.getElementById('actTeamInvited').value = item.teamInvited || '';
+            document.getElementById('actTvvNames').value = item.tvvNames || '';
+            document.getElementById('actTvvCount').value = item.tvvCount || '';
+            document.getElementById('actGuestPlan').value = item.guestPlan || '';
+            document.getElementById('actGuestCount').value = item.guestCount || '';
+            document.getElementById('actClosedContracts').value = item.closedContracts || '';
+            document.getElementById('actFypRegistered').value = item.fypRegistered || '';
+            document.getElementById('actFyp').value = item.fyp || '';
+            document.getElementById('actRegBvln').value = item.regBvln || '';
+            document.getElementById('actActBvln').value = item.actBvln || '';
+            document.getElementById('actJfwRequested').checked = Boolean(item.jfwRequested);
+            configureModalForCurrentUser(item);
+            if (item.visibilityScope) document.getElementById('actVisibilityScope').value = item.visibilityScope;
+            document.getElementById('modalTitle').innerText = 'Cập nhật Lịch & Kết quả';
+            toggleSpecialFields();
+            document.getElementById('activityModal').classList.remove('hidden');
         }
 
         function closeReadOnlyActivityModal() {
@@ -4513,23 +4693,247 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             document.getElementById('readOnlyActivityModal').classList.add('hidden');
         }
 
-        function toggleConfirmJfwOnReadOnly() {
+        function submitJfwResponse() {
             if (!readOnlyViewingActivityId) return;
             const idx = activities.findIndex(a => String(a.id) === String(readOnlyViewingActivityId));
             if (idx === -1) return;
             const user = getCurrentUser();
+            if (!user) return;
             const act = activities[idx];
-            if (act.jfwConfirmedBy) {
-                act.jfwConfirmedBy = '';
-                showToast('Đã hủy xác nhận JFW.', 'fa-info-circle');
+            const decision = document.getElementById('roJfwDecision')?.value || 'ACCEPTED';
+            const responseNote = String(document.getElementById('roJfwResponseNote')?.value || '').trim();
+            const responderTitle = `${user.role} ${user.name}`;
+            const nowIso = new Date().toISOString();
+
+            act.jfwResponseStatus = decision;
+            act.jfwResponseNote = responseNote;
+            act.jfwRespondedBy = decision === 'PENDING' ? '' : responderTitle;
+            act.jfwRespondedAt = nowIso;
+
+            if (decision === 'ACCEPTED') {
+                act.jfwConfirmedBy = responderTitle;
+                act.jfwConfirmedByCode = user.code;
+                showToast(`Đã đồng ý hỗ trợ & đưa vào Lịch cá nhân của ${responderTitle}!`);
             } else {
-                act.jfwConfirmedBy = `${user.role} ${user.name}`;
-                showToast(`Đã xác nhận ${user.role} ${user.name} đi cùng hỗ trợ JFW!`);
+                act.jfwConfirmedBy = '';
+                act.jfwConfirmedByCode = '';
+                showToast(decision === 'DECLINED' ? 'Đã gửi phản hồi chưa thu xếp được.' : 'Đã đặt lại trạng thái chờ phản hồi.', 'fa-info-circle');
             }
-            act.updatedAt = new Date().toISOString();
+
+            act.updatedAt = nowIso;
             saveToStorage();
+
+            if (decision === 'ACCEPTED' || decision === 'DECLINED') {
+                const actionLabel = decision === 'ACCEPTED'
+                    ? `${responderTitle} đã ĐỒNG Ý tham dự hỗ trợ`
+                    : `${responderTitle} phản hồi CHƯA THU XẾP ĐƯỢC`;
+                pushSystemNotification({
+                    type: 'JFW_RESPONSE',
+                    activityId: String(act.id),
+                    title: `${actionLabel}: ${act.title}`,
+                    message: `${formatDateVietnam(act.date)} (${act.session}${act.time ? ' · ' + act.time : ''})${responseNote ? ` — "${responseNote}"` : ''}`,
+                    actorCode: user.code,
+                    actorName: user.name,
+                    actorRole: user.role,
+                    targetCodes: [act.ownerCode, 'L1805154288'].filter(Boolean),
+                    banCode: act.banCode || user.banCode,
+                    nhomCode: act.nhomCode || user.nhomCode
+                });
+            }
+
             refreshAllViews();
+            updateHierarchyPulseSummary();
             openReadOnlyActivityModal(act);
+        }
+
+        function pushSystemNotification(payload) {
+            const notif = {
+                id: 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                createdAt: new Date().toISOString(),
+                ...payload
+            };
+            systemNotifications.unshift(notif);
+            if (systemNotifications.length > 120) systemNotifications = systemNotifications.slice(0, 120);
+            localStorage.setItem('bv_notifications_v1', JSON.stringify(systemNotifications));
+            if (firebaseCurrentUser && window.firebaseWorkspace && window.firebaseWorkspace.saveNotification) {
+                window.firebaseWorkspace.saveNotification(notif).catch(() => {});
+            }
+            updateNotificationBadge();
+        }
+
+        function reconcileNotifications(remoteNotifs) {
+            if (!Array.isArray(remoteNotifs)) return;
+            const byId = new Map((systemNotifications || []).map(n => [String(n.id), n]));
+            remoteNotifs.forEach(n => {
+                if (n && n.id) byId.set(String(n.id), n);
+            });
+            systemNotifications = Array.from(byId.values())
+                .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+                .slice(0, 120);
+            localStorage.setItem('bv_notifications_v1', JSON.stringify(systemNotifications));
+            updateNotificationBadge();
+        }
+
+        function emitScheduleNotificationsOnSave(user, existing, dataObj) {
+            if (!user || !dataObj) return;
+            const actorTitle = `${user.role} ${user.name}`;
+            const dateLabel = `${formatDateVietnam(dataObj.date)} (${dataObj.session}${dataObj.time ? ' · ' + dataObj.time : ''})`;
+
+            // 1. Notify managers (TN / TB / AD) when someone submits or re-enables a JFW support request
+            if (dataObj.jfwRequested && (!existing || !existing.jfwRequested)) {
+                const managers = (orgRoster || []).filter(u => {
+                    if (!u || u.status === 'PA') return false;
+                    if (String(u.code).toUpperCase() === String(user.code).toUpperCase()) return false;
+                    if (u.role === 'AD') return true;
+                    if (u.role === 'TB' && u.banCode === dataObj.banCode) return true;
+                    if (u.role === 'TN' && u.nhomCode === dataObj.nhomCode) return true;
+                    return false;
+                }).map(u => u.code);
+
+                pushSystemNotification({
+                    type: 'JFW_REQUEST',
+                    activityId: String(dataObj.id),
+                    title: `🚩 ${actorTitle} đề xuất hỗ trợ (JFW): ${dataObj.title}`,
+                    message: `Thời gian: ${dateLabel}${dataObj.notes ? ` · Địa bàn: ${dataObj.notes}` : ''}`,
+                    actorCode: user.code,
+                    actorName: user.name,
+                    actorRole: user.role,
+                    targetCodes: managers,
+                    banCode: dataObj.banCode,
+                    nhomCode: dataObj.nhomCode
+                });
+            }
+
+            // 2. Notify AD (and TB if TN edited) when TN or TB modifies or cancels an event schedule
+            if (existing && (user.role === 'TN' || user.role === 'TB')) {
+                const changes = [];
+                if (existing.date !== dataObj.date) changes.push(`Ngày: ${formatDateVietnam(existing.date)} → ${formatDateVietnam(dataObj.date)}`);
+                if (existing.session !== dataObj.session || (existing.time || '') !== (dataObj.time || '')) {
+                    changes.push(`Giờ/Buổi: ${existing.session}${existing.time ? ' ' + existing.time : ''} → ${dataObj.session}${dataObj.time ? ' ' + dataObj.time : ''}`);
+                }
+                if (existing.title !== dataObj.title) changes.push(`Tên: "${dataObj.title}"`);
+                if ((existing.notes || '') !== (dataObj.notes || '')) changes.push(`Địa bàn/Ghi chú: ${dataObj.notes || 'Trống'}`);
+                if (existing.status !== dataObj.status && dataObj.status === 'CANCELLED') changes.push('Trạng thái: Đã HỦY lịch');
+
+                if (changes.length > 0) {
+                    const targets = ['L1805154288'];
+                    if (user.role === 'TN') {
+                        const banTb = (orgRoster || []).find(u => u && u.role === 'TB' && u.banCode === dataObj.banCode && u.status !== 'PA');
+                        if (banTb) targets.push(banTb.code);
+                    }
+                    pushSystemNotification({
+                        type: 'SCHEDULE_CHANGED',
+                        activityId: String(dataObj.id),
+                        title: `📅 ${actorTitle} thay đổi lịch sự kiện: ${dataObj.title}`,
+                        message: `${changes.join(' | ')} (Hiện tại: ${dateLabel})`,
+                        actorCode: user.code,
+                        actorName: user.name,
+                        actorRole: user.role,
+                        targetCodes: targets,
+                        banCode: dataObj.banCode,
+                        nhomCode: dataObj.nhomCode
+                    });
+                }
+            }
+        }
+
+        function getVisibleNotificationsForCurrentUser() {
+            const user = getCurrentUser();
+            if (!user) return [];
+            const myCode = String(user.code || '').toUpperCase();
+            return (systemNotifications || []).filter(n => {
+                if (!n) return false;
+                if (String(n.actorCode || '').toUpperCase() === myCode) return false;
+                const targets = Array.isArray(n.targetCodes) ? n.targetCodes.map(c => String(c).toUpperCase()) : [];
+                if (targets.includes(myCode)) return true;
+                if (user.role === 'AD' && (n.type === 'SCHEDULE_CHANGED' || n.type === 'JFW_REQUEST')) return true;
+                return false;
+            });
+        }
+
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notificationUnreadBadge');
+            if (!badge) return;
+            const visible = getVisibleNotificationsForCurrentUser();
+            const unread = visible.filter(n => !readNotificationIds.has(String(n.id))).length;
+            badge.innerText = unread > 99 ? '99+' : String(unread);
+            badge.classList.toggle('hidden', unread === 0);
+        }
+
+        function openNotificationModal() {
+            closeUtilityMenu();
+            renderNotificationModalList();
+            document.getElementById('notificationModal').classList.remove('hidden');
+        }
+
+        function closeNotificationModal() {
+            document.getElementById('notificationModal').classList.add('hidden');
+        }
+
+        function renderNotificationModalList() {
+            const container = document.getElementById('notificationListContainer');
+            const summaryEl = document.getElementById('notificationSummaryText');
+            const items = getVisibleNotificationsForCurrentUser();
+            const unreadCount = items.filter(n => !readNotificationIds.has(String(n.id))).length;
+            if (summaryEl) summaryEl.innerText = unreadCount > 0 ? `Có ${unreadCount} thông báo mới chưa đọc` : 'Tất cả thông báo đã được đọc';
+            if (!container) return;
+
+            if (!items.length) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-gray-400 font-semibold">Chưa có thông báo nào dành cho bạn.</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(n => {
+                const isUnread = !readNotificationIds.has(String(n.id));
+                const timeStr = n.createdAt ? new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(n.createdAt)) : '';
+                return `
+                    <div onclick="openActivityFromNotification('${escapeHtml(n.id)}', '${escapeHtml(n.activityId || '')}')" class="p-3.5 cursor-pointer transition flex items-start justify-between gap-3 ${isUnread ? 'bg-bvblue-50/70 hover:bg-bvblue-100/60' : 'bg-white hover:bg-gray-50'}">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                ${isUnread ? '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>' : ''}
+                                <p class="text-xs font-extrabold text-gray-900 leading-snug">${escapeHtml(n.title || 'Thông báo mới')}</p>
+                            </div>
+                            <p class="text-[11px] text-gray-600 leading-relaxed">${escapeHtml(n.message || '')}</p>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap shrink-0">${timeStr}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openActivityFromNotification(notifId, activityId) {
+            if (notifId) {
+                readNotificationIds.add(String(notifId));
+                localStorage.setItem('bv_read_notif_ids_v1', JSON.stringify([...readNotificationIds]));
+                updateNotificationBadge();
+            }
+            closeNotificationModal();
+            if (!activityId) return;
+            const act = activities.find(a => String(a.id) === String(activityId));
+            if (!act) {
+                showToast('Lịch hoạt động này đã bị xóa hoặc không còn tồn tại.', 'fa-info-circle');
+                return;
+            }
+            if (act.date) {
+                const d = parseIsoLocal(act.date);
+                if (d) {
+                    currentDate = d;
+                    currentWeekStart = getMonday(d);
+                    switchMainTab('calendar');
+                    renderMatrix();
+                    renderCalendar();
+                }
+            }
+            editActivity(act.id);
+        }
+
+        function markAllNotificationsRead() {
+            const items = getVisibleNotificationsForCurrentUser();
+            items.forEach(n => readNotificationIds.add(String(n.id)));
+            localStorage.setItem('bv_read_notif_ids_v1', JSON.stringify([...readNotificationIds]));
+            updateNotificationBadge();
+            renderNotificationModalList();
+            showToast('Đã đánh dấu tất cả thông báo là đã đọc!');
         }
 
         // User Account, Mandatory Login Gate & Logout
