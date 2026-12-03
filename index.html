@@ -978,6 +978,38 @@
         </div>
     </div>
 
+    <!-- EXPORT READ-ONLY HTML WITH MONTH SELECTION MODAL -->
+    <div id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="exportHtmlModalTitle">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-gray-100 space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+                <div>
+                    <h2 id="exportHtmlModalTitle" class="text-lg font-extrabold text-bvblue-800"><i class="fa-solid fa-file-arrow-down mr-2 text-emerald-600"></i>Xuất file HTML chỉ xem</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Chọn tháng kế hoạch cần gửi để tránh lẫn lịch các tháng khác.</p>
+                </div>
+                <button type="button" onclick="closeExportReadOnlyHtmlModal()" class="text-gray-400 hover:text-gray-700" aria-label="Đóng"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label for="exportHtmlMonthSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Chọn tháng xuất kế hoạch</label>
+                    <select id="exportHtmlMonthSelect" onchange="updateExportReadOnlyHtmlPreview()" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-bvblue-500"></select>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="selectExportHtmlCurrentMonth()" class="px-3 py-1.5 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl text-xs font-bold transition">Tháng hiện tại</button>
+                    <button type="button" onclick="selectExportHtmlAllMonths()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition">Tất cả tháng</button>
+                </div>
+                <div id="exportHtmlPreviewBox" class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs font-semibold text-emerald-950" aria-live="polite"></div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                <button type="button" onclick="closeExportReadOnlyHtmlModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Hủy</button>
+                <button type="button" id="confirmExportHtmlBtn" onclick="confirmExportReadOnlyHtml()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow transition">
+                    <i class="fa-solid fa-download mr-1.5"></i> Tải file HTML chỉ xem
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- FIREBASE AUTH / SYNC -->
     <div id="firebaseAuthModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="firebaseAuthTitle">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-gray-100">
@@ -3465,16 +3497,112 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function exportReadOnlyHtml() {
-            const snapshot = (activities || []).filter(item => item && !item._deleted);
-            if (!snapshot.length) {
+            closeUtilityMenu();
+            const baseList = (activities || []).filter(item => item && !item._deleted);
+            if (!baseList.length) {
                 alert('Chưa có lịch hoạt động để xuất. Hãy tải hoặc nhập dữ liệu trước.');
                 return;
             }
-            const accepted = confirm(`SẴN SÀNG XUẤT BẢN HTML CHỈ ĐỌC\n\nFile sẽ chứa ${snapshot.length} kế hoạch đang có trong ứng dụng tại thời điểm xuất. Người nhận mở file để xem bản chụp này; dữ liệu không tự cập nhật và không đồng bộ Firebase.\n\nChỉ chia sẻ nếu bạn được phép cung cấp toàn bộ dữ liệu này. Tiếp tục?`);
-            if (!accepted) return;
+            populateExportReadOnlyHtmlMonths(baseList);
+            updateExportReadOnlyHtmlPreview();
+            document.getElementById('exportReadOnlyHtmlModal').classList.remove('hidden');
+        }
+
+        function closeExportReadOnlyHtmlModal() {
+            document.getElementById('exportReadOnlyHtmlModal').classList.add('hidden');
+        }
+
+        function populateExportReadOnlyHtmlMonths(baseList) {
+            const sel = document.getElementById('exportHtmlMonthSelect');
+            if (!sel) return;
+            const currentYm = getCurrentVietnamMonth();
+            const monthCounts = new Map();
+            baseList.forEach(item => {
+                const ym = extractYearMonth(item && item.date);
+                if (ym) monthCounts.set(ym, (monthCounts.get(ym) || 0) + 1);
+            });
+            const sortedMonths = [...monthCounts.keys()].sort((a, b) => b.localeCompare(a));
+            if (currentYm && !monthCounts.has(currentYm)) {
+                sortedMonths.unshift(currentYm);
+            }
+
+            const optionsHtml = sortedMonths.map(ym => {
+                const cnt = monthCounts.get(ym) || 0;
+                const tag = ym === currentYm ? ' (Tháng này)' : '';
+                return `<option value="${escapeHtml(ym)}">${escapeHtml(formatMonthVietnamLabel(ym))}${tag} — ${cnt} kế hoạch</option>`;
+            });
+            optionsHtml.push(`<option value="ALL">Tất cả các tháng — ${baseList.length} kế hoạch</option>`);
+            sel.innerHTML = optionsHtml.join('');
+
+            const preferredYm = (overviewPeriodMode === 'MONTH' && overviewSelectedMonth)
+                ? overviewSelectedMonth
+                : (hnSelectedMonth || currentYm);
+            if (preferredYm && [...sel.options].some(o => o.value === preferredYm)) {
+                sel.value = preferredYm;
+            } else if (currentYm && [...sel.options].some(o => o.value === currentYm)) {
+                sel.value = currentYm;
+            } else if (sel.options.length > 0) {
+                sel.value = sel.options[0].value;
+            }
+        }
+
+        function selectExportHtmlCurrentMonth() {
+            const sel = document.getElementById('exportHtmlMonthSelect');
+            if (!sel) return;
+            const currentYm = getCurrentVietnamMonth();
+            if ([...sel.options].some(o => o.value === currentYm)) {
+                sel.value = currentYm;
+                updateExportReadOnlyHtmlPreview();
+            }
+        }
+
+        function selectExportHtmlAllMonths() {
+            const sel = document.getElementById('exportHtmlMonthSelect');
+            if (!sel) return;
+            sel.value = 'ALL';
+            updateExportReadOnlyHtmlPreview();
+        }
+
+        function getSelectedHtmlExportSnapshot() {
+            const sel = document.getElementById('exportHtmlMonthSelect');
+            const choice = sel ? sel.value : 'ALL';
+            const baseList = (activities || []).filter(item => item && !item._deleted);
+            if (choice === 'ALL') {
+                return { choice: 'ALL', label: 'Tất cả các tháng', snapshot: baseList };
+            }
+            const filtered = baseList.filter(item => extractYearMonth(item && item.date) === choice);
+            return { choice, label: formatMonthVietnamLabel(choice), snapshot: filtered };
+        }
+
+        function updateExportReadOnlyHtmlPreview() {
+            const box = document.getElementById('exportHtmlPreviewBox');
+            const btn = document.getElementById('confirmExportHtmlBtn');
+            const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
+            if (btn) btn.disabled = snapshot.length === 0;
+            if (!box) return;
+            if (!snapshot.length) {
+                box.innerHTML = `Kỳ chọn: <strong>${escapeHtml(label)}</strong> — Hiện chưa có kế hoạch nào trong tháng này để xuất.`;
+                return;
+            }
+            box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? ' (đã lọc riêng tháng này, không gửi kèm các tháng khác).' : ' (bao gồm toàn bộ lịch đang có).'}`;
+        }
+
+        function confirmExportReadOnlyHtml() {
+            const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
+            if (!snapshot.length) {
+                alert('Tháng đang chọn chưa có kế hoạch để xuất.');
+                return;
+            }
+
+            // Exclude AD private PERSONAL schedules from partner read-only exports for privacy
+            const partnerSafeSnapshot = snapshot.filter(item => {
+                if (!item) return false;
+                const isAdPrivate = String(item.ownerRole || '').trim().toUpperCase() === 'AD' && inferEffectiveScope(item) === 'PERSONAL';
+                return !isAdPrivate;
+            });
 
             const source = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const embeddedJson = JSON.stringify(snapshot)
+            const embeddedJson = JSON.stringify(partnerSafeSnapshot)
                 .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
                 .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
             const bootScript = `<script>window.__BVNT_READONLY_SNAPSHOT__=${embeddedJson};window.__BVNT_READONLY_MODE__=true;<\/script>\n`;
@@ -3482,10 +3610,14 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 .replace(/<script type="module">[\s\S]*?<\/script>/i, '')
                 .replace(/<title>[^<]*Schedule &amp; Performance Tracker \(v28\.\d+\)<\/title>/i, '<title>Bảo Việt Nhân Thọ - Bản xem lịch chỉ đọc</title>')
                 .replace('let activities = JSON.parse(localStorage.getItem(\'bv_activities_data_v15\')) || [];', 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
-                .replace('initializeFirebaseConnection();\n            window.addEventListener(\'firebase-workspace-ready\', initializeFirebaseConnection);\n            window.addEventListener(\'firebase-workspace-error\', () => setFirebaseStatus(\'Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.\'));', "setFirebaseStatus('Bản xem chỉ đọc · dữ liệu tại thời điểm xuất'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');")
+                .replace('initializeFirebaseConnection();\n            window.addEventListener(\'firebase-workspace-ready\', initializeFirebaseConnection);\n            window.addEventListener(\'firebase-workspace-error\', () => setFirebaseStatus(\'Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.\'));', "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');")
                 .replace('<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];', `${bootScript}<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];`);
 
             const readonlyGuard = `<style>
+body[data-bvnt-readonly="true"] #authLoginGateModal,
+body[data-bvnt-readonly="true"] #userRoleButton,
+body[data-bvnt-readonly="true"] #notificationBellButton,
+body[data-bvnt-readonly="true"] #headerLogoutButton,
 body[data-bvnt-readonly="true"] #firebaseAuthButton,
 body[data-bvnt-readonly="true"] #utilityMenuWrapper,
 body[data-bvnt-readonly="true"] button[onclick^="openModal"],
@@ -3494,12 +3626,19 @@ body[data-bvnt-readonly="true"] button[onclick^="editActivity"],
 body[data-bvnt-readonly="true"] button[onclick^="deleteActivity"],
 body[data-bvnt-readonly="true"] button[onclick^="openResetModal"],
 body[data-bvnt-readonly="true"] button[onclick^="resetPlanningView"] { display:none !important; }
+body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !important; }
 </style>
 <script>
 document.body.dataset.bvntReadonly='true';
+window.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('authLoginGateModal')?.classList.add('hidden');
+  document.getElementById('mainWorkspaceContainer')?.classList.remove('hidden');
+  if(typeof applyCurrentUserRoleUI==='function') applyCurrentUserRoleUI();
+  if(typeof refreshAllViews==='function') refreshAllViews();
+});
 document.addEventListener('click',function(event){
   const control=event.target.closest('[onclick]');
-  if(control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData)/.test(control.getAttribute('onclick')||'')){
+  if(control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal)/.test(control.getAttribute('onclick')||'')){
     event.preventDefault(); event.stopImmediatePropagation();
   }
 },true);
@@ -3508,17 +3647,18 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             const bodyClose = standalone.lastIndexOf('</body>');
             if (bodyClose >= 0) standalone = standalone.slice(0, bodyClose) + readonlyGuard + '\n</body>' + standalone.slice(bodyClose + 7);
 
+            const monthSuffix = choice !== 'ALL' ? `_${choice}` : '_TatCaThang';
             const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const anchor = document.createElement('a');
             anchor.href = url;
-            anchor.download = `BVNT_BanXem_ChiDoc_${formatDateIso(getVietnamNow())}.html`;
+            anchor.download = `BVNT_BanXem_ChiDoc${monthSuffix}_${formatDateIso(getVietnamNow())}.html`;
             document.body.appendChild(anchor);
             anchor.click();
             anchor.remove();
             window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-            closeUtilityMenu();
-            showToast(`Đã xuất HTML chỉ đọc gồm ${snapshot.length} kế hoạch.`);
+            closeExportReadOnlyHtmlModal();
+            showToast(`Đã xuất HTML chỉ xem (${label}) gồm ${partnerSafeSnapshot.length} kế hoạch.`);
         }
 
         function buildJsonEnvelope(items, isBackup) {
