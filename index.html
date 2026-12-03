@@ -3589,7 +3589,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? ' (đã lọc riêng tháng này, không gửi kèm các tháng khác).' : ' (bao gồm toàn bộ lịch đang có).'}`;
         }
 
-                        function confirmExportReadOnlyHtml() {
+                                function confirmExportReadOnlyHtml() {
             const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
             if (!snapshot.length) {
                 alert('Tháng đang chọn chưa có kế hoạch để xuất.');
@@ -3605,17 +3605,20 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
             const buildStandaloneFromHtml = rawSource => {
                 const embeddedJson = JSON.stringify(partnerSafeSnapshot)
-                    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
-                    .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-                const bootScript = `<script>window.__BVNT_READONLY_SNAPSHOT__=${embeddedJson};window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=${JSON.stringify(label)};<\/script>\n`;
+                    .replace(/</g, '\\u003c')
+                    .replace(/>/g, '\\u003e')
+                    .replace(/&/g, '\\u0026')
+                    .replace(/\u2028/g, '\\u2028')
+                    .replace(/\u2029/g, '\\u2029');
+                const bootScript = '<script>window.__BVNT_READONLY_SNAPSHOT__=' + embeddedJson + ';window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=' + JSON.stringify(label) + ';<' + '/script>\n';
 
                 const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.getItem\(['"]bv_activities_data_v15['"]\)\)\s*\|\|\s*\[\];/;
                 const initBlockRegex = /initializeFirebaseConnection\(\);[\s\S]*?window\.addEventListener\('firebase-workspace-error'[\s\S]*?\);/;
 
                 let standalone = rawSource
                     .replace(/<script type="module">[\s\S]*?<\/script>/i, '')
-                    .replace(/<title>[^<]*<\/title>/i, `<title>Bảo Việt Nhân Thọ - Lịch ${escapeHtml(label)}</title>`)
-                    .replace(activitiesDeclRegex, `${bootScript}let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];`)
+                    .replace(/<title>[^<]*<\/title>/i, '<title>Bảo Việt Nhân Thọ - Lịch ' + escapeHtml(label) + '</title>')
+                    .replace(activitiesDeclRegex, bootScript + 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
                     .replace(
                         initBlockRegex,
                         "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');"
@@ -3625,83 +3628,85 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                         'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden"'
                     );
 
-                // Ensure activities is hydrated even if declaration pattern differed
                 if (!standalone.includes('window.__BVNT_READONLY_SNAPSHOT__')) {
-                    standalone = standalone.replace(/<body([^>]*)>/i, `<body$1>\n${bootScript}`);
+                    standalone = standalone.replace(/<body([^>]*)>/i, '<body$1>\n' + bootScript);
                 }
 
-                const readonlyGuard = `<style>
-body[data-bvnt-readonly="true"] #authLoginGateModal,
-body[data-bvnt-readonly="true"] #userRoleButton,
-body[data-bvnt-readonly="true"] #notificationBellButton,
-body[data-bvnt-readonly="true"] #headerLogoutButton,
-body[data-bvnt-readonly="true"] #firebaseAuthButton,
-body[data-bvnt-readonly="true"] #utilityMenuWrapper,
-body[data-bvnt-readonly="true"] button[onclick^="openModal"],
-body[data-bvnt-readonly="true"] button[onclick^="openModalForCategory"],
-body[data-bvnt-readonly="true"] button[onclick^="editActivity"],
-body[data-bvnt-readonly="true"] button[onclick^="deleteActivity"],
-body[data-bvnt-readonly="true"] button[onclick^="openResetModal"],
-body[data-bvnt-readonly="true"] button[onclick^="resetPlanningView"] { display:none !important; }
-body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !important; }
-</style>
-<script>
-(function() {
-  document.body.dataset.bvntReadonly = 'true';
-  if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && typeof activities !== 'undefined') {
-    activities = window.__BVNT_READONLY_SNAPSHOT__;
-  }
-  function initReadOnlyPartnerView() {
-    if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && typeof activities !== 'undefined') {
-      activities = window.__BVNT_READONLY_SNAPSHOT__;
-    }
-    if (typeof currentUserCode !== 'undefined' && !currentUserCode) {
-      var adAcc = (typeof orgRoster !== 'undefined' && Array.isArray(orgRoster))
-        ? (orgRoster.find(function(u) { return u && u.role === 'AD'; }) || (typeof DEFAULT_ORG_ROSTER_SEED !== 'undefined' ? DEFAULT_ORG_ROSTER_SEED[0] : null))
-        : (typeof DEFAULT_ORG_ROSTER_SEED !== 'undefined' ? DEFAULT_ORG_ROSTER_SEED[0] : null);
-      if (adAcc && adAcc.code) currentUserCode = adAcc.code;
-    }
-    document.getElementById('authLoginGateModal')?.classList.add('hidden');
-    document.getElementById('exportReadOnlyHtmlModal')?.classList.add('hidden');
-    document.getElementById('mainWorkspaceContainer')?.classList.remove('hidden');
-    document.getElementById('userRoleButton')?.classList.add('hidden');
-    document.getElementById('notificationBellButton')?.classList.add('hidden');
-    document.getElementById('headerLogoutButton')?.classList.add('hidden');
-    document.getElementById('firebaseAuthButton')?.classList.add('hidden');
-    document.getElementById('utilityMenuWrapper')?.classList.add('hidden');
-    if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && window.__BVNT_READONLY_SNAPSHOT__.length > 0) {
-      var firstYm = String(window.__BVNT_READONLY_SNAPSHOT__[0].date || '').slice(0, 7);
-      if (/^\d{4}-\d{2}$/.test(firstYm)) {
-        if (typeof overviewPeriodMode !== 'undefined') overviewPeriodMode = 'MONTH';
-        if (typeof overviewSelectedMonth !== 'undefined') overviewSelectedMonth = firstYm;
-        if (typeof hnSelectedMonth !== 'undefined') hnSelectedMonth = firstYm;
-        var parts = firstYm.split('-').map(Number);
-        if (typeof currentDate !== 'undefined') currentDate = new Date(parts[0], parts[1] - 1, 1);
-      }
-    }
-    if (typeof applyCurrentUserRoleUI === 'function') applyCurrentUserRoleUI();
-    if (typeof refreshAllViews === 'function') refreshAllViews();
-  }
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initReadOnlyPartnerView);
-  } else {
-    initReadOnlyPartnerView();
-  }
-  window.addEventListener('load', initReadOnlyPartnerView);
-  document.addEventListener('click', function(event) {
-    var control = event.target.closest('[onclick]');
-    if (control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal)/.test(control.getAttribute('onclick') || '')) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
-  document.addEventListener('submit', function(event) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, true);
-})();
-<\/script>`;
+                const guardLines = [
+                    '<style>',
+                    'body[data-bvnt-readonly="true"] #authLoginGateModal,',
+                    'body[data-bvnt-readonly="true"] #userRoleButton,',
+                    'body[data-bvnt-readonly="true"] #notificationBellButton,',
+                    'body[data-bvnt-readonly="true"] #headerLogoutButton,',
+                    'body[data-bvnt-readonly="true"] #firebaseAuthButton,',
+                    'body[data-bvnt-readonly="true"] #utilityMenuWrapper,',
+                    'body[data-bvnt-readonly="true"] button[onclick^="openModal"],',
+                    'body[data-bvnt-readonly="true"] button[onclick^="openModalForCategory"],',
+                    'body[data-bvnt-readonly="true"] button[onclick^="editActivity"],',
+                    'body[data-bvnt-readonly="true"] button[onclick^="deleteActivity"],',
+                    'body[data-bvnt-readonly="true"] button[onclick^="openResetModal"],',
+                    'body[data-bvnt-readonly="true"] button[onclick^="resetPlanningView"] { display:none !important; }',
+                    'body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !important; }',
+                    '</style>',
+                    '<script>',
+                    '(function() {',
+                    "  document.body.dataset.bvntReadonly = 'true';",
+                    "  if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && typeof activities !== 'undefined') {",
+                    "    activities = window.__BVNT_READONLY_SNAPSHOT__;",
+                    "  }",
+                    "  function initReadOnlyPartnerView() {",
+                    "    if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && typeof activities !== 'undefined') {",
+                    "      activities = window.__BVNT_READONLY_SNAPSHOT__;",
+                    "    }",
+                    "    if (typeof currentUserCode !== 'undefined' && !currentUserCode) {",
+                    "      var adAcc = (typeof orgRoster !== 'undefined' && Array.isArray(orgRoster))",
+                    "        ? (orgRoster.find(function(u) { return u && u.role === 'AD'; }) || (typeof DEFAULT_ORG_ROSTER_SEED !== 'undefined' ? DEFAULT_ORG_ROSTER_SEED[0] : null))",
+                    "        : (typeof DEFAULT_ORG_ROSTER_SEED !== 'undefined' ? DEFAULT_ORG_ROSTER_SEED[0] : null);",
+                    "      if (adAcc && adAcc.code) currentUserCode = adAcc.code;",
+                    "    }",
+                    "    document.getElementById('authLoginGateModal')?.classList.add('hidden');",
+                    "    document.getElementById('exportReadOnlyHtmlModal')?.classList.add('hidden');",
+                    "    document.getElementById('mainWorkspaceContainer')?.classList.remove('hidden');",
+                    "    document.getElementById('userRoleButton')?.classList.add('hidden');",
+                    "    document.getElementById('notificationBellButton')?.classList.add('hidden');",
+                    "    document.getElementById('headerLogoutButton')?.classList.add('hidden');",
+                    "    document.getElementById('firebaseAuthButton')?.classList.add('hidden');",
+                    "    document.getElementById('utilityMenuWrapper')?.classList.add('hidden');",
+                    "    if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && window.__BVNT_READONLY_SNAPSHOT__.length > 0) {",
+                    "      var firstYm = String(window.__BVNT_READONLY_SNAPSHOT__[0].date || '').slice(0, 7);",
+                    "      if (/^\d{4}-\d{2}$/.test(firstYm)) {",
+                    "        if (typeof overviewPeriodMode !== 'undefined') overviewPeriodMode = 'MONTH';",
+                    "        if (typeof overviewSelectedMonth !== 'undefined') overviewSelectedMonth = firstYm;",
+                    "        if (typeof hnSelectedMonth !== 'undefined') hnSelectedMonth = firstYm;",
+                    "        var parts = firstYm.split('-').map(Number);",
+                    "        if (typeof currentDate !== 'undefined') currentDate = new Date(parts[0], parts[1] - 1, 1);",
+                    "      }",
+                    "    }",
+                    "    if (typeof applyCurrentUserRoleUI === 'function') applyCurrentUserRoleUI();",
+                    "    if (typeof refreshAllViews === 'function') refreshAllViews();",
+                    "  }",
+                    "  if (document.readyState === 'loading') {",
+                    "    window.addEventListener('DOMContentLoaded', initReadOnlyPartnerView);",
+                    "  } else {",
+                    "    initReadOnlyPartnerView();",
+                    "  }",
+                    "  window.addEventListener('load', initReadOnlyPartnerView);",
+                    "  document.addEventListener('click', function(event) {",
+                    "    var control = event.target.closest('[onclick]');",
+                    "    if (control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal)/.test(control.getAttribute('onclick') || '')) {",
+                    "      event.preventDefault();",
+                    "      event.stopImmediatePropagation();",
+                    "    }",
+                    "  }, true);",
+                    "  document.addEventListener('submit', function(event) {",
+                    "    event.preventDefault();",
+                    "    event.stopImmediatePropagation();",
+                    "  }, true);",
+                    "})();",
+                    '<' + '/script>'
+                ];
 
+                const readonlyGuard = guardLines.join('\n');
                 const bodyClose = standalone.lastIndexOf('</body>');
                 if (bodyClose >= 0) {
                     standalone = standalone.slice(0, bodyClose) + readonlyGuard + '\n</body>' + standalone.slice(bodyClose + 7);
@@ -3710,22 +3715,21 @@ body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !importa
             };
 
             const triggerDownload = standaloneHtml => {
-                const monthSuffix = choice !== 'ALL' ? `_${choice}` : '_TatCaThang';
+                const monthSuffix = choice !== 'ALL' ? '_' + choice : '_TatCaThang';
                 const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const anchor = document.createElement('a');
                 anchor.href = url;
-                anchor.download = `BVNT_BanXem_ChiDoc${monthSuffix}_${formatDateIso(getVietnamNow())}.html`;
+                anchor.download = 'BVNT_BanXem_ChiDoc' + monthSuffix + '_' + formatDateIso(getVietnamNow()) + '.html';
                 document.body.appendChild(anchor);
                 anchor.click();
                 anchor.remove();
                 window.setTimeout(() => URL.revokeObjectURL(url), 2000);
                 closeExportReadOnlyHtmlModal();
-                showToast(`Đã xuất HTML chỉ xem (${label}) gồm ${partnerSafeSnapshot.length} kế hoạch.`);
+                showToast('Đã xuất HTML chỉ xem (' + label + ') gồm ' + partnerSafeSnapshot.length + ' kế hoạch.');
             };
 
-            const fallbackSource = '<!DOCTYPE html>
-' + document.documentElement.outerHTML;
+            const fallbackSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
             if (location.protocol.startsWith('http') && !window.__BVNT_READONLY_MODE__) {
                 fetch(location.href.split('#')[0], { cache: 'no-store' })
                     .then(r => r.ok ? r.text() : null)
