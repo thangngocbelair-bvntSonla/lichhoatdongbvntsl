@@ -3065,9 +3065,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const ownerCode = existing?.ownerCode || user.code;
             const ownerName = existing?.ownerName || user.name;
             const ownerRole = existing?.ownerRole || user.role;
-            const banCode = existing?.banCode || (user.role === 'AD' && visibilityScope === 'AREA' ? 'ALL' : user.banCode);
+            const effectiveVisibilityScope = user.role === 'TVV' ? 'PERSONAL' : visibilityScope;
+            const banCode = existing?.banCode || (user.role === 'AD' && effectiveVisibilityScope === 'AREA' ? 'ALL' : user.banCode);
             const banName = existing?.banName || user.ban;
-            const nhomCode = existing?.nhomCode || ((user.role === 'AD' || user.role === 'TB') && (visibilityScope === 'AREA' || visibilityScope === 'BAN') ? 'ALL' : user.nhomCode);
+            const nhomCode = existing?.nhomCode || ((user.role === 'AD' || user.role === 'TB') && (effectiveVisibilityScope === 'AREA' || effectiveVisibilityScope === 'BAN') ? 'ALL' : user.nhomCode);
             const nhomName = existing?.nhomName || user.nhom;
 
             const dataObj = {
@@ -3075,7 +3076,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 createdAt: (existing && existing.createdAt) || new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
                 ownerCode, ownerName, ownerRole, banCode, banName, nhomCode, nhomName,
-                visibilityScope, jfwRequested,
+                visibilityScope: effectiveVisibilityScope, jfwRequested,
                 jfwConfirmedBy: jfwRequested ? (existing?.jfwConfirmedBy || '') : '',
                 title, date, time, session, category, priority, status, notes,
                 groupFormat, bossFormat, costPerGuest, speakerFee, transportFee,
@@ -3981,8 +3982,9 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
         }
 
         function inferEffectiveScope(act) {
-            if (act.visibilityScope) return act.visibilityScope;
-            if (!act.ownerCode || act.ownerRole === 'AD') return 'AREA';
+            if (!act) return 'PERSONAL';
+            if (act.visibilityScope) return String(act.visibilityScope).toUpperCase();
+            if (act.ownerRole === 'AD') return 'AREA';
             if (act.ownerRole === 'TB') return 'BAN';
             if (act.ownerRole === 'TN') return 'NHOM';
             return 'PERSONAL';
@@ -3991,27 +3993,46 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
         function canUserViewActivity(user, act) {
             if (!act || act._deleted) return false;
             if (!user) return false;
-            if (user.role === 'AD') return true;
-            const scope = inferEffectiveScope(act);
-            const actBan = act.banCode || 'ALL';
-            const actNhom = act.nhomCode || 'ALL';
 
-            if (user.role === 'TB') {
-                if (actBan === user.banCode) return true;
-                if (scope === 'AREA') return true;
+            const myCode = String(user.code || '').trim().toUpperCase();
+            const actOwnerCode = String(act.ownerCode || '').trim().toUpperCase();
+            const actOwnerRole = String(act.ownerRole || '').trim().toUpperCase();
+            const scope = inferEffectiveScope(act);
+            const actBan = String(act.banCode || '').trim();
+            const actNhom = String(act.nhomCode || '').trim();
+            const userBan = String(user.banCode || '').trim();
+            const userNhom = String(user.nhomCode || '').trim();
+
+            // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
+            if (user.role === 'AD') return true;
+
+            // 2. TVV: CHỈ thấy lịch cá nhân của chính TVV, lịch chung đúng Nhóm, lịch chung đúng Ban
+            // Tuyệt đối không thấy lịch của AD, lịch của TVV khác, nhóm khác, Ban khác
+            if (user.role === 'TVV') {
+                if (actOwnerRole === 'AD' || scope === 'AREA') return false;
+                if (actOwnerCode && actOwnerCode === myCode) return true;
+                if (scope === 'NHOM' && actNhom && userNhom && actNhom === userNhom) return true;
+                if (scope === 'BAN' && actBan && userBan && actBan === userBan) return true;
                 return false;
             }
+
+            // 3. TN: thấy lịch của chính TN, lịch thuộc Nhóm của TN, và lịch chung đúng Ban của TN
             if (user.role === 'TN') {
-                if (actNhom === user.nhomCode) return true;
-                if (actBan === user.banCode && scope === 'BAN') return true;
-                if (scope === 'AREA') return true;
+                if (actOwnerRole === 'AD' || scope === 'AREA') return false;
+                if (actOwnerCode && actOwnerCode === myCode) return true;
+                if (actNhom && userNhom && actNhom === userNhom) return true;
+                if (scope === 'BAN' && actBan && userBan && actBan === userBan) return true;
                 return false;
             }
-            // TVV
-            if (act.ownerCode && String(act.ownerCode).toUpperCase() === String(user.code).toUpperCase()) return true;
-            if (actNhom === user.nhomCode && scope === 'NHOM') return true;
-            if (actBan === user.banCode && scope === 'BAN') return true;
-            if (scope === 'AREA') return true;
+
+            // 4. TB: thấy lịch thuộc Ban của TB (không lấy lịch riêng của AD hoặc Ban khác)
+            if (user.role === 'TB') {
+                if (actOwnerRole === 'AD' || scope === 'AREA') return false;
+                if (actOwnerCode && actOwnerCode === myCode) return true;
+                if (actBan && userBan && actBan === userBan) return true;
+                return false;
+            }
+
             return false;
         }
 
