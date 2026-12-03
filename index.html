@@ -1259,6 +1259,10 @@
                             <option value="TB">Vai trò: Trưởng Ban (TB)</option>
                         </select>
                     </div>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-amber-950">
+                        <input id="quickAgentExecAssistant" type="checkbox" class="w-4 h-4 accent-bvblue-600 rounded">
+                        <span>Tích chọn làm <strong>Trợ lý điều hành</strong> (theo dõi &amp; cập nhật sự kiện / TVNN thay AD, tự động gỡ khi thăng cấp TB/TN nếu bỏ tích)</span>
+                    </label>
                     <div class="flex justify-end">
                         <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold rounded-xl shadow">
                             <i class="fa-solid fa-user-plus mr-1.5"></i> Cấp tài khoản ngay
@@ -1334,6 +1338,7 @@
                                 <th class="p-2.5">Mã TVV</th>
                                 <th class="p-2.5">Họ và tên</th>
                                 <th class="p-2.5">Vai trò</th>
+                                <th class="p-2.5 text-center">Trợ lý ĐH</th>
                                 <th class="p-2.5">Ban / Nhóm</th>
                                 <th class="p-2.5">Mật khẩu</th>
                                 <th class="p-2.5 text-center">Trạng thái</th>
@@ -4229,6 +4234,40 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             return null;
         }
 
+        function isExecAssistant(user) {
+            return Boolean(user && user.role !== 'AD' && user.isExecAssistant);
+        }
+
+        function hasAreaDeskAccess(user) {
+            return Boolean(user && (user.role === 'AD' || isExecAssistant(user)));
+        }
+
+        function toggleExecAssistantFlag(code) {
+            const current = getCurrentUser();
+            if (!current || current.role !== 'AD') {
+                showToast('Chỉ tài khoản AD mới có quyền gán Trợ lý điều hành.', 'fa-lock');
+                return;
+            }
+            const codeUpper = String(code || '').trim().toUpperCase();
+            const idx = orgRoster.findIndex(u => u && String(u.code).toUpperCase() === codeUpper);
+            if (idx === -1) return;
+            const acc = orgRoster[idx];
+            if (acc.role === 'AD') return;
+
+            acc.isExecAssistant = !acc.isExecAssistant;
+            persistOrgRoster(true);
+            renderRosterDirectoryTable();
+            if (String(currentUserCode).toUpperCase() === codeUpper) {
+                applyCurrentUserRoleUI();
+                refreshAllViews();
+            }
+            showToast(
+                acc.isExecAssistant
+                    ? `Đã gán quyền Trợ lý điều hành cho ${acc.name} (${acc.role}).`
+                    : `Đã gỡ quyền Trợ lý điều hành của ${acc.name} (${acc.role}).`
+            );
+        }
+
         function persistOrgRoster(syncCloud = true) {
             localStorage.setItem('bv_org_roster_v1', JSON.stringify(orgRoster));
             const u = getCurrentUser();
@@ -4265,9 +4304,12 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
             if (user.role === 'AD') return true;
 
-            // 2. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TN và TVV
+            // 2. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TN, TVV và Trợ lý điều hành
             const isAdPrivate = String(act.ownerRole || '').trim().toUpperCase() === 'AD' && scope === 'PERSONAL';
             if (isAdPrivate) return false;
+
+            // 2b. Trợ lý điều hành xem toàn bộ lịch khu vực/Ban/Nhóm/TVV (trừ lịch riêng tư của AD)
+            if (isExecAssistant(user)) return true;
 
             // 3. Lịch chung toàn phòng / khu vực (scope === 'AREA') mở cho cả phòng xem
             if (scope === 'AREA') return true;
@@ -4305,6 +4347,10 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             const isOwner = act.ownerCode && String(act.ownerCode).toUpperCase() === String(user.code).toUpperCase();
             if (isOwner) return true;
             const scope = inferEffectiveScope(act);
+            if (isExecAssistant(user)) {
+                const isAdPrivate = String(act.ownerRole || '').trim().toUpperCase() === 'AD' && scope === 'PERSONAL';
+                return !isAdPrivate;
+            }
             if (user.role === 'TB') {
                 return act.banCode === user.banCode && act.ownerRole !== 'AD' && scope !== 'AREA';
             }
@@ -4375,7 +4421,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             const activeRoster = (orgRoster || []).filter(u => u.status !== 'PA' && u.role !== 'AD');
 
             // 1. Ban dropdown
-            if (user.role === 'AD') {
+            if (hasAreaDeskAccess(user)) {
                 banSel.classList.remove('hidden');
                 const bans = new Map();
                 activeRoster.forEach(u => { if (u.banCode && u.banCode !== 'ALL') bans.set(u.banCode, u.ban); });
@@ -4389,8 +4435,8 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 filterBanCode = user.banCode;
             }
 
-            // 2. Nhóm dropdown (for AD and TB)
-            if (user.role === 'AD' || user.role === 'TB') {
+            // 2. Nhóm dropdown (for AD, Trợ lý điều hành and TB)
+            if (hasAreaDeskAccess(user) || user.role === 'TB') {
                 nhomSel.classList.remove('hidden');
                 const targetBan = user.role === 'TB' ? user.banCode : filterBanCode;
                 const nhoms = new Map();
@@ -4410,11 +4456,11 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 filterNhomCode = user.nhomCode;
             }
 
-            // 3. Member dropdown (for AD, TB, TN)
-            if (user.role === 'AD' || user.role === 'TB' || user.role === 'TN') {
+            // 3. Member dropdown (for AD, Trợ lý điều hành, TB, TN)
+            if (hasAreaDeskAccess(user) || user.role === 'TB' || user.role === 'TN') {
                 memberSel.classList.remove('hidden');
-                const targetBan = user.role === 'AD' ? filterBanCode : user.banCode;
-                const targetNhom = (user.role === 'AD' || user.role === 'TB') ? filterNhomCode : user.nhomCode;
+                const targetBan = hasAreaDeskAccess(user) ? filterBanCode : user.banCode;
+                const targetNhom = (hasAreaDeskAccess(user) || user.role === 'TB') ? filterNhomCode : user.nhomCode;
                 const members = activeRoster.filter(u => {
                     if (targetBan !== 'ALL' && u.banCode !== targetBan) return false;
                     if (targetNhom !== 'ALL' && u.nhomCode !== targetNhom) return false;
@@ -4486,28 +4532,31 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
             if (headerLogoutBtn) headerLogoutBtn.classList.remove('hidden');
             if (menuLogoutBtn) menuLogoutBtn.classList.remove('hidden');
 
-            const isTvv = user.role === 'TVV';
+            const isExec = isExecAssistant(user);
+            const isTvv = user.role === 'TVV' && !isExec;
             const isAd = user.role === 'AD';
+            const canUseAreaDesk = hasAreaDeskAccess(user);
 
             // Header role badge
             const shortName = user.name.split(' ').slice(-2).join(' ');
-            if (badgeText) badgeText.innerText = `${user.role} · ${shortName}`;
+            if (badgeText) badgeText.innerText = isExec ? `Trợ lý ĐH · ${shortName}` : `${user.role} · ${shortName}`;
 
             // Role pill in hierarchy bar
             const roleLabel = document.getElementById('hierarchyRoleLabel');
             if (roleLabel) {
                 if (user.role === 'AD') roleLabel.innerText = `AD Khu vực · ${user.name}`;
+                else if (isExec) roleLabel.innerText = `Trợ lý điều hành · ${user.name} (${user.role})`;
                 else if (user.role === 'TB') roleLabel.innerText = `Trưởng Ban ${user.ban} · ${user.name}`;
                 else if (user.role === 'TN') roleLabel.innerText = `Trưởng Nhóm ${user.nhom} · ${user.name}`;
                 else roleLabel.innerText = `TVV · ${user.name} (${user.nhom})`;
             }
 
-            // Show/hide JFW filter button (relevant for AD/TB/TN; for TVV show their own JFW)
+            // Show/hide JFW filter button
             const jfwBtn = document.getElementById('btnFilterJfw');
             if (jfwBtn) jfwBtn.innerText = isTvv ? '🚩 Ca nhờ hỗ trợ JFW' : '🚩 Cần hỗ trợ JFW';
 
-            // Show/hide AD-only controls (non-AD users use automatic background sync)
-            document.getElementById('apm01MenuBtn')?.classList.toggle('hidden', !isAd);
+            // Show/hide AD / Trợ lý điều hành controls; keep "Xóa toàn bộ dữ liệu" or Firebase auth strictly for AD
+            document.getElementById('apm01MenuBtn')?.classList.toggle('hidden', !canUseAreaDesk);
             document.getElementById('firebaseAuthButton')?.classList.toggle('hidden', !isAd);
             document.getElementById('btnMasterResetPlan')?.classList.toggle('hidden', isTvv);
             document.getElementById('mainTabRoom')?.classList.toggle('hidden', isTvv);
@@ -4523,7 +4572,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
 
         function configureModalForCurrentUser(existingItem) {
             const user = getCurrentUser();
-            const isTvv = user.role === 'TVV';
+            const isTvv = user.role === 'TVV' && !isExecAssistant(user);
             const scopeSel = document.getElementById('actVisibilityScope');
             const priorityBox = document.getElementById('actPriorityContainer');
             const catSel = document.getElementById('actCategory');
@@ -4533,7 +4582,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
 
             // Populate visibility scope options allowed for this role
             if (scopeSel) {
-                if (user.role === 'AD') {
+                if (hasAreaDeskAccess(user)) {
                     scopeSel.innerHTML = `
                         <option value="AREA">🌐 Khu vực / Công ty (Toàn hệ thống xem)</option>
                         <option value="BAN">🏢 Cấp Ban</option>
@@ -4594,7 +4643,8 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
         // Hook toggleSpecialFields so TVV never opens the complex financial budget panel
         const _baseToggleSpecialFields = toggleSpecialFields;
         toggleSpecialFields = function() {
-            if (getCurrentUser().role === 'TVV') {
+            const u = getCurrentUser();
+            if (u && u.role === 'TVV' && !isExecAssistant(u)) {
                 document.getElementById('specialFields')?.classList.add('hidden');
                 return;
             }
@@ -5283,8 +5333,8 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
         // APM01 Monthly Roster Manager (AD & Secretary)
         function openApm01ManagerModal() {
             closeUtilityMenu();
-            if (getCurrentUser().role !== 'AD') {
-                showToast('Chức năng này chỉ dành cho AD / Thư ký.', 'fa-lock');
+            if (!hasAreaDeskAccess(getCurrentUser())) {
+                showToast('Chức năng này chỉ dành cho AD / Trợ lý điều hành.', 'fa-lock');
                 return;
             }
             pendingApm01MergedRoster = null;
@@ -5394,6 +5444,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                             supervisorCode: prev?.supervisorCode || 'L1805154288',
                             supervisorName: prev?.supervisorName || 'AD Nguyễn Trọng Nghĩa',
                             password,
+                            isExecAssistant: Boolean(prev?.isExecAssistant),
                             wave: prev?.wave || 'Cập nhật APM01',
                             status
                         };
@@ -5427,7 +5478,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                                 <td class="p-2.5 font-extrabold">${d.role}</td>
                                 <td class="p-2.5 font-mono">${escapeHtml(d.password)}</td>
                             </tr>`).join('')
-                        : '<tr><td colspan="6" class="p-6 text-center text-gray-500">Danh sách hoạt động khớp với kỳ hiện tại; bấm Xác nhận để đồng bộ lại trạng thái PA mới nhất.</td></tr>';
+                        : '<tr><td colspan="7" class="p-6 text-center text-gray-500">Danh sách hoạt động khớp với kỳ hiện tại; bấm Xác nhận để đồng bộ lại trạng thái PA mới nhất.</td></tr>';
                     document.getElementById('apm01DiffResult').classList.remove('hidden');
                 } catch (err) {
                     console.error(err);
@@ -5630,6 +5681,7 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 supervisorCode: 'L1805154288',
                 supervisorName: 'AD Nguyễn Trọng Nghĩa',
                 password: existingIdx !== -1 ? orgRoster[existingIdx].password : password,
+                isExecAssistant: Boolean(document.getElementById('quickAgentExecAssistant')?.checked),
                 wave: 'Bổ sung giữa tháng',
                 status: 'ACTIVE'
             };
@@ -5653,13 +5705,22 @@ document.addEventListener('submit',function(event){event.preventDefault();event.
                 if (!q) return true;
                 return normalizeTvnnFilterText(`${u.code} ${u.name} ${u.ban} ${u.nhom} ${u.role}`).includes(q);
             });
+            const isCurrentAd = getCurrentUser()?.role === 'AD';
             tbody.innerHTML = list.map(u => {
                 const isActive = u.status !== 'PA';
+                const checkedExec = Boolean(u.isExecAssistant);
+                const execCell = u.role === 'AD'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bvblue-100 text-bvblue-800">AD</span>`
+                    : `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" title="Tích chọn làm Trợ lý điều hành">
+                        <input type="checkbox" class="w-3.5 h-3.5 accent-bvblue-600 rounded cursor-pointer" ${checkedExec ? 'checked' : ''} ${!isCurrentAd ? 'disabled' : ''} onchange="toggleExecAssistantFlag('${escapeHtml(u.code)}')">
+                        <span class="text-[10px] font-bold ${checkedExec ? 'text-bvblue-800' : 'text-gray-400'}">${checkedExec ? 'Trợ lý' : 'Không'}</span>
+                       </label>`;
                 return `
                     <tr class="hover:bg-gray-50">
                         <td class="p-2.5 font-mono font-bold text-bvblue-800">${escapeHtml(u.code)}</td>
                         <td class="p-2.5 font-bold text-gray-900">${escapeHtml(u.name)}</td>
                         <td class="p-2.5 font-extrabold">${escapeHtml(u.role)}</td>
+                        <td class="p-2.5 text-center">${execCell}</td>
                         <td class="p-2.5 text-gray-600">${escapeHtml(u.ban)} · ${escapeHtml(u.nhom)}</td>
                         <td class="p-2.5 font-mono text-gray-700">${escapeHtml(u.password || '')}</td>
                         <td class="p-2.5 text-center">
