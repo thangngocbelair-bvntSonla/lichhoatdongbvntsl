@@ -3589,7 +3589,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? ' (đã lọc riêng tháng này, không gửi kèm các tháng khác).' : ' (bao gồm toàn bộ lịch đang có).'}`;
         }
 
-        function confirmExportReadOnlyHtml() {
+                function confirmExportReadOnlyHtml() {
             const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
             if (!snapshot.length) {
                 alert('Tháng đang chọn chưa có kế hoạch để xuất.');
@@ -3603,27 +3603,41 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 return !isAdPrivate;
             });
 
-            const source = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const embeddedJson = JSON.stringify(partnerSafeSnapshot)
-                .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
-                .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-            const bootScript = `<script>window.__BVNT_READONLY_SNAPSHOT__=${embeddedJson};window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=${JSON.stringify(label)};<\/script>\n`;
+            // Export directly from the clean initial template/HTML source rather than post-runtime outerHTML
+            const rawHtmlPromise = (location.protocol.startsWith('http') && !window.__BVNT_READONLY_MODE__)
+                ? fetch(location.href.split('#')[0], { cache: 'no-store' }).then(r => r.ok ? r.text() : null).catch(() => null)
+                : Promise.resolve(null);
 
-            let standalone = source
-                .replace(/<script type="module">[\s\S]*?<\/script>/i, '')
-                .replace(/<title>[^<]*<\/title>/i, `<title>Bảo Việt Nhân Thọ - Lịch ${escapeHtml(label)}</title>`)
-                .replace("let activities = JSON.parse(localStorage.getItem('bv_activities_data_v15')) || [];", 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
-                .replace(
-                    "initializeFirebaseConnection();\n            window.addEventListener('firebase-workspace-ready', initializeFirebaseConnection);\n            window.addEventListener('firebase-workspace-error', () => setFirebaseStatus('Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.'));",
-                    "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');"
-                )
-                .replace(
-                    '<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];',
-                    `${bootScript}<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];`
+            rawHtmlPromise.then(fetchedHtml => {
+                const baseHtml = (fetchedHtml && fetchedHtml.includes('<!DOCTYPE html>') && fetchedHtml.includes('id="authLoginGateModal"'))
+                    ? fetchedHtml
+                    : ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+
+                const embeddedJson = JSON.stringify(partnerSafeSnapshot)
+                    .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+                    .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+                const bootScript = `<script>window.__BVNT_READONLY_SNAPSHOT__=${embeddedJson};window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=${JSON.stringify(label)};<\/script>\n`;
+
+                let standalone = baseHtml
+                    .replace(/<script type="module">[\s\S]*?<\/script>/i, '')
+                    .replace(/<title>[^<]*<\/title>/i, `<title>Bảo Việt Nhân Thọ - Lịch ${escapeHtml(label)}</title>`)
+                    .replace("let activities = JSON.parse(localStorage.getItem('bv_activities_data_v15')) || [];", 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
+                    .replace(
+                        "initializeFirebaseConnection();\n            window.addEventListener('firebase-workspace-ready', initializeFirebaseConnection);\n            window.addEventListener('firebase-workspace-error', () => setFirebaseStatus('Firebase chưa khởi tạo được; lịch cục bộ vẫn an toàn.'));",
+                        "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');"
+                    )
+                    .replace(
+                        '<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];',
+                        `${bootScript}<script>\n        let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];`
+                    );
+
+                // Ensure the modal is closed in the exported file even if outerHTML was used as fallback
+                standalone = standalone.replace(
+                    'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4"',
+                    'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden"'
                 );
 
-            // Inject clean read-only boot & interaction guard at the end of <body>
-            const readonlyGuard = `<style>
+                const readonlyGuard = `<style>
 body[data-bvnt-readonly="true"] #authLoginGateModal,
 body[data-bvnt-readonly="true"] #userRoleButton,
 body[data-bvnt-readonly="true"] #notificationBellButton,
@@ -3643,6 +3657,7 @@ body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !importa
   document.body.dataset.bvntReadonly = 'true';
   function initReadOnlyPartnerView() {
     document.getElementById('authLoginGateModal')?.classList.add('hidden');
+    document.getElementById('exportReadOnlyHtmlModal')?.classList.add('hidden');
     document.getElementById('mainWorkspaceContainer')?.classList.remove('hidden');
     document.getElementById('userRoleButton')?.classList.add('hidden');
     document.getElementById('notificationBellButton')?.classList.add('hidden');
@@ -3682,26 +3697,27 @@ body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !importa
 })();
 <\/script>`;
 
-            const bodyClose = standalone.lastIndexOf('</body>');
-            if (bodyClose >= 0) {
-                standalone = standalone.slice(0, bodyClose) + readonlyGuard + '\n</body>' + standalone.slice(bodyClose + 7);
-            }
+                const bodyClose = standalone.lastIndexOf('</body>');
+                if (bodyClose >= 0) {
+                    standalone = standalone.slice(0, bodyClose) + readonlyGuard + '\n</body>' + standalone.slice(bodyClose + 7);
+                }
 
-            const monthSuffix = choice !== 'ALL' ? `_${choice}` : '_TatCaThang';
-            const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const anchor = document.createElement('a');
-            anchor.href = url;
-            anchor.download = `BVNT_BanXem_ChiDoc${monthSuffix}_${formatDateIso(getVietnamNow())}.html`;
-            document.body.appendChild(anchor);
-            anchor.click();
-            anchor.remove();
-            window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-            closeExportReadOnlyHtmlModal();
-            showToast(`Đã xuất HTML chỉ xem (${label}) gồm ${partnerSafeSnapshot.length} kế hoạch.`);
+                const monthSuffix = choice !== 'ALL' ? `_${choice}` : '_TatCaThang';
+                const blob = new Blob([standalone], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const anchor = document.createElement('a');
+                anchor.href = url;
+                anchor.download = `BVNT_BanXem_ChiDoc${monthSuffix}_${formatDateIso(getVietnamNow())}.html`;
+                document.body.appendChild(anchor);
+                anchor.click();
+                anchor.remove();
+                window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+                closeExportReadOnlyHtmlModal();
+                showToast(`Đã xuất HTML chỉ xem (${label}) gồm ${partnerSafeSnapshot.length} kế hoạch.`);
+            });
         }
 
-        function buildJsonEnvelope(items, isBackup) {
+function buildJsonEnvelope(items, isBackup) {
             const exportedAt = new Date().toISOString();
             return {
                 format: 'bao-viet-activity-tracker',
