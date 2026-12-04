@@ -1474,6 +1474,8 @@
 
         window.onload = function() {
             // Preserve the existing browser data exactly. Do not seed demo plans or run the old month purge in this Firebase build.
+            if (!window.__BVNT_READONLY_MODE__) {
+            try {
             if (!localStorage.getItem('bv_org_roster_v1')) {
                 localStorage.setItem('bv_org_roster_v1', JSON.stringify(orgRoster));
             } else {
@@ -1488,6 +1490,8 @@
                 if (addedFromSeed > 0) {
                     localStorage.setItem('bv_org_roster_v1', JSON.stringify(orgRoster));
                 }
+            }
+            } catch (e) {}
             }
             hnSelectedMonth = getCurrentVietnamMonth();
             overviewSelectedMonth = getCurrentVietnamMonth();
@@ -3610,125 +3614,55 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     .replace(/&/g, '\\u0026')
                     .replace(/\u2028/g, '\\u2028')
                     .replace(/\u2029/g, '\\u2029');
-                const bootScript = '<script>window.__BVNT_READONLY_SNAPSHOT__=' + embeddedJson + ';window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=' + JSON.stringify(label) + ';<' + '/script>\n';
 
-                                // Character-aware script sanitizer: strips // comments outside strings/regexes
-                // and collapses line breaks cleanly without breaking URLs (https://) or regexes.
-                const sanitizeInlineScriptBody = jsText => {
-                    let out = '';
-                    let i = 0;
-                    const n = jsText.length;
-                    let mode = 'code'; // 'code' | 'single' | 'double' | 'template' | 'regex'
-                    let regexInClass = false;
-                    let lastTok = '';
+                const bootInlineJs = [
+                    'window.__BVNT_READONLY_SNAPSHOT__ = ' + embeddedJson + ';',
+                    'window.__BVNT_READONLY_MODE__ = true;',
+                    'window.__BVNT_READONLY_MONTH_CHOICE__ = ' + JSON.stringify(choice) + ';',
+                    'window.__BVNT_READONLY_MONTH_LABEL__ = ' + JSON.stringify(label) + ';',
+                    'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];'
+                ].join('\n        ');
 
-                    while (i < n) {
-                        const ch = jsText[i];
-                        const nxt = i + 1 < n ? jsText[i + 1] : '';
+                const bootFallbackTag = '<' + 'script>'
+                    + 'window.__BVNT_READONLY_SNAPSHOT__=' + embeddedJson + ';'
+                    + 'window.__BVNT_READONLY_MODE__=true;'
+                    + 'window.__BVNT_READONLY_MONTH_CHOICE__=' + JSON.stringify(choice) + ';'
+                    + 'window.__BVNT_READONLY_MONTH_LABEL__=' + JSON.stringify(label) + ';'
+                    + '<' + '/script>\n';
 
-                        if (mode === 'single') {
-                            out += ch;
-                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
-                            if (ch === "'") mode = 'code';
-                            i += 1;
-                            continue;
-                        }
-                        if (mode === 'double') {
-                            out += ch;
-                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
-                            if (ch === '"') mode = 'code';
-                            i += 1;
-                            continue;
-                        }
-                        if (mode === 'template') {
-                            out += ch;
-                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
-                            if (ch === '`') mode = 'code';
-                            i += 1;
-                            continue;
-                        }
-                        if (mode === 'regex') {
-                            out += ch;
-                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
-                            if (ch === '[') regexInClass = true;
-                            else if (ch === ']' && regexInClass) regexInClass = false;
-                            else if (ch === '/' && !regexInClass) { mode = 'code'; lastTok = 'expr'; }
-                            i += 1;
-                            continue;
-                        }
-
-                        // mode === 'code'
-                        if (ch === '/' && nxt === '/') {
-                            i += 2;
-                            while (i < n && jsText[i] !== '\n' && jsText[i] !== '\r') i += 1;
-                            out += ' ';
-                            continue;
-                        }
-                        if (ch === '/' && nxt === '*' ) {
-                            i += 2;
-                            while (i + 1 < n && !(jsText[i] === '*' && jsText[i + 1] === '/')) i += 1;
-                            i += 2;
-                            out += ' ';
-                            continue;
-                        }
-                        if (ch === "'") { mode = 'single'; out += ch; i += 1; continue; }
-                        if (ch === '"') { mode = 'double'; out += ch; i += 1; continue; }
-                        if (ch === '`') { mode = 'template'; out += ch; i += 1; continue; }
-                        if (ch === '/' && ['','(','[','{',',',':',';','=','=>','&&','||','!','?','+','-','*','%','<','>','&','|','^','~','return','case','throw','in','of','typeof','void','delete','new'].includes(lastTok)) {
-                            mode = 'regex';
-                            regexInClass = false;
-                            out += ch;
-                            i += 1;
-                            continue;
-                        }
-
-                        out += ch;
-                        if (!/\s/.test(ch)) {
-                            lastTok = [',',':',';','='].includes(ch) ? ch : 'expr';
-                        }
-                        i += 1;
-                    }
-
-                    return out.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-                };
-
-                const compactInlineScripts = htmlText => {
-                    return htmlText.replace(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
-                        if (/type=["']module["']/i.test(attrs)) return '';
-                        return '<script' + attrs + '>' + sanitizeInlineScriptBody(body) + '<' + '/script>';
-                    });
-                };
-
-const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.getItem\(['"]bv_activities_data_v15['"]\)\)\s*\|\|\s*\[\];/;
+                const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.getItem\(['"]bv_activities_data_v15['"]\)\)\s*\|\|\s*\[\];/;
                 const initBlockRegex = /initializeFirebaseConnection\(\);[\s\S]*?window\.addEventListener\('firebase-workspace-error'[\s\S]*?\);/;
+                const moduleScriptRegex = new RegExp('<' + 'script[^>]*type=["\']module["\'][^>]*>[\\s\\S]*?<' + '/script>', 'i');
 
                 let standalone = rawSource
-                    .replace(/<script type="module">[\s\S]*?<\/script>/i, '')
-                    .replace(/<title>[^<]*<\/title>/i, '<title>Bảo Việt Nhân Thọ - Lịch ' + escapeHtml(label) + '</title>')
-                    .replace(activitiesDeclRegex, bootScript + 'let activities = window.__BVNT_READONLY_SNAPSHOT__ || [];')
+                    .replace(moduleScriptRegex, '')
+                    .replace(/<title>[^<]*<\/title>/i, () => '<title>Bảo Việt Nhân Thọ - Lịch ' + escapeHtml(label) + '</title>')
+                    .replace(activitiesDeclRegex, () => bootInlineJs)
                     .replace(
                         initBlockRegex,
-                        "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');"
+                        () => "setFirebaseStatus('Bản xem chỉ đọc · Không cần đăng nhập'); document.getElementById('firebaseAuthButton')?.classList.add('hidden');"
                     )
                     .replace(
                         'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4"',
                         'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden"'
                     );
 
-                standalone = compactInlineScripts(standalone);
-
                 if (!standalone.includes('window.__BVNT_READONLY_SNAPSHOT__')) {
-                    standalone = standalone.replace(/<body([^>]*)>/i, '<body$1>\n' + bootScript);
+                    standalone = standalone.replace(/<body([^>]*)>/i, (m, attrs) => '<body' + attrs + '>\n' + bootFallbackTag);
                 }
 
                 const guardLines = [
                     '<style>',
                     'body[data-bvnt-readonly="true"] #authLoginGateModal,',
+                    'body[data-bvnt-readonly="true"] #exportReadOnlyHtmlModal,',
                     'body[data-bvnt-readonly="true"] #userRoleButton,',
                     'body[data-bvnt-readonly="true"] #notificationBellButton,',
                     'body[data-bvnt-readonly="true"] #headerLogoutButton,',
                     'body[data-bvnt-readonly="true"] #firebaseAuthButton,',
                     'body[data-bvnt-readonly="true"] #utilityMenuWrapper,',
+                    'body[data-bvnt-readonly="true"] #btnMasterResetPlan,',
+                    'body[data-bvnt-readonly="true"] #roJfwResponseBox,',
+                    'body[data-bvnt-readonly="true"] #roEditAsManagerBtn,',
                     'body[data-bvnt-readonly="true"] button[onclick^="openModal"],',
                     'body[data-bvnt-readonly="true"] button[onclick^="openModalForCategory"],',
                     'body[data-bvnt-readonly="true"] button[onclick^="editActivity"],',
@@ -3737,7 +3671,7 @@ const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.g
                     'body[data-bvnt-readonly="true"] button[onclick^="resetPlanningView"] { display:none !important; }',
                     'body[data-bvnt-readonly="true"] #mainWorkspaceContainer { display:block !important; }',
                     '</style>',
-                    '<script>',
+                    '<' + 'script>',
                     '(function() {',
                     "  document.body.dataset.bvntReadonly = 'true';",
                     "  if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && typeof activities !== 'undefined') {",
@@ -3761,14 +3695,29 @@ const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.g
                     "    document.getElementById('headerLogoutButton')?.classList.add('hidden');",
                     "    document.getElementById('firebaseAuthButton')?.classList.add('hidden');",
                     "    document.getElementById('utilityMenuWrapper')?.classList.add('hidden');",
-                    "    if (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && window.__BVNT_READONLY_SNAPSHOT__.length > 0) {",
-                    "      var firstYm = String(window.__BVNT_READONLY_SNAPSHOT__[0].date || '').slice(0, 7);",
-                    "      if (/^\d{4}-\d{2}$/.test(firstYm)) {",
+                    "    var chosen = window.__BVNT_READONLY_MONTH_CHOICE__ || '';",
+                    "    if (chosen === 'ALL') {",
+                    "      if (typeof overviewPeriodMode !== 'undefined') overviewPeriodMode = 'ALL';",
+                    "      if (typeof hnSelectedMonth !== 'undefined') hnSelectedMonth = '';",
+                    "    } else {",
+                    "      var targetYm = /^\\d{4}-\\d{2}$/.test(chosen)",
+                    "        ? chosen",
+                    "        : (Array.isArray(window.__BVNT_READONLY_SNAPSHOT__) && window.__BVNT_READONLY_SNAPSHOT__.length > 0",
+                    "            ? String(window.__BVNT_READONLY_SNAPSHOT__[0].date || '').slice(0, 7)",
+                    "            : '');",
+                    "      if (/^\\d{4}-\\d{2}$/.test(targetYm)) {",
                     "        if (typeof overviewPeriodMode !== 'undefined') overviewPeriodMode = 'MONTH';",
-                    "        if (typeof overviewSelectedMonth !== 'undefined') overviewSelectedMonth = firstYm;",
-                    "        if (typeof hnSelectedMonth !== 'undefined') hnSelectedMonth = firstYm;",
-                    "        var parts = firstYm.split('-').map(Number);",
+                    "        if (typeof overviewSelectedMonth !== 'undefined') overviewSelectedMonth = targetYm;",
+                    "        if (typeof hnSelectedMonth !== 'undefined') hnSelectedMonth = targetYm;",
+                    "        var parts = targetYm.split('-').map(Number);",
                     "        if (typeof currentDate !== 'undefined') currentDate = new Date(parts[0], parts[1] - 1, 1);",
+                    "        if (typeof currentWeekStart !== 'undefined' && typeof getMonday === 'function' && typeof getCurrentVietnamMonth === 'function') {",
+                    "          if (targetYm === getCurrentVietnamMonth()) {",
+                    "            currentWeekStart = getMonday(getVietnamNow());",
+                    "          } else {",
+                    "            currentWeekStart = getMonday(new Date(parts[0], parts[1] - 1, 1));",
+                    "          }",
+                    "        }",
                     "      }",
                     "    }",
                     "    if (typeof applyCurrentUserRoleUI === 'function') applyCurrentUserRoleUI();",
@@ -3782,7 +3731,7 @@ const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.g
                     "  window.addEventListener('load', initReadOnlyPartnerView);",
                     "  document.addEventListener('click', function(event) {",
                     "    var control = event.target.closest('[onclick]');",
-                    "    if (control && /^(openModal|openModalForCategory|editActivity|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal)/.test(control.getAttribute('onclick') || '')) {",
+                    "    if (control && /^(openModal|openModalForCategory|deleteActivity|clearAllData|openResetModal|resetPlanningView|exportData|importData|openUserAccountModal|logoutRoleAccount|openNotificationModal|openApm01ManagerModal|openFirebaseAuthModal)/.test(control.getAttribute('onclick') || '')) {",
                     "      event.preventDefault();",
                     "      event.stopImmediatePropagation();",
                     "    }",
@@ -3834,7 +3783,7 @@ const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.g
             }
         }
 
-function buildJsonEnvelope(items, isBackup) {
+        function buildJsonEnvelope(items, isBackup) {
             const exportedAt = new Date().toISOString();
             return {
                 format: 'bao-viet-activity-tracker',
@@ -4655,6 +4604,7 @@ function buildJsonEnvelope(items, isBackup) {
         }
 
         function canUserEditActivity(user, act) {
+            if (window.__BVNT_READONLY_MODE__) return false;
             if (!user || !act) return false;
             if (user.role === 'AD') return true;
             const isOwner = act.ownerCode && String(act.ownerCode).toUpperCase() === String(user.code).toUpperCase();
@@ -5145,7 +5095,7 @@ function buildJsonEnvelope(items, isBackup) {
 
             const responseBox = document.getElementById('roJfwResponseBox');
             const isOwner = user && String(item.ownerCode || '').toUpperCase() === String(user.code || '').toUpperCase();
-            const canRespondJfw = Boolean(item.jfwRequested) && user && !isOwner && (user.role === 'TN' || user.role === 'TB' || user.role === 'AD');
+            const canRespondJfw = !window.__BVNT_READONLY_MODE__ && Boolean(item.jfwRequested) && user && !isOwner && (user.role === 'TN' || user.role === 'TB' || user.role === 'AD');
             if (responseBox) {
                 responseBox.classList.toggle('hidden', !canRespondJfw);
                 if (canRespondJfw) {
