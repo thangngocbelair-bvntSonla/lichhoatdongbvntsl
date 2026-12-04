@@ -3589,7 +3589,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? ' (đã lọc riêng tháng này, không gửi kèm các tháng khác).' : ' (bao gồm toàn bộ lịch đang có).'}`;
         }
 
-                                function confirmExportReadOnlyHtml() {
+                                        function confirmExportReadOnlyHtml() {
             const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
             if (!snapshot.length) {
                 alert('Tháng đang chọn chưa có kế hoạch để xuất.');
@@ -3612,7 +3612,94 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     .replace(/\u2029/g, '\\u2029');
                 const bootScript = '<script>window.__BVNT_READONLY_SNAPSHOT__=' + embeddedJson + ';window.__BVNT_READONLY_MODE__=true;window.__BVNT_READONLY_MONTH_LABEL__=' + JSON.stringify(label) + ';<' + '/script>\n';
 
-                const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.getItem\(['"]bv_activities_data_v15['"]\)\)\s*\|\|\s*\[\];/;
+                                // Character-aware script sanitizer: strips // comments outside strings/regexes
+                // and collapses line breaks cleanly without breaking URLs (https://) or regexes.
+                const sanitizeInlineScriptBody = jsText => {
+                    let out = '';
+                    let i = 0;
+                    const n = jsText.length;
+                    let mode = 'code'; // 'code' | 'single' | 'double' | 'template' | 'regex'
+                    let regexInClass = false;
+                    let lastTok = '';
+
+                    while (i < n) {
+                        const ch = jsText[i];
+                        const nxt = i + 1 < n ? jsText[i + 1] : '';
+
+                        if (mode === 'single') {
+                            out += ch;
+                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
+                            if (ch === "'") mode = 'code';
+                            i += 1;
+                            continue;
+                        }
+                        if (mode === 'double') {
+                            out += ch;
+                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
+                            if (ch === '"') mode = 'code';
+                            i += 1;
+                            continue;
+                        }
+                        if (mode === 'template') {
+                            out += ch;
+                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
+                            if (ch === '`') mode = 'code';
+                            i += 1;
+                            continue;
+                        }
+                        if (mode === 'regex') {
+                            out += ch;
+                            if (ch === '\\' && i + 1 < n) { out += nxt; i += 2; continue; }
+                            if (ch === '[') regexInClass = true;
+                            else if (ch === ']' && regexInClass) regexInClass = false;
+                            else if (ch === '/' && !regexInClass) { mode = 'code'; lastTok = 'expr'; }
+                            i += 1;
+                            continue;
+                        }
+
+                        // mode === 'code'
+                        if (ch === '/' && nxt === '/') {
+                            i += 2;
+                            while (i < n && jsText[i] !== '\n' && jsText[i] !== '\r') i += 1;
+                            out += ' ';
+                            continue;
+                        }
+                        if (ch === '/' && nxt === '*' ) {
+                            i += 2;
+                            while (i + 1 < n && !(jsText[i] === '*' && jsText[i + 1] === '/')) i += 1;
+                            i += 2;
+                            out += ' ';
+                            continue;
+                        }
+                        if (ch === "'") { mode = 'single'; out += ch; i += 1; continue; }
+                        if (ch === '"') { mode = 'double'; out += ch; i += 1; continue; }
+                        if (ch === '`') { mode = 'template'; out += ch; i += 1; continue; }
+                        if (ch === '/' && ['','(','[','{',',',':',';','=','=>','&&','||','!','?','+','-','*','%','<','>','&','|','^','~','return','case','throw','in','of','typeof','void','delete','new'].includes(lastTok)) {
+                            mode = 'regex';
+                            regexInClass = false;
+                            out += ch;
+                            i += 1;
+                            continue;
+                        }
+
+                        out += ch;
+                        if (!/\s/.test(ch)) {
+                            lastTok = [',',':',';','='].includes(ch) ? ch : 'expr';
+                        }
+                        i += 1;
+                    }
+
+                    return out.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+                };
+
+                const compactInlineScripts = htmlText => {
+                    return htmlText.replace(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
+                        if (/type=["']module["']/i.test(attrs)) return '';
+                        return '<script' + attrs + '>' + sanitizeInlineScriptBody(body) + '<' + '/script>';
+                    });
+                };
+
+const activitiesDeclRegex = /let\s+activities\s*=\s*JSON\.parse\(localStorage\.getItem\(['"]bv_activities_data_v15['"]\)\)\s*\|\|\s*\[\];/;
                 const initBlockRegex = /initializeFirebaseConnection\(\);[\s\S]*?window\.addEventListener\('firebase-workspace-error'[\s\S]*?\);/;
 
                 let standalone = rawSource
@@ -3627,6 +3714,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                         'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4"',
                         'id="exportReadOnlyHtmlModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden"'
                     );
+
+                standalone = compactInlineScripts(standalone);
 
                 if (!standalone.includes('window.__BVNT_READONLY_SNAPSHOT__')) {
                     standalone = standalone.replace(/<body([^>]*)>/i, '<body$1>\n' + bootScript);
