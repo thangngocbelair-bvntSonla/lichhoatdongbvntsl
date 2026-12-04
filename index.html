@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v29.4)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v29.7)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -216,29 +216,40 @@
         </div>
 
         <!-- ROLE-BASED HIERARCHY & JFW FILTER BAR (AD -> TB -> TN -> TVV) -->
-        <div id="hierarchyScopeBar" class="bg-white px-4 py-3 rounded-2xl border border-bvblue-100 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                <span id="hierarchyRolePill" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-bvblue-700 text-white flex items-center gap-1.5 whitespace-nowrap">
-                    <i class="fa-solid fa-sitemap text-bvyellow-400"></i> <span id="hierarchyRoleLabel">Khu vực AD Nghĩa</span>
-                </span>
-                <div id="hierarchyQuickPills" class="flex flex-wrap sm:flex-nowrap items-center gap-1 bg-gray-100 p-1 rounded-xl">
-                    <button type="button" data-scope-mode="ALL" onclick="setHierarchyScopeMode('ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bvblue-600 text-white whitespace-nowrap transition">Tất cả phạm vi</button>
-                    <button type="button" data-scope-mode="MINE" onclick="setHierarchyScopeMode('MINE')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white whitespace-nowrap transition">Lịch cá nhân</button>
-                    <button type="button" data-scope-mode="SHARED" onclick="setHierarchyScopeMode('SHARED')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white whitespace-nowrap transition">Lịch chung cấp trên</button>
-                    <button type="button" id="btnFilterJfw" data-scope-mode="JFW" onclick="setHierarchyScopeMode('JFW')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 hover:bg-white whitespace-nowrap transition">🚩 Cần hỗ trợ JFW</button>
+        <div id="hierarchyScopeBar" class="bg-white px-3.5 sm:px-5 py-3.5 rounded-2xl border border-bvblue-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-4">
+            <!-- Left column: Role pill (row 1) + 4 Quick scope pills (row 2) -->
+            <div class="flex flex-col gap-2.5 min-w-0">
+                <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2">
+                    <span id="hierarchyRolePill" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-bvblue-700 text-white shadow-sm whitespace-nowrap max-w-full">
+                        <i class="fa-solid fa-people-group text-bvyellow-400 shrink-0"></i>
+                        <span id="hierarchyRoleLabel" class="truncate">AD Khu vực · Nguyễn Trọng Nghĩa</span>
+                    </span>
+                    <button type="button" id="btnResetHierarchyFilters" onclick="resetHierarchyFilters()" title="Xóa bộ lọc phạm vi & Ban/Nhóm/Nhân sự" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-bvblue-700 bg-bvblue-50 hover:bg-bvblue-100 border border-bvblue-200 transition whitespace-nowrap">
+                        <i class="fa-solid fa-rotate-left text-[10px]"></i><span>Bỏ lọc</span>
+                    </button>
+                </div>
+                <div id="hierarchyQuickPills" class="grid grid-cols-2 sm:inline-flex sm:flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-1 bg-slate-50/90 border border-slate-200/80 p-1 rounded-xl w-full sm:w-fit">
+                    <button type="button" data-scope-mode="ALL" onclick="setHierarchyScopeMode('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-bvblue-700 text-white shadow-sm whitespace-nowrap transition text-center">Tất cả phạm vi</button>
+                    <button type="button" data-scope-mode="MINE" onclick="setHierarchyScopeMode('MINE')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-bvblue-800 whitespace-nowrap transition text-center">Lịch cá nhân</button>
+                    <button type="button" data-scope-mode="SHARED" onclick="setHierarchyScopeMode('SHARED')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-bvblue-800 whitespace-nowrap transition text-center">Lịch chung cấp trên</button>
+                    <button type="button" id="btnFilterJfw" data-scope-mode="JFW" onclick="setHierarchyScopeMode('JFW')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-100 whitespace-nowrap transition flex items-center justify-center gap-1.5"><i class="fa-solid fa-flag text-[11px]"></i><span id="btnFilterJfwText">Cần hỗ trợ JFW</span></button>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 xl:justify-end">
-                <select id="hierarchyBanFilter" onchange="handleHierarchyBanChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
-                    <option value="ALL">🏢 Tất cả 4 Ban</option>
-                </select>
-                <select id="hierarchyNhomFilter" onchange="handleHierarchyNhomChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
-                    <option value="ALL">👥 Tất cả Nhóm / QLTT</option>
-                </select>
-                <select id="hierarchyMemberFilter" onchange="handleHierarchyMemberChange()" class="bg-gray-50 border border-gray-200 text-gray-800 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:ring-2 focus:ring-bvblue-500 outline-none">
-                    <option value="ALL">👤 Tất cả nhân sự</option>
-                </select>
-                <span id="hierarchyPulseSummary" class="text-[11px] font-bold text-bvblue-800 bg-bvblue-50 px-3 py-1.5 rounded-xl border border-bvblue-100 whitespace-nowrap"></span>
+
+            <!-- Right column: 3 Hierarchy dropdowns (row 1) + Status summary pill (row 2) -->
+            <div class="flex flex-col gap-2.5 lg:items-end min-w-0">
+                <div id="hierarchyDropdownsRow" class="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2 w-full lg:w-auto lg:justify-end">
+                    <select id="hierarchyBanFilter" onchange="handleHierarchyBanChange()" aria-label="Lọc theo Ban" class="w-full sm:w-auto bg-white border border-slate-200 hover:border-bvblue-300 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-bvblue-500 focus:border-bvblue-500 outline-none shadow-sm transition cursor-pointer">
+                        <option value="ALL">Tất cả 4 Ban</option>
+                    </select>
+                    <select id="hierarchyNhomFilter" onchange="handleHierarchyNhomChange()" aria-label="Lọc theo Nhóm" class="w-full sm:w-auto bg-white border border-slate-200 hover:border-bvblue-300 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-bvblue-500 focus:border-bvblue-500 outline-none shadow-sm transition cursor-pointer">
+                        <option value="ALL">Tất cả Nhóm / QLTT</option>
+                    </select>
+                    <select id="hierarchyMemberFilter" onchange="handleHierarchyMemberChange()" aria-label="Lọc theo nhân sự" class="col-span-2 sm:col-span-1 w-full sm:w-auto bg-white border border-slate-200 hover:border-bvblue-300 text-slate-800 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-bvblue-500 focus:border-bvblue-500 outline-none shadow-sm transition cursor-pointer">
+                        <option value="ALL">Tất cả nhân sự</option>
+                    </select>
+                </div>
+                <div id="hierarchyPulseSummary" class="w-full lg:w-auto text-xs font-semibold text-bvblue-900 bg-sky-50/90 px-4 py-2 rounded-xl border border-sky-200/80 flex flex-wrap items-center justify-center lg:justify-end gap-x-1.5 gap-y-1 text-center lg:text-right"></div>
             </div>
         </div>
 
@@ -4709,41 +4720,83 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             });
         }
 
-        function setHierarchyScopeMode(mode) {
-            hierarchyScopeMode = mode;
+        function syncHierarchyQuickPillsUI() {
             document.querySelectorAll('#hierarchyQuickPills button[data-scope-mode]').forEach(btn => {
-                const isActive = btn.dataset.scopeMode === mode;
+                const isActive = btn.dataset.scopeMode === hierarchyScopeMode;
                 if (btn.dataset.scopeMode === 'JFW') {
                     btn.className = isActive
-                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-600 text-white shadow-sm transition'
-                        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-700 hover:bg-white transition';
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-sm border border-rose-600 whitespace-nowrap transition flex items-center justify-center gap-1.5'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-100 whitespace-nowrap transition flex items-center justify-center gap-1.5';
                 } else {
                     btn.className = isActive
-                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-bvblue-600 text-white shadow-sm transition'
-                        : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-600 hover:bg-white transition';
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-bvblue-700 text-white shadow-sm whitespace-nowrap transition text-center'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white hover:text-bvblue-800 whitespace-nowrap transition text-center';
                 }
             });
+            updateHierarchyResetButtonUI();
+        }
+
+        function updateHierarchyResetButtonUI() {
+            const resetBtn = document.getElementById('btnResetHierarchyFilters');
+            if (!resetBtn) return;
+            const user = getCurrentUser();
+            if (!user) {
+                resetBtn.classList.add('hidden');
+                return;
+            }
+            const canPickBan = hasAreaDeskAccess(user);
+            const canPickNhom = canPickBan || user.role === 'TB';
+            const canPickMember = canPickNhom || user.role === 'TN';
+            const hasActiveFilter = (hierarchyScopeMode && hierarchyScopeMode !== 'ALL')
+                || (canPickBan && filterBanCode && filterBanCode !== 'ALL')
+                || (canPickNhom && filterNhomCode && filterNhomCode !== 'ALL')
+                || (canPickMember && filterOwnerCode && filterOwnerCode !== 'ALL');
+            resetBtn.classList.toggle('hidden', !hasActiveFilter);
+        }
+
+        function resetHierarchyFilters() {
+            const user = getCurrentUser();
+            hierarchyScopeMode = 'ALL';
+            filterBanCode = user && !hasAreaDeskAccess(user) ? user.banCode : 'ALL';
+            filterNhomCode = user && !(hasAreaDeskAccess(user) || user.role === 'TB') ? user.nhomCode : 'ALL';
+            filterOwnerCode = 'ALL';
+            populateHierarchyDropdowns();
+            syncHierarchyQuickPillsUI();
+            refreshAllViews();
+            updateHierarchyPulseSummary();
+        }
+
+        function setHierarchyScopeMode(mode) {
+            hierarchyScopeMode = mode;
+            syncHierarchyQuickPillsUI();
             refreshAllViews();
             updateHierarchyPulseSummary();
         }
 
         function populateHierarchyDropdowns() {
             const user = getCurrentUser();
+            const row = document.getElementById('hierarchyDropdownsRow');
             const banSel = document.getElementById('hierarchyBanFilter');
             const nhomSel = document.getElementById('hierarchyNhomFilter');
             const memberSel = document.getElementById('hierarchyMemberFilter');
             if (!banSel || !nhomSel || !memberSel) return;
 
             const activeRoster = (orgRoster || []).filter(u => u.status !== 'PA' && u.role !== 'AD');
+            const canPickBan = hasAreaDeskAccess(user);
+            const canPickNhom = canPickBan || user.role === 'TB';
+            const canPickMember = canPickNhom || user.role === 'TN';
+
+            if (row) row.classList.toggle('hidden', !canPickMember);
 
             // 1. Ban dropdown
-            if (hasAreaDeskAccess(user)) {
+            if (canPickBan) {
                 banSel.classList.remove('hidden');
                 const bans = new Map();
                 activeRoster.forEach(u => { if (u.banCode && u.banCode !== 'ALL') bans.set(u.banCode, u.ban); });
                 const prevBan = filterBanCode;
-                banSel.innerHTML = '<option value="ALL">🏢 Tất cả 4 Ban</option>' +
-                    [...bans.entries()].map(([code, name]) => `<option value="${escapeHtml(code)}">🏢 Ban ${escapeHtml(name)}</option>`).join('');
+                const banCount = bans.size || 4;
+                banSel.innerHTML = `<option value="ALL">Tất cả ${banCount} Ban</option>` +
+                    [...bans.entries()].map(([code, name]) => `<option value="${escapeHtml(code)}">Ban ${escapeHtml(name)}</option>`).join('');
                 banSel.value = bans.has(prevBan) ? prevBan : 'ALL';
                 filterBanCode = banSel.value;
             } else {
@@ -4752,7 +4805,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             }
 
             // 2. Nhóm dropdown (for AD, Trợ lý điều hành and TB)
-            if (hasAreaDeskAccess(user) || user.role === 'TB') {
+            if (canPickNhom) {
                 nhomSel.classList.remove('hidden');
                 const targetBan = user.role === 'TB' ? user.banCode : filterBanCode;
                 const nhoms = new Map();
@@ -4763,8 +4816,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     }
                 });
                 const prevNhom = filterNhomCode;
-                nhomSel.innerHTML = '<option value="ALL">👥 Tất cả Nhóm / QLTT</option>' +
-                    [...nhoms.entries()].map(([code, name]) => `<option value="${escapeHtml(code)}">👥 ${escapeHtml(name)}</option>`).join('');
+                nhomSel.innerHTML = '<option value="ALL">Tất cả Nhóm / QLTT</option>' +
+                    [...nhoms.entries()].map(([code, name]) => `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`).join('');
                 nhomSel.value = nhoms.has(prevNhom) ? prevNhom : 'ALL';
                 filterNhomCode = nhomSel.value;
             } else {
@@ -4773,17 +4826,19 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             }
 
             // 3. Member dropdown (for AD, Trợ lý điều hành, TB, TN)
-            if (hasAreaDeskAccess(user) || user.role === 'TB' || user.role === 'TN') {
+            if (canPickMember) {
                 memberSel.classList.remove('hidden');
-                const targetBan = hasAreaDeskAccess(user) ? filterBanCode : user.banCode;
-                const targetNhom = (hasAreaDeskAccess(user) || user.role === 'TB') ? filterNhomCode : user.nhomCode;
+                // Responsive grid span on mobile: full width when Ban+Nhom are shown or only Member is shown; 1 col when Nhom+Member (TB)
+                memberSel.classList.toggle('col-span-2', canPickBan || !canPickNhom);
+                const targetBan = canPickBan ? filterBanCode : user.banCode;
+                const targetNhom = canPickNhom ? filterNhomCode : user.nhomCode;
                 const members = activeRoster.filter(u => {
                     if (targetBan !== 'ALL' && u.banCode !== targetBan) return false;
                     if (targetNhom !== 'ALL' && u.nhomCode !== targetNhom) return false;
                     return true;
                 }).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
                 const prevMem = filterOwnerCode;
-                memberSel.innerHTML = '<option value="ALL">👤 Tất cả nhân sự (' + members.length + ')</option>' +
+                memberSel.innerHTML = '<option value="ALL">Tất cả nhân sự (' + members.length + ')</option>' +
                     members.map(u => `<option value="${escapeHtml(u.code)}">${escapeHtml(u.name)} (${u.role})</option>`).join('');
                 memberSel.value = members.some(m => m.code === prevMem) ? prevMem : 'ALL';
                 filterOwnerCode = memberSel.value;
@@ -4791,6 +4846,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 memberSel.classList.add('hidden');
                 filterOwnerCode = 'ALL';
             }
+            updateHierarchyResetButtonUI();
         }
 
         function handleHierarchyBanChange() {
@@ -4812,6 +4868,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function handleHierarchyMemberChange() {
             filterOwnerCode = document.getElementById('hierarchyMemberFilter').value;
+            updateHierarchyResetButtonUI();
             refreshAllViews();
             updateHierarchyPulseSummary();
         }
@@ -4822,7 +4879,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const visible = getRoleVisibleActivities().filter(matchesOverviewPeriod);
             const jfwCount = visible.filter(a => a.jfwRequested && !a.jfwConfirmedBy).length;
             const activeAgents = new Set(visible.filter(a => a.ownerCode && a.ownerRole !== 'AD').map(a => a.ownerCode)).size;
-            el.innerHTML = `Hiển thị (${escapeHtml(getOverviewPeriodLabel())}): <strong>${visible.length}</strong> lịch · <strong>${activeAgents}</strong> TVV/QL có lịch${jfwCount > 0 ? ` · <span class="text-rose-700">🚩 ${jfwCount} JFW chờ hỗ trợ</span>` : ''}`;
+            const jfwSnippet = jfwCount > 0
+                ? `<span class="text-slate-400">·</span><button type="button" onclick="setHierarchyScopeMode('JFW')" title="Bấm để lọc nhanh các lịch JFW đang chờ hỗ trợ" class="inline-flex items-center gap-1 font-extrabold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer">${jfwCount} JFW chờ hỗ trợ</button>`
+                : '';
+            el.innerHTML = `<span>Hiển thị (${escapeHtml(getOverviewPeriodLabel())}): <strong class="font-extrabold">${visible.length} lịch</strong></span><span class="text-slate-400">·</span><span><strong class="font-extrabold">${activeAgents} TVV/QL</strong> có lịch</span>${jfwSnippet}`;
         }
 
         function applyCurrentUserRoleUI() {
@@ -4867,9 +4927,9 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 else roleLabel.innerText = `TVV · ${user.name} (${user.nhom})`;
             }
 
-            // Show/hide JFW filter button
-            const jfwBtn = document.getElementById('btnFilterJfw');
-            if (jfwBtn) jfwBtn.innerText = isTvv ? '🚩 Ca nhờ hỗ trợ JFW' : '🚩 Cần hỗ trợ JFW';
+            // Show/hide JFW filter button label cleanly while preserving its flag icon
+            const jfwTextEl = document.getElementById('btnFilterJfwText');
+            if (jfwTextEl) jfwTextEl.innerText = isTvv ? 'Ca nhờ hỗ trợ JFW' : 'Cần hỗ trợ JFW';
 
             // Show/hide AD / Trợ lý điều hành controls; keep "Xóa toàn bộ dữ liệu" or Firebase auth strictly for AD
             document.getElementById('apm01MenuBtn')?.classList.toggle('hidden', !canUseAreaDesk);
@@ -4883,6 +4943,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('notificationBellButton')?.classList.remove('hidden');
             updateNotificationBadge();
             populateHierarchyDropdowns();
+            syncHierarchyQuickPillsUI();
             updateHierarchyPulseSummary();
         }
 
