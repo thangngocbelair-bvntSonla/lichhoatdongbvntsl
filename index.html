@@ -415,17 +415,17 @@
                 </div>
 
                 <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full border-collapse text-left min-w-[950px]">
+                    <table class="w-full table-fixed border-collapse text-left min-w-[820px]">
                         <thead>
                             <tr class="bg-bvblue-700 text-white text-xs uppercase font-extrabold">
-                                <th class="p-3 border border-bvblue-600 w-24 text-center">Khung</th>
-                                <th id="th-Mon" class="p-3 border border-bvblue-600 text-center w-[13.5%]">Thứ 2</th>
-                                <th id="th-Tue" class="p-3 border border-bvblue-600 text-center w-[13.5%]">Thứ 3</th>
-                                <th id="th-Wed" class="p-3 border border-bvblue-600 text-center w-[13.5%]">Thứ 4</th>
-                                <th id="th-Thu" class="p-3 border border-bvblue-600 text-center w-[13.5%]">Thứ 5</th>
-                                <th id="th-Fri" class="p-3 border border-bvblue-600 text-center w-[13.5%]">Thứ 6</th>
-                                <th id="th-Sat" class="p-3 border border-bvblue-600 text-center w-[13.5%] bg-bvyellow-600 text-bvblue-900">Thứ 7</th>
-                                <th id="th-Sun" class="p-3 border border-bvblue-600 text-center w-[13.5%] bg-red-600 text-white">Chủ Nhật</th>
+                                <th class="p-2.5 border border-bvblue-600 w-[76px] text-center">Khung</th>
+                                <th id="th-Mon" class="p-2.5 border border-bvblue-600 text-center">Thứ 2</th>
+                                <th id="th-Tue" class="p-2.5 border border-bvblue-600 text-center">Thứ 3</th>
+                                <th id="th-Wed" class="p-2.5 border border-bvblue-600 text-center">Thứ 4</th>
+                                <th id="th-Thu" class="p-2.5 border border-bvblue-600 text-center">Thứ 5</th>
+                                <th id="th-Fri" class="p-2.5 border border-bvblue-600 text-center">Thứ 6</th>
+                                <th id="th-Sat" class="p-2.5 border border-bvblue-600 text-center bg-bvyellow-600 text-bvblue-900">Thứ 7</th>
+                                <th id="th-Sun" class="p-2.5 border border-bvblue-600 text-center bg-red-600 text-white">Chủ Nhật</th>
                             </tr>
                         </thead>
                         <tbody id="matrixTbody" class="text-xs divide-y divide-gray-200"></tbody>
@@ -999,6 +999,16 @@
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="selectExportHtmlCurrentMonth()" class="px-3 py-1.5 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl text-xs font-bold transition">Tháng hiện tại</button>
                     <button type="button" onclick="selectExportHtmlAllMonths()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition">Tất cả tháng</button>
+                </div>
+                <div class="space-y-2 p-3 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+                    <label class="flex items-start gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="exportHtmlIncludeEdgeWeeks" checked onchange="updateExportReadOnlyHtmlPreview()" class="mt-0.5 w-4 h-4 accent-bvblue-600 rounded">
+                        <span class="text-gray-700 font-semibold">Kèm các ngày giao tháng thuộc tuần đầu/tuần cuối (giúp Lịch Tuần không bị trống ngày đầu tuần)</span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="exportHtmlExcludeAdPrivate" onchange="updateExportReadOnlyHtmlPreview()" class="mt-0.5 w-4 h-4 accent-amber-600 rounded">
+                        <span class="text-gray-700 font-semibold">Ẩn lịch cá nhân riêng tư của AD (tích chọn nếu gửi đối tác bên ngoài)</span>
+                    </label>
                 </div>
                 <div id="exportHtmlPreviewBox" class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs font-semibold text-emerald-950" aria-live="polite"></div>
             </div>
@@ -2118,14 +2128,14 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     const dateIso = formatDateIso(d);
                     const cellItems = sortActivitiesByScheduledTime(filtered.filter(a => a.date === dateIso && a.session === session));
 
-                    html += `<td class="p-2 border border-gray-200 align-top min-h-[100px] hover:bg-bvblue-50/20 transition relative group">
+                    html += `<td class="p-1.5 border border-gray-200 align-top min-h-[96px] hover:bg-bvblue-50/20 transition relative group">
                         <div class="flex justify-between items-center mb-1">
                             <span class="text-[10px] font-bold text-gray-400"></span>
                             <button onclick="openModal('${dateIso}', '${session}')" class="opacity-0 group-hover:opacity-100 text-bvblue-600 text-[10px] p-0.5 hover:scale-125 transition">
                                 <i class="fa-solid fa-circle-plus"></i>
                             </button>
                         </div>
-                        <div class="space-y-1.5 overflow-y-auto max-h-[130px] custom-scrollbar">`;
+                        <div class="space-y-1.5">`;
 
                     cellItems.forEach(item => {
                         let bgTag = 'bg-bvblue-50 border-bvblue-300 text-bvblue-800';
@@ -2151,13 +2161,13 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                             ? `<span class="text-[9px] font-extrabold px-1 rounded ${jfwStatus === 'ACCEPTED' ? 'bg-emerald-600 text-white' : jfwStatus === 'DECLINED' ? 'bg-slate-600 text-white' : 'bg-rose-600 text-white'}">${jfwStatus === 'ACCEPTED' ? '✅ Đồng ý JFW' : jfwStatus === 'DECLINED' ? '❌ Từ chối JFW' : '🚩 Đề xuất JFW'}</span>`
                             : '';
                         html += `
-                            <div onclick="editActivity('${item.id}')" class="p-1.5 rounded-lg border text-[11px] font-semibold leading-tight shadow-sm cursor-pointer hover:shadow-md transition ${bgTag}">
-                                <div class="font-bold flex items-center justify-between gap-1 mb-0.5">
-                                    <span class="truncate">${statusDot} ${item.time ? `<span class="text-[10px]">${escapeHtml(item.time)}</span> ` : ''}${escapeHtml(item.title)}</span>
+                            <div onclick="editActivity('${item.id}')" class="p-1.5 rounded-lg border text-[11px] font-semibold leading-snug shadow-sm cursor-pointer hover:shadow-md transition ${bgTag}">
+                                <div class="font-bold flex items-start justify-between gap-1 mb-0.5">
+                                    <span class="break-words">${statusDot} ${item.time ? `<span class="text-[10px]">${escapeHtml(item.time)}</span> ` : ''}${escapeHtml(item.title)}</span>
                                     ${tagInfo}
                                 </div>
                                 ${(ownerTag || jfwTag) ? `<div class="flex flex-wrap items-center gap-1 mb-0.5">${ownerTag}${jfwTag}</div>` : ''}
-                                ${item.notes ? `<div class="text-[10px] opacity-85 text-gray-600"><i class="fa-solid fa-location-dot text-[9px] mr-1 text-bvyellow-500"></i>${escapeHtml(item.notes)}</div>` : ''}
+                                ${item.notes ? `<div class="text-[10px] opacity-85 text-gray-600 break-words"><i class="fa-solid fa-location-dot text-[9px] mr-1 text-bvyellow-500"></i>${escapeHtml(item.notes)}</div>` : ''}
                             </div>
                         `;
                     });
@@ -2258,7 +2268,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     return html;
                 }
 
-                let itemsHtml = `<div class="space-y-1 overflow-y-auto max-h-[145px] custom-scrollbar pr-0.5">`;
+                let itemsHtml = `<div class="space-y-1 pr-0.5">`;
                 itemsHtml += renderSessionBlock('Sáng', '🌅', sangItems, 'text-sky-700');
                 itemsHtml += renderSessionBlock('Chiều', '☀️', chieuItems, 'text-amber-700');
                 itemsHtml += renderSessionBlock('Tối', '🌙', toiItems, 'text-indigo-700');
@@ -3572,40 +3582,83 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function getSelectedHtmlExportSnapshot() {
             const sel = document.getElementById('exportHtmlMonthSelect');
             const choice = sel ? sel.value : 'ALL';
+            const includeEdgeWeeks = Boolean(document.getElementById('exportHtmlIncludeEdgeWeeks')?.checked ?? true);
+            const excludeAdPrivate = Boolean(document.getElementById('exportHtmlExcludeAdPrivate')?.checked ?? false);
             const baseList = (activities || []).filter(item => item && !item._deleted);
+
+            let inPeriod = [];
+            let edgeWeekAddedCount = 0;
+
             if (choice === 'ALL') {
-                return { choice: 'ALL', label: 'Tất cả các tháng', snapshot: baseList };
+                inPeriod = baseList;
+            } else if (/^\d{4}-\d{2}$/.test(choice) && includeEdgeWeeks) {
+                const [y, m] = choice.split('-').map(Number);
+                const firstDay = new Date(y, m - 1, 1);
+                const lastDay = new Date(y, m, 0);
+                const startDate = getMonday(firstDay);
+                const lastMon = getMonday(lastDay);
+                const endDate = new Date(lastMon);
+                endDate.setDate(endDate.getDate() + 6);
+                const startIso = formatDateIso(startDate);
+                const endIso = formatDateIso(endDate);
+                inPeriod = baseList.filter(item => {
+                    const d = String(item && item.date || '').trim();
+                    if (!d) return false;
+                    if (extractYearMonth(d) === choice) return true;
+                    return d >= startIso && d <= endIso;
+                });
+                edgeWeekAddedCount = inPeriod.filter(item => extractYearMonth(item && item.date) !== choice).length;
+            } else {
+                inPeriod = baseList.filter(item => extractYearMonth(item && item.date) === choice);
             }
-            const filtered = baseList.filter(item => extractYearMonth(item && item.date) === choice);
-            return { choice, label: formatMonthVietnamLabel(choice), snapshot: filtered };
+
+            let excludedAdPrivateCount = 0;
+            const finalSnapshot = inPeriod.filter(item => {
+                if (!item) return false;
+                if (excludeAdPrivate) {
+                    const isAdPrivate = String(item.ownerRole || '').trim().toUpperCase() === 'AD' && inferEffectiveScope(item) === 'PERSONAL';
+                    if (isAdPrivate) {
+                        excludedAdPrivateCount++;
+                        return false;
+                    }
+                }
+                return true;
+            });
+
+            return {
+                choice,
+                label: choice === 'ALL' ? 'Tất cả các tháng' : formatMonthVietnamLabel(choice),
+                snapshot: finalSnapshot,
+                edgeWeekAddedCount,
+                excludedAdPrivateCount
+            };
         }
 
         function updateExportReadOnlyHtmlPreview() {
             const box = document.getElementById('exportHtmlPreviewBox');
             const btn = document.getElementById('confirmExportHtmlBtn');
-            const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
+            const { choice, label, snapshot, edgeWeekAddedCount, excludedAdPrivateCount } = getSelectedHtmlExportSnapshot();
             if (btn) btn.disabled = snapshot.length === 0;
             if (!box) return;
             if (!snapshot.length) {
-                box.innerHTML = `Kỳ chọn: <strong>${escapeHtml(label)}</strong> — Hiện chưa có kế hoạch nào trong tháng này để xuất.`;
+                box.innerHTML = `Kỳ chọn: <strong>${escapeHtml(label)}</strong> — Hiện chưa có kế hoạch nào để xuất.`;
                 return;
             }
-            box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? ' (đã lọc riêng tháng này, không gửi kèm các tháng khác).' : ' (bao gồm toàn bộ lịch đang có).'}`;
+            const notes = [];
+            if (edgeWeekAddedCount > 0) notes.push(`gồm thêm <strong>${edgeWeekAddedCount}</strong> lịch ngày giao tháng`);
+            if (excludedAdPrivateCount > 0) notes.push(`đã ẩn <strong>${excludedAdPrivateCount}</strong> lịch cá nhân riêng tư của AD`);
+            const detailNote = notes.length ? `<br><span class="text-[11px] font-medium text-emerald-800">(${notes.join('; ')}).</span>` : '';
+            box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? '' : ' (bao gồm toàn bộ lịch đang có)'}${detailNote}`;
         }
 
-                                        function confirmExportReadOnlyHtml() {
+        function confirmExportReadOnlyHtml() {
             const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
             if (!snapshot.length) {
                 alert('Tháng đang chọn chưa có kế hoạch để xuất.');
                 return;
             }
 
-            // Exclude AD private PERSONAL schedules from partner read-only exports for privacy
-            const partnerSafeSnapshot = snapshot.filter(item => {
-                if (!item) return false;
-                const isAdPrivate = String(item.ownerRole || '').trim().toUpperCase() === 'AD' && inferEffectiveScope(item) === 'PERSONAL';
-                return !isAdPrivate;
-            });
+            const partnerSafeSnapshot = snapshot;
 
             const buildStandaloneFromHtml = rawSource => {
                 const embeddedJson = JSON.stringify(partnerSafeSnapshot)
