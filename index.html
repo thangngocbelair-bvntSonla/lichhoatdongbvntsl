@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v29.7)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v29.8)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -57,6 +57,24 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.6); }
+        body[data-bvnt-viewer="true"] #btnHeaderAddActivity,
+        body[data-bvnt-viewer="true"] #btnMasterResetPlan,
+        body[data-bvnt-viewer="true"] #apm01MenuBtn,
+        body[data-bvnt-viewer="true"] #firebaseAuthButton,
+        body[data-bvnt-viewer="true"] #notificationBellButton,
+        body[data-bvnt-viewer="true"] #menuDividerData,
+        body[data-bvnt-viewer="true"] #menuExportJsonBtn,
+        body[data-bvnt-viewer="true"] #menuExportReadOnlyHtmlBtn,
+        body[data-bvnt-viewer="true"] #menuImportJsonLabel,
+        body[data-bvnt-viewer="true"] #menuDividerDanger,
+        body[data-bvnt-viewer="true"] #menuClearAllDataBtn,
+        body[data-bvnt-viewer="true"] #roJfwResponseBox,
+        body[data-bvnt-viewer="true"] #roEditAsManagerBtn,
+        body[data-bvnt-viewer="true"] #hierarchyQuickPills button[data-scope-mode="MINE"],
+        body[data-bvnt-viewer="true"] button[onclick^="openModal"],
+        body[data-bvnt-viewer="true"] button[onclick^="openModalForCategory"],
+        body[data-bvnt-viewer="true"] button[onclick^="deleteActivity"],
+        body[data-bvnt-viewer="true"] button[onclick^="openResetModal"] { display: none !important; }
         @media (max-width: 639px) {
             #matrixView .overflow-x-auto::before,
             #sectionGroup .overflow-x-auto::before,
@@ -131,7 +149,7 @@
                     <button id="firebaseAuthButton" type="button" onclick="openFirebaseAuthModal()" title="Đăng nhập đồng bộ đám mây" class="shrink-0 px-2.5 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-[11px] font-bold text-white whitespace-nowrap"><i class="fa-solid fa-cloud mr-1"></i><span id="firebaseAuthButtonText" class="hidden sm:inline">Đồng bộ</span></button>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button onclick="openModal()" title="Thêm hoạt động" class="shrink-0 bg-bvyellow-500 hover:bg-bvyellow-600 text-bvblue-900 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-md transition-all whitespace-nowrap">
+                    <button id="btnHeaderAddActivity" onclick="openModal()" title="Thêm hoạt động" class="shrink-0 bg-bvyellow-500 hover:bg-bvyellow-600 text-bvblue-900 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-md transition-all whitespace-nowrap">
                         <i class="fa-solid fa-plus mr-1.5"></i><span>Thêm hoạt động</span>
                     </button>
                     <button onclick="openReportModal()" title="Xuất báo cáo" class="shrink-0 bg-white hover:bg-bvblue-50 text-bvblue-800 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow transition-all whitespace-nowrap">
@@ -153,19 +171,19 @@
                         <button id="menuLogoutBtn" onclick="logoutRoleAccount()" class="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center">
                             <i class="fa-solid fa-right-from-bracket mr-3 text-red-600"></i> Đăng xuất tài khoản
                         </button>
-                        <div class="border-t border-gray-100 my-1"></div>
-                        <button onclick="exportData()" class="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-bvblue-50 flex items-center">
+                        <div id="menuDividerData" class="border-t border-gray-100 my-1"></div>
+                        <button id="menuExportJsonBtn" onclick="exportData()" class="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-bvblue-50 flex items-center">
                             <i class="fa-solid fa-download mr-3 text-bvblue-500"></i> Xuất file JSON
                         </button>
-                        <button onclick="exportReadOnlyHtml()" class="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-bvblue-50 flex items-center">
+                        <button id="menuExportReadOnlyHtmlBtn" onclick="exportReadOnlyHtml()" class="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-bvblue-50 flex items-center">
                             <i class="fa-solid fa-file-arrow-down mr-3 text-emerald-600"></i> Xuất HTML chỉ đọc
                         </button>
-                        <label class="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-bvblue-50 flex items-center cursor-pointer">
+                        <label id="menuImportJsonLabel" class="w-full text-left px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-bvblue-50 flex items-center cursor-pointer">
                             <i class="fa-solid fa-code-merge mr-3 text-emerald-500"></i> Nhập / gộp JSON
                             <input type="file" id="importFileInput" onchange="importData(event)" accept=".json" class="hidden">
                         </label>
-                        <div class="border-t border-gray-100 my-1"></div>
-                        <button onclick="clearAllData()" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center">
+                        <div id="menuDividerDanger" class="border-t border-gray-100 my-1"></div>
+                        <button id="menuClearAllDataBtn" onclick="clearAllData()" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center">
                             <i class="fa-solid fa-trash-can mr-3"></i> Xóa toàn bộ dữ liệu
                         </button>
                     </div>
@@ -1107,25 +1125,46 @@
 
     <!-- NOTIFICATION CENTER MODAL -->
     <div id="notificationModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="notificationModalTitle">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col space-y-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col space-y-3.5">
             <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
                 <div>
                     <h2 id="notificationModalTitle" class="text-lg font-extrabold text-bvblue-800 flex items-center gap-2">
                         <i class="fa-solid fa-bell text-bvyellow-500"></i> Trung tâm Thông báo
                     </h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Cập nhật phản hồi hỗ trợ JFW và thông báo thay đổi lịch sự kiện từ TN / TB.</p>
+                    <p class="text-xs text-gray-500 mt-0.5">Cập nhật phản hồi hỗ trợ JFW &amp; biến động lịch sự kiện (đồng bộ trạng thái máy tính &amp; điện thoại).</p>
                 </div>
                 <button type="button" onclick="closeNotificationModal()" class="text-gray-400 hover:text-gray-700" aria-label="Đóng"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 w-fit">
+                    <button type="button" id="notifTabUnreadBtn" onclick="setNotifFilterTab('UNREAD')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-bvblue-700 text-white shadow-sm transition">
+                        Chưa đọc (<span id="notifTabUnreadCount">0</span>)
+                    </button>
+                    <button type="button" id="notifTabAllBtn" onclick="setNotifFilterTab('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">
+                        Tất cả (<span id="notifTabAllCount">0</span>)
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <button type="button" id="btnMarkAllNotifRead" onclick="markAllNotificationsRead()" class="px-2.5 py-1.5 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl font-bold transition whitespace-nowrap">
+                        <i class="fa-solid fa-check-double mr-1"></i>Đọc hết
+                    </button>
+                    <button type="button" id="btnDismissReadNotifs" onclick="dismissReadNotifications()" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl font-bold transition whitespace-nowrap" title="Xóa gọn tất cả thông báo đã đọc riêng cho tài khoản của bạn">
+                        <i class="fa-solid fa-broom mr-1"></i>Xóa tin đã đọc
+                    </button>
+                    <button type="button" id="btnDismissAllNotifs" onclick="dismissAllNotifications()" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl font-bold transition whitespace-nowrap" title="Xóa toàn bộ thông báo đang hiển thị riêng cho tài khoản của bạn">
+                        <i class="fa-solid fa-trash-can mr-1"></i>Xóa tất cả
+                    </button>
+                </div>
+            </div>
+
             <div class="flex items-center justify-between gap-2 text-xs">
                 <span id="notificationSummaryText" class="font-bold text-bvblue-800">0 thông báo chưa đọc</span>
-                <button type="button" onclick="markAllNotificationsRead()" class="px-3 py-1.5 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl font-bold transition">
-                    <i class="fa-solid fa-check-double mr-1"></i> Đánh dấu đã đọc tất cả
-                </button>
             </div>
-            <div id="notificationListContainer" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-gray-100 border border-gray-100 rounded-xl max-h-[55vh]"></div>
-            <div class="flex justify-end pt-2 border-t border-gray-100">
-                <button type="button" onclick="closeNotificationModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Đóng</button>
+            <div id="notificationListContainer" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-gray-100 border border-gray-100 rounded-xl max-h-[52vh]"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                <p class="text-[10px] text-gray-500 leading-snug"><i class="fa-solid fa-circle-info mr-1 text-bvblue-500"></i>Xóa thông báo chỉ ẩn riêng cho tài khoản của bạn, không ảnh hưởng cấp khác. Tin đã đọc quá 15 ngày tự động ẩn.</p>
+                <button type="button" onclick="closeNotificationModal()" class="shrink-0 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl">Đóng</button>
             </div>
         </div>
     </div>
@@ -1138,7 +1177,7 @@
                     <i class="fa-solid fa-shield-halved text-3xl text-bvyellow-400"></i>
                 </div>
                 <h2 class="text-xl font-black text-bvblue-800 uppercase tracking-wide">BẢO VIỆT NHÂN THỌ SƠN LA</h2>
-                <p class="text-xs font-bold text-gray-500">Hệ thống Quản lý Lịch & Phân quyền 4 cấp (AD · TB · TN · TVV)</p>
+                <p class="text-xs font-bold text-gray-500">Hệ thống Quản lý Lịch & Phân quyền (AD · TB · TN · TVV · Ban Giám đốc)</p>
             </div>
 
             <form onsubmit="handleGateLoginSubmit(event)" class="space-y-4">
@@ -1302,22 +1341,30 @@
             <!-- TAB 2: QUICK ADD MID-MONTH AGENT & DIRECTORY -->
             <div id="apmPanelDirectory" class="hidden space-y-4">
                 <form onsubmit="handleQuickAddAgent(event)" class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
-                    <p class="text-xs font-extrabold text-amber-900 uppercase"><i class="fa-solid fa-bolt mr-1.5 text-amber-600"></i>Thêm nhanh TVV mới gia nhập giữa tháng</p>
+                    <p class="text-xs font-extrabold text-amber-900 uppercase"><i class="fa-solid fa-bolt mr-1.5 text-amber-600"></i>Thêm nhanh nhân sự giữa tháng / Cấp tài khoản Ban Giám đốc (Khách theo dõi)</p>
                     <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-                        <input id="quickAgentCode" type="text" required placeholder="Mã TVV (VD: D269999999)" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold uppercase outline-none">
-                        <input id="quickAgentName" type="text" required placeholder="Họ và tên TVV *" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold outline-none">
+                        <input id="quickAgentCode" type="text" required placeholder="Mã TVV / Mã BGĐ (VD: GD01)" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold uppercase outline-none">
+                        <input id="quickAgentName" type="text" required placeholder="Họ và tên *" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold outline-none">
                         <select id="quickAgentBan" onchange="updateQuickAgentNhomOptions()" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold outline-none"></select>
                         <select id="quickAgentNhom" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold outline-none"></select>
-                        <select id="quickAgentRole" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold outline-none">
+                        <select id="quickAgentRole" onchange="handleQuickAgentRoleChange()" class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold outline-none">
                             <option value="TVV">Vai trò: TVV</option>
                             <option value="TN">Vai trò: Trưởng Nhóm (TN)</option>
                             <option value="TB">Vai trò: Trưởng Ban (TB)</option>
+                            <option value="VIEWER">Ban Giám đốc / Khách theo dõi (Chỉ xem)</option>
                         </select>
                     </div>
-                    <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-amber-950">
+                    <label id="quickAgentExecWrap" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-amber-950">
                         <input id="quickAgentExecAssistant" type="checkbox" class="w-4 h-4 accent-bvblue-600 rounded">
                         <span>Tích chọn làm <strong>Trợ lý điều hành</strong> (theo dõi &amp; cập nhật sự kiện / TVNN thay AD, tự động gỡ khi thăng cấp TB/TN nếu bỏ tích)</span>
                     </label>
+                    <div id="quickAgentViewerHintBox" class="hidden p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 space-y-2 text-xs text-indigo-950">
+                        <p class="font-bold"><i class="fa-solid fa-eye mr-1.5 text-indigo-600"></i>Chế độ <strong>Ban Giám đốc / Khách theo dõi (Chỉ xem)</strong>: Xem trực tuyến toàn bộ 4 Ban, 126 nhân sự, lịch Tuần/Tháng, 4 bảng Hội nghị &amp; Xuất báo cáo. Không thể thêm/sửa/xóa dữ liệu và không bị khóa khi cập nhật APM01 hàng tháng.</p>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none font-bold text-indigo-900">
+                            <input id="quickAgentCanViewAdPrivate" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded">
+                            <span>Cho phép tài khoản này xem cả <strong>lịch cá nhân riêng tư của AD</strong> (mặc định: Ẩn)</span>
+                        </label>
+                    </div>
                     <div class="flex justify-end">
                         <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold rounded-xl shadow">
                             <i class="fa-solid fa-user-plus mr-1.5"></i> Cấp tài khoản ngay
@@ -1393,7 +1440,7 @@
                                 <th class="p-2.5">Mã TVV</th>
                                 <th class="p-2.5">Họ và tên</th>
                                 <th class="p-2.5">Vai trò</th>
-                                <th class="p-2.5 text-center">Trợ lý ĐH</th>
+                                <th class="p-2.5 text-center">Quyền mở rộng</th>
                                 <th class="p-2.5">Ban / Nhóm</th>
                                 <th class="p-2.5">Mật khẩu</th>
                                 <th class="p-2.5 text-center">Trạng thái</th>
@@ -1477,7 +1524,9 @@
         let firebaseRosterUnsubscribe = null;
         let firebaseNotifUnsubscribe = null;
         let systemNotifications = JSON.parse(localStorage.getItem('bv_notifications_v1') || '[]');
-        let readNotificationIds = new Set(JSON.parse(localStorage.getItem('bv_read_notif_ids_v1') || '[]'));
+        let userNotifPrefsByCode = JSON.parse(localStorage.getItem('bv_notif_prefs_v2') || '{}');
+        let notifFilterTab = 'UNREAD';
+        const NOTIF_AUTO_HIDE_READ_DAYS = 15;
 
         let activities = JSON.parse(localStorage.getItem('bv_activities_data_v15')) || [];
         let currentWeekStart = getMonday(getVietnamNow());
@@ -2328,7 +2377,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                         </div>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <button onclick="editActivity('${item.id}')" class="p-2 text-gray-400 hover:text-bvblue-600" title="Chỉnh sửa / Cập nhật kết quả"><i class="fa-solid fa-pen-to-square text-base"></i></button>
+                        <button onclick="editActivity('${item.id}')" class="p-2 text-gray-400 hover:text-bvblue-600" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Chỉnh sửa / Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen-to-square'} text-base"></i></button>
                         <button onclick="deleteActivity('${item.id}')" class="p-2 text-gray-400 hover:text-red-600"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                 </div>
@@ -2546,7 +2595,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                             <td class="p-3 border-b text-right font-extrabold text-emerald-600">${item.fyp || 0} trđ</td>
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)}</td>
                             <td class="p-3 border-b text-center space-x-1">
-                                <button onclick="editActivity('${item.id}')" class="p-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-lg" title="Cập nhật kết quả"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="editActivity('${item.id}')" class="p-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button>
                                 <button onclick="deleteActivity('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
                             </td>
                         </tr>
@@ -2588,7 +2637,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                         <td class="p-3 border-b text-center font-extrabold text-indigo-800">${contractCount}</td>
                         <td class="p-3 border-b text-right font-extrabold text-emerald-700">${fypValue.toLocaleString('vi-VN')} trđ</td>
                         <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)}</td>
-                        <td class="p-3 border-b text-center whitespace-nowrap space-x-1"><button onclick="editActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-cyan-100 hover:bg-cyan-200 text-cyan-800 rounded-lg" title="Chỉnh sửa / cập nhật"><i class="fa-solid fa-pen"></i></button><button onclick="deleteActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button></td>
+                        <td class="p-3 border-b text-center whitespace-nowrap space-x-1"><button onclick="editActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-cyan-100 hover:bg-cyan-200 text-cyan-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Chỉnh sửa / cập nhật'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button><button onclick="deleteActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button></td>
                     </tr>`;
                 }).join('');
             }
@@ -2720,7 +2769,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                             <td class="p-3 border-b text-right font-extrabold text-emerald-600">${item.fyp || 0} trđ</td>
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)}</td>
                             <td class="p-3 border-b text-center space-x-1">
-                                <button onclick="editActivity('${item.id}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg" title="Cập nhật kết quả"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="editActivity('${item.id}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button>
                                 <button onclick="deleteActivity('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
                             </td>
                         </tr>
@@ -2795,7 +2844,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                             <td class="p-3 border-b text-right font-extrabold text-bvblue-700">${totalInvest.toLocaleString('vi-VN')} đ</td>
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)}</td>
                             <td class="p-3 border-b text-center space-x-1">
-                                <button onclick="editActivity('${item.id}')" class="p-1.5 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-lg" title="Cập nhật kết quả"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="editActivity('${item.id}')" class="p-1.5 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button>
                                 <button onclick="deleteActivity('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
                             </td>
                         </tr>
@@ -2871,6 +2920,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function openResetModal() {
+            if (isViewerRole(getCurrentUser())) {
+                showToast('Tài khoản Khách theo dõi không có quyền xóa kế hoạch.', 'fa-lock');
+                return;
+            }
             const now = getVietnamNow();
             const today = formatDateIso(now);
             document.getElementById('resetScope').value = 'month';
@@ -3144,6 +3197,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 showToast('Vui lòng đăng nhập tài khoản trước khi thêm lịch.', 'fa-lock');
                 return;
             }
+            if (isViewerRole(user)) {
+                showToast('Tài khoản Ban Giám đốc / Khách theo dõi chỉ có quyền xem & xuất báo cáo.', 'fa-eye');
+                return;
+            }
             document.getElementById('activityForm').reset();
             document.getElementById('activityId').value = '';
             document.getElementById('deleteEditingActivityButton').classList.add('hidden');
@@ -3337,6 +3394,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function saveActivity(e) {
             e.preventDefault();
+            if (isViewerRole(getCurrentUser())) {
+                showToast('Tài khoản Khách theo dõi không có quyền lưu hoặc chỉnh sửa lịch.', 'fa-lock');
+                closeModal();
+                return;
+            }
             const id = document.getElementById('activityId').value;
             const title = document.getElementById('actTitle').value;
             const date = document.getElementById('actDate').value;
@@ -3881,6 +3943,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function importData(event) {
+            if (isViewerRole(getCurrentUser())) {
+                showToast('Tài khoản Khách theo dõi không có quyền nhập dữ liệu.', 'fa-lock');
+                if (event && event.target) event.target.value = '';
+                return;
+            }
             const file = event.target.files[0];
             if (!file) return;
 
@@ -3972,6 +4039,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function clearAllData() {
+            if (isViewerRole(getCurrentUser())) {
+                showToast('Tài khoản Khách theo dõi không có quyền xóa dữ liệu.', 'fa-lock');
+                return;
+            }
             if(confirm(`XÓA TOÀN BỘ ${activities.length} KẾ HOẠCH?\n\nThao tác này xóa lịch của mọi ngày, tuần, tháng và không thể khôi phục. Bạn có chắc chắn không?`)) {
                 activities = [];
                 saveToStorage();
@@ -4560,12 +4631,25 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             return null;
         }
 
+        function isViewerRole(user) {
+            return Boolean(user && user.role === 'VIEWER');
+        }
+
         function isExecAssistant(user) {
-            return Boolean(user && user.role !== 'AD' && user.isExecAssistant);
+            return Boolean(user && user.role !== 'AD' && user.role !== 'VIEWER' && user.isExecAssistant);
         }
 
         function hasAreaDeskAccess(user) {
             return Boolean(user && (user.role === 'AD' || isExecAssistant(user)));
+        }
+
+        function canViewAllAreaBans(user) {
+            return Boolean(user && (user.role === 'AD' || isExecAssistant(user) || isViewerRole(user)));
+        }
+
+        function getRoleDisplayLabel(role) {
+            if (role === 'VIEWER') return 'BGĐ / Khách xem';
+            return role || 'TVV';
         }
 
         function toggleExecAssistantFlag(code) {
@@ -4578,7 +4662,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const idx = orgRoster.findIndex(u => u && String(u.code).toUpperCase() === codeUpper);
             if (idx === -1) return;
             const acc = orgRoster[idx];
-            if (acc.role === 'AD') return;
+            if (acc.role === 'AD' || acc.role === 'VIEWER') return;
 
             acc.isExecAssistant = !acc.isExecAssistant;
             persistOrgRoster(true);
@@ -4592,6 +4676,45 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     ? `Đã gán quyền Trợ lý điều hành cho ${acc.name} (${acc.role}).`
                     : `Đã gỡ quyền Trợ lý điều hành của ${acc.name} (${acc.role}).`
             );
+        }
+
+        function toggleViewerAdPrivateFlag(code) {
+            const current = getCurrentUser();
+            if (!current || current.role !== 'AD') {
+                showToast('Chỉ tài khoản AD mới có quyền mở/ẩn lịch cá nhân của AD.', 'fa-lock');
+                return;
+            }
+            const codeUpper = String(code || '').trim().toUpperCase();
+            const idx = orgRoster.findIndex(u => u && String(u.code).toUpperCase() === codeUpper);
+            if (idx === -1) return;
+            const acc = orgRoster[idx];
+            if (acc.role !== 'VIEWER') return;
+
+            acc.canViewAdPrivate = !acc.canViewAdPrivate;
+            persistOrgRoster(true);
+            renderRosterDirectoryTable();
+            showToast(
+                acc.canViewAdPrivate
+                    ? `Đã mở quyền xem lịch cá nhân của AD cho ${acc.name}.`
+                    : `Đã ẩn lịch cá nhân của AD với tài khoản ${acc.name}.`
+            );
+        }
+
+        function deleteViewerAccount(code) {
+            const current = getCurrentUser();
+            if (!current || current.role !== 'AD') {
+                showToast('Chỉ tài khoản AD mới có quyền xóa tài khoản Khách theo dõi.', 'fa-lock');
+                return;
+            }
+            const codeUpper = String(code || '').trim().toUpperCase();
+            const target = orgRoster.find(u => u && String(u.code).toUpperCase() === codeUpper && u.role === 'VIEWER');
+            if (!target) return;
+            if (!confirm(`Xóa tài khoản Khách theo dõi "${target.name}" (${target.code}) khỏi hệ thống?`)) return;
+            orgRoster = orgRoster.filter(u => !(u && String(u.code).toUpperCase() === codeUpper && u.role === 'VIEWER'));
+            persistOrgRoster(true);
+            document.getElementById('rosterTotalCountBadge').innerText = orgRoster.filter(u => u.status !== 'PA').length;
+            renderRosterDirectoryTable();
+            showToast(`Đã xóa tài khoản Khách theo dõi ${target.code}.`, 'fa-trash-can');
         }
 
         function persistOrgRoster(syncCloud = true) {
@@ -4630,11 +4753,16 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
             if (user.role === 'AD') return true;
 
-            // 2. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TN, TVV và Trợ lý điều hành
+            // 2. Ban Giám đốc / Khách theo dõi (VIEWER): xem toàn bộ lịch 4 Ban / 126 nhân sự; lịch cá nhân AD theo cờ canViewAdPrivate
             const isAdPrivate = String(act.ownerRole || '').trim().toUpperCase() === 'AD' && scope === 'PERSONAL';
+            if (isViewerRole(user)) {
+                return isAdPrivate ? Boolean(user.canViewAdPrivate) : true;
+            }
+
+            // 2b. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TB, TN, TVV và Trợ lý điều hành
             if (isAdPrivate) return false;
 
-            // 2b. Trợ lý điều hành xem toàn bộ lịch khu vực/Ban/Nhóm/TVV (trừ lịch riêng tư của AD)
+            // 2c. Trợ lý điều hành xem toàn bộ lịch khu vực/Ban/Nhóm/TVV (trừ lịch riêng tư của AD)
             if (isExecAssistant(user)) return true;
 
             // 3. Lịch chung toàn phòng / khu vực (scope === 'AREA') mở cho cả phòng xem
@@ -4670,6 +4798,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function canUserEditActivity(user, act) {
             if (window.__BVNT_READONLY_MODE__) return false;
             if (!user || !act) return false;
+            if (isViewerRole(user)) return false;
             if (user.role === 'AD') return true;
             const isOwner = act.ownerCode && String(act.ownerCode).toUpperCase() === String(user.code).toUpperCase();
             if (isOwner) return true;
@@ -4690,14 +4819,16 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function getRoleVisibleActivities() {
             const user = getCurrentUser();
             if (!user) return [];
+            const canPickBan = canViewAllAreaBans(user);
+            const canPickNhom = canPickBan || user.role === 'TB';
             return (activities || []).filter(act => {
                 if (!canUserViewActivity(user, act)) return false;
 
                 // Apply hierarchy dropdown filters
-                if (user.role === 'AD' && filterBanCode !== 'ALL') {
+                if (canPickBan && filterBanCode !== 'ALL') {
                     if (act.banCode !== filterBanCode && inferEffectiveScope(act) !== 'AREA') return false;
                 }
-                if ((user.role === 'AD' || user.role === 'TB') && filterNhomCode !== 'ALL') {
+                if (canPickNhom && filterNhomCode !== 'ALL') {
                     if (act.nhomCode !== filterNhomCode) return false;
                 }
                 if (filterOwnerCode !== 'ALL') {
@@ -4744,7 +4875,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 resetBtn.classList.add('hidden');
                 return;
             }
-            const canPickBan = hasAreaDeskAccess(user);
+            const canPickBan = canViewAllAreaBans(user);
             const canPickNhom = canPickBan || user.role === 'TB';
             const canPickMember = canPickNhom || user.role === 'TN';
             const hasActiveFilter = (hierarchyScopeMode && hierarchyScopeMode !== 'ALL')
@@ -4757,8 +4888,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function resetHierarchyFilters() {
             const user = getCurrentUser();
             hierarchyScopeMode = 'ALL';
-            filterBanCode = user && !hasAreaDeskAccess(user) ? user.banCode : 'ALL';
-            filterNhomCode = user && !(hasAreaDeskAccess(user) || user.role === 'TB') ? user.nhomCode : 'ALL';
+            filterBanCode = user && !canViewAllAreaBans(user) ? user.banCode : 'ALL';
+            filterNhomCode = user && !(canViewAllAreaBans(user) || user.role === 'TB') ? user.nhomCode : 'ALL';
             filterOwnerCode = 'ALL';
             populateHierarchyDropdowns();
             syncHierarchyQuickPillsUI();
@@ -4781,8 +4912,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const memberSel = document.getElementById('hierarchyMemberFilter');
             if (!banSel || !nhomSel || !memberSel) return;
 
-            const activeRoster = (orgRoster || []).filter(u => u.status !== 'PA' && u.role !== 'AD');
-            const canPickBan = hasAreaDeskAccess(user);
+            const activeRoster = (orgRoster || []).filter(u => u.status !== 'PA' && u.role !== 'AD' && u.role !== 'VIEWER');
+            const canPickBan = canViewAllAreaBans(user);
             const canPickNhom = canPickBan || user.role === 'TB';
             const canPickMember = canPickNhom || user.role === 'TN';
 
@@ -4804,7 +4935,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 filterBanCode = user.banCode;
             }
 
-            // 2. Nhóm dropdown (for AD, Trợ lý điều hành and TB)
+            // 2. Nhóm dropdown (for AD, VIEWER, Trợ lý điều hành and TB)
             if (canPickNhom) {
                 nhomSel.classList.remove('hidden');
                 const targetBan = user.role === 'TB' ? user.banCode : filterBanCode;
@@ -4825,10 +4956,9 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 filterNhomCode = user.nhomCode;
             }
 
-            // 3. Member dropdown (for AD, Trợ lý điều hành, TB, TN)
+            // 3. Member dropdown (for AD, VIEWER, Trợ lý điều hành, TB, TN)
             if (canPickMember) {
                 memberSel.classList.remove('hidden');
-                // Responsive grid span on mobile: full width when Ban+Nhom are shown or only Member is shown; 1 col when Nhom+Member (TB)
                 memberSel.classList.toggle('col-span-2', canPickBan || !canPickNhom);
                 const targetBan = canPickBan ? filterBanCode : user.banCode;
                 const targetNhom = canPickNhom ? filterNhomCode : user.nhomCode;
@@ -4878,7 +5008,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             if (!el) return;
             const visible = getRoleVisibleActivities().filter(matchesOverviewPeriod);
             const jfwCount = visible.filter(a => a.jfwRequested && !a.jfwConfirmedBy).length;
-            const activeAgents = new Set(visible.filter(a => a.ownerCode && a.ownerRole !== 'AD').map(a => a.ownerCode)).size;
+            const activeAgents = new Set(visible.filter(a => a.ownerCode && a.ownerRole !== 'AD' && a.ownerRole !== 'VIEWER').map(a => a.ownerCode)).size;
             const jfwSnippet = jfwCount > 0
                 ? `<span class="text-slate-400">·</span><button type="button" onclick="setHierarchyScopeMode('JFW')" title="Bấm để lọc nhanh các lịch JFW đang chờ hỗ trợ" class="inline-flex items-center gap-1 font-extrabold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer">${jfwCount} JFW chờ hỗ trợ</button>`
                 : '';
@@ -4894,6 +5024,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const badgeText = document.getElementById('userRoleBadgeText');
 
             if (!user) {
+                document.body.dataset.bvntViewer = 'false';
                 if (gateEl) gateEl.classList.remove('hidden');
                 if (mainEl) mainEl.classList.add('hidden');
                 if (headerLogoutBtn) headerLogoutBtn.classList.add('hidden');
@@ -4908,19 +5039,30 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             if (headerLogoutBtn) headerLogoutBtn.classList.remove('hidden');
             if (menuLogoutBtn) menuLogoutBtn.classList.remove('hidden');
 
+            const isViewer = isViewerRole(user);
             const isExec = isExecAssistant(user);
             const isTvv = user.role === 'TVV' && !isExec;
             const isAd = user.role === 'AD';
             const canUseAreaDesk = hasAreaDeskAccess(user);
 
+            document.body.dataset.bvntViewer = isViewer ? 'true' : 'false';
+            if (isViewer && hierarchyScopeMode === 'MINE') {
+                hierarchyScopeMode = 'ALL';
+            }
+
             // Header role badge
             const shortName = user.name.split(' ').slice(-2).join(' ');
-            if (badgeText) badgeText.innerText = isExec ? `Trợ lý ĐH · ${shortName}` : `${user.role} · ${shortName}`;
+            if (badgeText) {
+                if (isViewer) badgeText.innerText = `BGĐ · ${shortName}`;
+                else if (isExec) badgeText.innerText = `Trợ lý ĐH · ${shortName}`;
+                else badgeText.innerText = `${user.role} · ${shortName}`;
+            }
 
             // Role pill in hierarchy bar
             const roleLabel = document.getElementById('hierarchyRoleLabel');
             if (roleLabel) {
                 if (user.role === 'AD') roleLabel.innerText = `AD Khu vực · ${user.name}`;
+                else if (isViewer) roleLabel.innerText = `Ban Giám đốc · ${user.name} (Chỉ xem)`;
                 else if (isExec) roleLabel.innerText = `Trợ lý điều hành · ${user.name} (${user.role})`;
                 else if (user.role === 'TB') roleLabel.innerText = `Trưởng Ban ${user.ban} · ${user.name}`;
                 else if (user.role === 'TN') roleLabel.innerText = `Trưởng Nhóm ${user.nhom} · ${user.name}`;
@@ -4931,17 +5073,21 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const jfwTextEl = document.getElementById('btnFilterJfwText');
             if (jfwTextEl) jfwTextEl.innerText = isTvv ? 'Ca nhờ hỗ trợ JFW' : 'Cần hỗ trợ JFW';
 
-            // Show/hide AD / Trợ lý điều hành controls; keep "Xóa toàn bộ dữ liệu" or Firebase auth strictly for AD
+            // Show/hide AD / Trợ lý điều hành / VIEWER controls
             document.getElementById('apm01MenuBtn')?.classList.toggle('hidden', !canUseAreaDesk);
             document.getElementById('firebaseAuthButton')?.classList.toggle('hidden', !isAd);
-            document.getElementById('btnMasterResetPlan')?.classList.toggle('hidden', isTvv);
+            document.getElementById('btnMasterResetPlan')?.classList.toggle('hidden', isTvv || isViewer);
             document.getElementById('mainTabRoom')?.classList.toggle('hidden', isTvv);
             document.getElementById('kpiCardSupportCost')?.classList.toggle('hidden', isTvv);
 
             if (isTvv && mainTab === 'room') switchMainTab('calendar');
 
-            document.getElementById('notificationBellButton')?.classList.remove('hidden');
-            updateNotificationBadge();
+            const notifBtn = document.getElementById('notificationBellButton');
+            if (notifBtn) notifBtn.classList.toggle('hidden', isViewer);
+            if (!isViewer) {
+                migrateLegacyReadNotifsIfNeeded(user.code);
+                updateNotificationBadge();
+            }
             populateHierarchyDropdowns();
             syncHierarchyQuickPillsUI();
             updateHierarchyPulseSummary();
@@ -5209,7 +5355,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
             const responseBox = document.getElementById('roJfwResponseBox');
             const isOwner = user && String(item.ownerCode || '').toUpperCase() === String(user.code || '').toUpperCase();
-            const canRespondJfw = !window.__BVNT_READONLY_MODE__ && Boolean(item.jfwRequested) && user && !isOwner && (user.role === 'TN' || user.role === 'TB' || user.role === 'AD');
+            const canRespondJfw = !window.__BVNT_READONLY_MODE__ && !isViewerRole(user) && Boolean(item.jfwRequested) && user && !isOwner && (user.role === 'TN' || user.role === 'TB' || user.role === 'AD');
             if (responseBox) {
                 responseBox.classList.toggle('hidden', !canRespondJfw);
                 if (canRespondJfw) {
@@ -5347,6 +5493,63 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             openReadOnlyActivityModal(act);
         }
 
+        function getNotifPrefKey(code) {
+            return String(code || '').trim().toUpperCase();
+        }
+
+        function migrateLegacyReadNotifsIfNeeded(code) {
+            const key = getNotifPrefKey(code);
+            if (!key || window.__BVNT_READONLY_MODE__) return;
+            try {
+                const legacyRaw = localStorage.getItem('bv_read_notif_ids_v1');
+                if (!legacyRaw) return;
+                const legacyIds = JSON.parse(legacyRaw);
+                if (!Array.isArray(legacyIds) || !legacyIds.length) return;
+                const existing = userNotifPrefsByCode[key] || { readIds: [], dismissedIds: [], updatedAt: '' };
+                const mergedRead = Array.from(new Set([...(existing.readIds || []).map(String), ...legacyIds.map(String)]));
+                userNotifPrefsByCode[key] = {
+                    readIds: mergedRead.slice(-400),
+                    dismissedIds: (existing.dismissedIds || []).map(String).slice(-400),
+                    updatedAt: new Date().toISOString()
+                };
+                localStorage.setItem('bv_notif_prefs_v2', JSON.stringify(userNotifPrefsByCode));
+                localStorage.removeItem('bv_read_notif_ids_v1');
+            } catch (e) {}
+        }
+
+        function getNotifPrefsForUser(code) {
+            const key = getNotifPrefKey(code);
+            const entry = (key && userNotifPrefsByCode && userNotifPrefsByCode[key]) || {};
+            return {
+                readSet: new Set((entry.readIds || []).map(String)),
+                dismissedSet: new Set((entry.dismissedIds || []).map(String))
+            };
+        }
+
+        function persistNotifPrefsForUser(code, readSet, dismissedSet, syncCloud = true) {
+            const key = getNotifPrefKey(code);
+            if (!key || window.__BVNT_READONLY_MODE__) return;
+            const prefObj = {
+                readIds: Array.from(readSet).map(String).slice(-400),
+                dismissedIds: Array.from(dismissedSet).map(String).slice(-400),
+                updatedAt: new Date().toISOString()
+            };
+            userNotifPrefsByCode[key] = prefObj;
+            try {
+                localStorage.setItem('bv_notif_prefs_v2', JSON.stringify(userNotifPrefsByCode));
+            } catch (e) {}
+            if (syncCloud && firebaseCurrentUser && window.firebaseWorkspace && window.firebaseWorkspace.saveNotification) {
+                window.firebaseWorkspace.saveNotification({
+                    id: `_pref_${key}`,
+                    _isUserPref: true,
+                    userCode: key,
+                    readIds: prefObj.readIds,
+                    dismissedIds: prefObj.dismissedIds,
+                    updatedAt: prefObj.updatedAt
+                }).catch(() => {});
+            }
+        }
+
         function pushSystemNotification(payload) {
             const notif = {
                 id: 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -5355,7 +5558,9 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             };
             systemNotifications.unshift(notif);
             if (systemNotifications.length > 120) systemNotifications = systemNotifications.slice(0, 120);
-            localStorage.setItem('bv_notifications_v1', JSON.stringify(systemNotifications));
+            try {
+                localStorage.setItem('bv_notifications_v1', JSON.stringify(systemNotifications));
+            } catch (e) {}
             if (firebaseCurrentUser && window.firebaseWorkspace && window.firebaseWorkspace.saveNotification) {
                 window.firebaseWorkspace.saveNotification(notif).catch(() => {});
             }
@@ -5364,15 +5569,48 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function reconcileNotifications(remoteNotifs) {
             if (!Array.isArray(remoteNotifs)) return;
-            const byId = new Map((systemNotifications || []).map(n => [String(n.id), n]));
+            const byId = new Map((systemNotifications || [])
+                .filter(n => n && n.id && !n._isUserPref && !String(n.id).startsWith('_pref_'))
+                .map(n => [String(n.id), n]));
+            let prefsChanged = false;
+
             remoteNotifs.forEach(n => {
-                if (n && n.id) byId.set(String(n.id), n);
+                if (!n || !n.id) return;
+                const idStr = String(n.id);
+                if (n._isUserPref || idStr.startsWith('_pref_')) {
+                    const key = getNotifPrefKey(n.userCode || idStr.replace(/^_pref_/, ''));
+                    if (!key) return;
+                    const localPref = userNotifPrefsByCode[key] || { readIds: [], dismissedIds: [], updatedAt: '' };
+                    const mergedRead = Array.from(new Set([...(localPref.readIds || []).map(String), ...(Array.isArray(n.readIds) ? n.readIds.map(String) : [])])).slice(-400);
+                    const mergedDismissed = Array.from(new Set([...(localPref.dismissedIds || []).map(String), ...(Array.isArray(n.dismissedIds) ? n.dismissedIds.map(String) : [])])).slice(-400);
+                    userNotifPrefsByCode[key] = {
+                        readIds: mergedRead,
+                        dismissedIds: mergedDismissed,
+                        updatedAt: n.updatedAt || localPref.updatedAt || new Date().toISOString()
+                    };
+                    prefsChanged = true;
+                    return;
+                }
+                byId.set(idStr, n);
             });
+
+            if (prefsChanged) {
+                try {
+                    localStorage.setItem('bv_notif_prefs_v2', JSON.stringify(userNotifPrefsByCode));
+                } catch (e) {}
+            }
+
             systemNotifications = Array.from(byId.values())
                 .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
                 .slice(0, 120);
-            localStorage.setItem('bv_notifications_v1', JSON.stringify(systemNotifications));
+            try {
+                localStorage.setItem('bv_notifications_v1', JSON.stringify(systemNotifications));
+            } catch (e) {}
             updateNotificationBadge();
+            const modal = document.getElementById('notificationModal');
+            if (modal && !modal.classList.contains('hidden')) {
+                renderNotificationModalList();
+            }
         }
 
         function emitScheduleNotificationsOnSave(user, existing, dataObj) {
@@ -5387,7 +5625,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     : getAllowedJfwTargetsForCreatorRole(user.role);
 
                 const recipients = (orgRoster || []).filter(u => {
-                    if (!u || u.status === 'PA') return false;
+                    if (!u || u.status === 'PA' || u.role === 'VIEWER') return false;
                     if (String(u.code).toUpperCase() === String(user.code).toUpperCase()) return false;
                     if (u.role === 'AD' && selectedTiers.includes('AD')) return true;
                     if (u.role === 'TB' && selectedTiers.includes('TB') && u.banCode === dataObj.banCode) return true;
@@ -5444,29 +5682,58 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function getVisibleNotificationsForCurrentUser() {
             const user = getCurrentUser();
-            if (!user) return [];
-            const myCode = String(user.code || '').toUpperCase();
+            if (!user || isViewerRole(user)) return [];
+            const myCode = getNotifPrefKey(user.code);
+            const { readSet, dismissedSet } = getNotifPrefsForUser(myCode);
+            const autoHideCutoffMs = Date.now() - (NOTIF_AUTO_HIDE_READ_DAYS * 24 * 60 * 60 * 1000);
+
             return (systemNotifications || []).filter(n => {
-                if (!n) return false;
+                if (!n || !n.id || n._isUserPref || String(n.id).startsWith('_pref_')) return false;
+                const idStr = String(n.id);
+                if (dismissedSet.has(idStr)) return false;
                 if (String(n.actorCode || '').toUpperCase() === myCode) return false;
+
                 const targets = Array.isArray(n.targetCodes) ? n.targetCodes.map(c => String(c).toUpperCase()) : [];
-                if (targets.includes(myCode)) return true;
-                if (user.role === 'AD' && (n.type === 'SCHEDULE_CHANGED' || n.type === 'JFW_REQUEST')) return true;
-                return false;
+                const isForMe = targets.includes(myCode) || (user.role === 'AD' && (n.type === 'SCHEDULE_CHANGED' || n.type === 'JFW_REQUEST'));
+                if (!isForMe) return false;
+
+                // Auto-hide read notifications older than 15 days to keep the inbox clean
+                if (readSet.has(idStr) && n.createdAt) {
+                    const createdMs = Date.parse(n.createdAt);
+                    if (Number.isFinite(createdMs) && createdMs < autoHideCutoffMs) return false;
+                }
+                return true;
             });
         }
 
         function updateNotificationBadge() {
             const badge = document.getElementById('notificationUnreadBadge');
             if (!badge) return;
+            const user = getCurrentUser();
+            if (!user || isViewerRole(user)) {
+                badge.classList.add('hidden');
+                return;
+            }
+            const { readSet } = getNotifPrefsForUser(user.code);
             const visible = getVisibleNotificationsForCurrentUser();
-            const unread = visible.filter(n => !readNotificationIds.has(String(n.id))).length;
+            const unread = visible.filter(n => !readSet.has(String(n.id))).length;
             badge.innerText = unread > 99 ? '99+' : String(unread);
             badge.classList.toggle('hidden', unread === 0);
         }
 
+        function setNotifFilterTab(tab) {
+            notifFilterTab = tab === 'ALL' ? 'ALL' : 'UNREAD';
+            renderNotificationModalList();
+        }
+
         function openNotificationModal() {
             closeUtilityMenu();
+            const user = getCurrentUser();
+            if (!user || isViewerRole(user)) return;
+            const { readSet } = getNotifPrefsForUser(user.code);
+            const visible = getVisibleNotificationsForCurrentUser();
+            const unreadCount = visible.filter(n => !readSet.has(String(n.id))).length;
+            notifFilterTab = unreadCount > 0 ? 'UNREAD' : 'ALL';
             renderNotificationModalList();
             document.getElementById('notificationModal').classList.remove('hidden');
         }
@@ -5478,38 +5745,82 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function renderNotificationModalList() {
             const container = document.getElementById('notificationListContainer');
             const summaryEl = document.getElementById('notificationSummaryText');
-            const items = getVisibleNotificationsForCurrentUser();
-            const unreadCount = items.filter(n => !readNotificationIds.has(String(n.id))).length;
-            if (summaryEl) summaryEl.innerText = unreadCount > 0 ? `Có ${unreadCount} thông báo mới chưa đọc` : 'Tất cả thông báo đã được đọc';
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const { readSet } = getNotifPrefsForUser(user.code);
+            const allItems = getVisibleNotificationsForCurrentUser();
+            const unreadItems = allItems.filter(n => !readSet.has(String(n.id)));
+            const readCount = allItems.length - unreadItems.length;
+
+            const tabUnreadBtn = document.getElementById('notifTabUnreadBtn');
+            const tabAllBtn = document.getElementById('notifTabAllBtn');
+            const activeTabCls = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-bvblue-700 text-white shadow-sm transition';
+            const inactiveTabCls = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+            if (tabUnreadBtn) {
+                tabUnreadBtn.className = notifFilterTab === 'UNREAD' ? activeTabCls : inactiveTabCls;
+                tabUnreadBtn.innerHTML = `Chưa đọc (<span id="notifTabUnreadCount">${unreadItems.length}</span>)`;
+            }
+            if (tabAllBtn) {
+                tabAllBtn.className = notifFilterTab === 'ALL' ? activeTabCls : inactiveTabCls;
+                tabAllBtn.innerHTML = `Tất cả (<span id="notifTabAllCount">${allItems.length}</span>)`;
+            }
+
+            const btnMarkAll = document.getElementById('btnMarkAllNotifRead');
+            const btnDismissRead = document.getElementById('btnDismissReadNotifs');
+            const btnDismissAll = document.getElementById('btnDismissAllNotifs');
+            if (btnMarkAll) btnMarkAll.disabled = unreadItems.length === 0;
+            if (btnDismissRead) btnDismissRead.disabled = readCount === 0;
+            if (btnDismissAll) btnDismissAll.disabled = allItems.length === 0;
+            [btnMarkAll, btnDismissRead, btnDismissAll].forEach(b => {
+                if (b) b.classList.toggle('opacity-45', b.disabled);
+            });
+
+            if (summaryEl) {
+                summaryEl.innerText = unreadItems.length > 0
+                    ? `Có ${unreadItems.length} thông báo mới chưa đọc (Tổng ${allItems.length} tin)`
+                    : (allItems.length > 0 ? `Tất cả ${allItems.length} thông báo đã được đọc` : 'Hộp thông báo đang trống gọn');
+            }
             if (!container) return;
 
-            if (!items.length) {
-                container.innerHTML = `<div class="p-8 text-center text-xs text-gray-400 font-semibold">Chưa có thông báo nào dành cho bạn.</div>`;
+            const displayItems = notifFilterTab === 'UNREAD' ? unreadItems : allItems;
+            if (!displayItems.length) {
+                const emptyText = notifFilterTab === 'UNREAD' && allItems.length > 0
+                    ? 'Không còn thông báo chưa đọc. Bấm sang tab “Tất cả” để xem lại các tin gần đây.'
+                    : 'Chưa có thông báo nào dành cho bạn.';
+                container.innerHTML = `<div class="p-8 text-center text-xs text-gray-400 font-semibold">${emptyText}</div>`;
                 return;
             }
 
-            container.innerHTML = items.map(n => {
-                const isUnread = !readNotificationIds.has(String(n.id));
+            container.innerHTML = displayItems.map(n => {
+                const isUnread = !readSet.has(String(n.id));
                 const timeStr = n.createdAt ? new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(n.createdAt)) : '';
                 return `
                     <div onclick="openActivityFromNotification('${escapeHtml(n.id)}', '${escapeHtml(n.activityId || '')}')" class="p-3.5 cursor-pointer transition flex items-start justify-between gap-3 ${isUnread ? 'bg-bvblue-50/70 hover:bg-bvblue-100/60' : 'bg-white hover:bg-gray-50'}">
-                        <div class="space-y-1 min-w-0">
+                        <div class="space-y-1 min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
                                 ${isUnread ? '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>' : ''}
                                 <p class="text-xs font-extrabold text-gray-900 leading-snug">${escapeHtml(n.title || 'Thông báo mới')}</p>
                             </div>
                             <p class="text-[11px] text-gray-600 leading-relaxed">${escapeHtml(n.message || '')}</p>
                         </div>
-                        <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap shrink-0">${timeStr}</span>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <span class="text-[10px] font-bold text-gray-400 whitespace-nowrap">${timeStr}</span>
+                            <button type="button" onclick="dismissSingleNotification(event, '${escapeHtml(n.id)}')" title="Xóa thông báo này" aria-label="Xóa thông báo này" class="w-6 h-6 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
         }
 
         function openActivityFromNotification(notifId, activityId) {
-            if (notifId) {
-                readNotificationIds.add(String(notifId));
-                localStorage.setItem('bv_read_notif_ids_v1', JSON.stringify([...readNotificationIds]));
+            const user = getCurrentUser();
+            if (user && notifId) {
+                const { readSet, dismissedSet } = getNotifPrefsForUser(user.code);
+                readSet.add(String(notifId));
+                persistNotifPrefsForUser(user.code, readSet, dismissedSet, true);
                 updateNotificationBadge();
             }
             closeNotificationModal();
@@ -5533,12 +5844,66 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function markAllNotificationsRead() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const { readSet, dismissedSet } = getNotifPrefsForUser(user.code);
             const items = getVisibleNotificationsForCurrentUser();
-            items.forEach(n => readNotificationIds.add(String(n.id)));
-            localStorage.setItem('bv_read_notif_ids_v1', JSON.stringify([...readNotificationIds]));
+            items.forEach(n => readSet.add(String(n.id)));
+            persistNotifPrefsForUser(user.code, readSet, dismissedSet, true);
             updateNotificationBadge();
             renderNotificationModalList();
             showToast('Đã đánh dấu tất cả thông báo là đã đọc!');
+        }
+
+        function dismissSingleNotification(event, notifId) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const user = getCurrentUser();
+            if (!user || !notifId) return;
+            const { readSet, dismissedSet } = getNotifPrefsForUser(user.code);
+            const idStr = String(notifId);
+            readSet.add(idStr);
+            dismissedSet.add(idStr);
+            persistNotifPrefsForUser(user.code, readSet, dismissedSet, true);
+            updateNotificationBadge();
+            renderNotificationModalList();
+        }
+
+        function dismissReadNotifications() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const { readSet, dismissedSet } = getNotifPrefsForUser(user.code);
+            const items = getVisibleNotificationsForCurrentUser();
+            const readItems = items.filter(n => readSet.has(String(n.id)));
+            if (!readItems.length) {
+                showToast('Chưa có thông báo đã đọc nào để xóa.', 'fa-info-circle');
+                return;
+            }
+            readItems.forEach(n => dismissedSet.add(String(n.id)));
+            persistNotifPrefsForUser(user.code, readSet, dismissedSet, true);
+            updateNotificationBadge();
+            renderNotificationModalList();
+            showToast(`Đã xóa gọn ${readItems.length} thông báo đã đọc!`, 'fa-broom');
+        }
+
+        function dismissAllNotifications() {
+            const user = getCurrentUser();
+            if (!user) return;
+            const items = getVisibleNotificationsForCurrentUser();
+            if (!items.length) return;
+            if (!confirm(`Xóa toàn bộ ${items.length} thông báo đang hiển thị?\n(Chỉ ẩn riêng cho tài khoản của bạn, không ảnh hưởng cấp khác)`)) return;
+            const { readSet, dismissedSet } = getNotifPrefsForUser(user.code);
+            items.forEach(n => {
+                const idStr = String(n.id);
+                readSet.add(idStr);
+                dismissedSet.add(idStr);
+            });
+            persistNotifPrefsForUser(user.code, readSet, dismissedSet, true);
+            updateNotificationBadge();
+            renderNotificationModalList();
+            showToast(`Đã xóa sạch ${items.length} thông báo!`, 'fa-trash-can');
         }
 
         // User Account, Mandatory Login Gate & Logout
@@ -5582,7 +5947,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             }
             errBox.classList.add('hidden');
             document.getElementById('gateLoginPassword').value = '';
-            showToast(`Xin chào ${res.account.role} ${res.account.name}!`);
+            showToast(`Xin chào ${getRoleDisplayLabel(res.account.role)} ${res.account.name}!`);
         }
 
         function logoutRoleAccount() {
@@ -5617,7 +5982,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('currentUserCard').innerHTML = `
                 <div class="flex items-center justify-between">
                     <span class="font-extrabold text-bvblue-900 text-sm">${escapeHtml(user.name)}</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-bvblue-700 text-white">Vai trò: ${escapeHtml(user.role)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isViewerRole(user) ? 'bg-indigo-700' : 'bg-bvblue-700'} text-white">Vai trò: ${escapeHtml(getRoleDisplayLabel(user.role))}</span>
                 </div>
                 <div class="text-gray-700">Mã nhân sự: <strong class="font-mono">${escapeHtml(user.code)}</strong> · Chức danh: <strong>${escapeHtml(user.apmTitle || user.role)}</strong></div>
                 <div class="text-gray-700">Ban: <strong>${escapeHtml(user.ban)}</strong> · Nhóm: <strong>${escapeHtml(user.nhom)}</strong></div>
@@ -5632,8 +5997,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
             if (isAdActual) {
                 const sel = document.getElementById('adQuickSwitchSelect');
-                const sampleUsers = (orgRoster || []).filter(u => u.status !== 'PA' && u.role !== 'AD');
-                sel.innerHTML = sampleUsers.map(u => `<option value="${escapeHtml(u.code)}">[${u.role}] ${escapeHtml(u.name)} — ${escapeHtml(u.ban)} / ${escapeHtml(u.nhom)}</option>`).join('');
+                const sampleUsers = (orgRoster || [])
+                    .filter(u => u.status !== 'PA' && u.role !== 'AD')
+                    .sort((a, b) => (a.role === 'VIEWER' ? -1 : 0) - (b.role === 'VIEWER' ? -1 : 0));
+                sel.innerHTML = sampleUsers.map(u => `<option value="${escapeHtml(u.code)}">[${escapeHtml(getRoleDisplayLabel(u.role))}] ${escapeHtml(u.name)} — ${escapeHtml(u.ban)} / ${escapeHtml(u.nhom)}</option>`).join('');
             }
 
             document.getElementById('userAccountModal').classList.remove('hidden');
@@ -5654,7 +6021,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             }
             document.getElementById('roleLoginPassword').value = '';
             closeUserAccountModal();
-            showToast(`Xin chào ${res.account.role} ${res.account.name}!`);
+            showToast(`Xin chào ${getRoleDisplayLabel(res.account.role)} ${res.account.name}!`);
         }
 
         function handleChangePersonalPassword(e) {
@@ -5688,7 +6055,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             refreshAllViews();
             closeUserAccountModal();
             const u = getCurrentUser();
-            showToast(`Đang xem giao diện của ${u.role} ${u.name}`);
+            showToast(`Đang xem giao diện của ${getRoleDisplayLabel(u.role)} ${u.name}`);
         }
 
         function returnToAdAccount() {
@@ -5794,11 +6161,17 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     }
 
                     const existingByCode = new Map((orgRoster || []).map(u => [String(u.code).toUpperCase(), u]));
-                    const nextAccounts = [(orgRoster || []).find(u => u.role === 'AD') || DEFAULT_ORG_ROSTER_SEED[0]];
+                    const preservedViewers = (orgRoster || []).filter(u => u && u.role === 'VIEWER');
+                    const nextAccounts = [
+                        (orgRoster || []).find(u => u.role === 'AD') || DEFAULT_ORG_ROSTER_SEED[0],
+                        ...preservedViewers
+                    ];
                     const diffRows = [];
                     let newCount = 0, updatedCount = 0, paCount = 0, activeCount = 0;
 
+                    const viewerCodeSet = new Set(preservedViewers.map(v => String(v.code).toUpperCase()));
                     for (const [code, raw] of seen.entries()) {
+                        if (viewerCodeSet.has(code)) continue;
                         const isActive = raw.statusRaw === 'Hoạt động';
                         if (isActive) activeCount++; else paCount++;
                         const hasNhom = Boolean(raw.nhom);
@@ -5889,6 +6262,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 banSel.innerHTML = optionsHtml;
                 updateQuickAgentNhomOptions();
             }
+            handleQuickAgentRoleChange();
             const bulkBanSel = document.getElementById('bulkAgentBan');
             if (bulkBanSel) {
                 bulkBanSel.innerHTML = optionsHtml;
@@ -6035,6 +6409,28 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             showToast(`Đã cấp/cập nhật hàng loạt ${rows.length} tài khoản (Mới: +${added}, Cập nhật: ${updated})!`);
         }
 
+        function handleQuickAgentRoleChange() {
+            const role = document.getElementById('quickAgentRole')?.value || 'TVV';
+            const isViewer = role === 'VIEWER';
+            const banSel = document.getElementById('quickAgentBan');
+            const nhomSel = document.getElementById('quickAgentNhom');
+            const execWrap = document.getElementById('quickAgentExecWrap');
+            const viewerHint = document.getElementById('quickAgentViewerHintBox');
+
+            if (banSel) {
+                banSel.disabled = isViewer;
+                banSel.classList.toggle('opacity-50', isViewer);
+                banSel.classList.toggle('cursor-not-allowed', isViewer);
+            }
+            if (nhomSel) {
+                nhomSel.disabled = isViewer;
+                nhomSel.classList.toggle('opacity-50', isViewer);
+                nhomSel.classList.toggle('cursor-not-allowed', isViewer);
+            }
+            if (execWrap) execWrap.classList.toggle('hidden', isViewer);
+            if (viewerHint) viewerHint.classList.toggle('hidden', !isViewer);
+        }
+
         function handleQuickAddAgent(e) {
             e.preventDefault();
             const code = document.getElementById('quickAgentCode').value.trim().toUpperCase();
@@ -6044,22 +6440,24 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const role = document.getElementById('quickAgentRole').value;
             if (!code || !name) return;
 
-            const banCode = banSel.value;
-            const ban = banSel.options[banSel.selectedIndex]?.text || '';
-            const nhomCode = nhomSel.value;
-            const nhom = nhomSel.options[nhomSel.selectedIndex]?.text || 'Trực tiếp Ban (QLTT)';
+            const isViewer = role === 'VIEWER';
+            const banCode = isViewer ? 'ALL' : banSel.value;
+            const ban = isViewer ? 'Ban Giám đốc / Khách theo dõi' : (banSel.options[banSel.selectedIndex]?.text || '');
+            const nhomCode = isViewer ? 'ALL' : nhomSel.value;
+            const nhom = isViewer ? 'Chỉ xem toàn Phòng' : (nhomSel.options[nhomSel.selectedIndex]?.text || 'Trực tiếp Ban (QLTT)');
             const password = `Bvnt@${code.slice(-4)}`;
 
             const existingIdx = orgRoster.findIndex(u => String(u.code).toUpperCase() === code);
             const record = {
                 code, name, role,
-                apmTitle: role === 'TB' ? 'Trưởng ban' : (role === 'TN' ? 'Trưởng nhóm' : 'Tư vấn tài chính'),
+                apmTitle: isViewer ? 'Ban Giám đốc / Khách theo dõi' : (role === 'TB' ? 'Trưởng ban' : (role === 'TN' ? 'Trưởng nhóm' : 'Tư vấn tài chính')),
                 ban, banCode, nhom, nhomCode,
-                supervisorCode: 'L1805154288',
-                supervisorName: 'AD Nguyễn Trọng Nghĩa',
+                supervisorCode: isViewer ? '' : 'L1805154288',
+                supervisorName: isViewer ? 'Khách theo dõi' : 'AD Nguyễn Trọng Nghĩa',
                 password: existingIdx !== -1 ? orgRoster[existingIdx].password : password,
-                isExecAssistant: Boolean(document.getElementById('quickAgentExecAssistant')?.checked),
-                wave: 'Bổ sung giữa tháng',
+                isExecAssistant: isViewer ? false : Boolean(document.getElementById('quickAgentExecAssistant')?.checked),
+                canViewAdPrivate: isViewer ? Boolean(document.getElementById('quickAgentCanViewAdPrivate')?.checked) : false,
+                wave: isViewer ? 'Khách theo dõi' : 'Bổ sung giữa tháng',
                 status: 'ACTIVE'
             };
             if (existingIdx !== -1) orgRoster[existingIdx] = record;
@@ -6068,10 +6466,12 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             persistOrgRoster(true);
             document.getElementById('quickAgentCode').value = '';
             document.getElementById('quickAgentName').value = '';
+            const viewerChk = document.getElementById('quickAgentCanViewAdPrivate');
+            if (viewerChk) viewerChk.checked = false;
             document.getElementById('rosterTotalCountBadge').innerText = orgRoster.filter(u => u.status !== 'PA').length;
             applyCurrentUserRoleUI();
             renderRosterDirectoryTable();
-            showToast(`Đã cấp tài khoản ${code} (MK: ${record.password})!`);
+            showToast(`Đã cấp tài khoản ${getRoleDisplayLabel(role)} · ${code} (MK: ${record.password})!`);
         }
 
         function renderRosterDirectoryTable() {
@@ -6080,24 +6480,39 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const q = normalizeTvnnFilterText(document.getElementById('rosterSearchInput')?.value || '');
             const list = (orgRoster || []).filter(u => {
                 if (!q) return true;
-                return normalizeTvnnFilterText(`${u.code} ${u.name} ${u.ban} ${u.nhom} ${u.role}`).includes(q);
+                return normalizeTvnnFilterText(`${u.code} ${u.name} ${u.ban} ${u.nhom} ${u.role} ${getRoleDisplayLabel(u.role)}`).includes(q);
+            }).sort((a, b) => {
+                const rank = r => r === 'AD' ? 0 : (r === 'VIEWER' ? 1 : (r === 'TB' ? 2 : (r === 'TN' ? 3 : 4)));
+                return rank(a.role) - rank(b.role);
             });
             const isCurrentAd = getCurrentUser()?.role === 'AD';
             tbody.innerHTML = list.map(u => {
                 const isActive = u.status !== 'PA';
                 const checkedExec = Boolean(u.isExecAssistant);
-                const execCell = u.role === 'AD'
-                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bvblue-100 text-bvblue-800">AD</span>`
-                    : `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" title="Tích chọn làm Trợ lý điều hành">
-                        <input type="checkbox" class="w-3.5 h-3.5 accent-bvblue-600 rounded cursor-pointer" ${checkedExec ? 'checked' : ''} ${!isCurrentAd ? 'disabled' : ''} onchange="toggleExecAssistantFlag('${escapeHtml(u.code)}')">
-                        <span class="text-[10px] font-bold ${checkedExec ? 'text-bvblue-800' : 'text-gray-400'}">${checkedExec ? 'Trợ lý' : 'Không'}</span>
+                const checkedAdPriv = Boolean(u.canViewAdPrivate);
+                let permCell = '';
+                if (u.role === 'AD') {
+                    permCell = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-bvblue-100 text-bvblue-800">Quản trị AD</span>`;
+                } else if (u.role === 'VIEWER') {
+                    permCell = `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" title="Cho phép Khách theo dõi xem cả lịch cá nhân riêng tư của AD">
+                        <input type="checkbox" class="w-3.5 h-3.5 accent-indigo-600 rounded cursor-pointer" ${checkedAdPriv ? 'checked' : ''} ${!isCurrentAd ? 'disabled' : ''} onchange="toggleViewerAdPrivateFlag('${escapeHtml(u.code)}')">
+                        <span class="text-[10px] font-bold ${checkedAdPriv ? 'text-indigo-800' : 'text-gray-400'}">${checkedAdPriv ? 'Xem riêng AD' : 'Ẩn riêng AD'}</span>
                        </label>`;
+                } else {
+                    permCell = `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" title="Tích chọn làm Trợ lý điều hành">
+                        <input type="checkbox" class="w-3.5 h-3.5 accent-bvblue-600 rounded cursor-pointer" ${checkedExec ? 'checked' : ''} ${!isCurrentAd ? 'disabled' : ''} onchange="toggleExecAssistantFlag('${escapeHtml(u.code)}')">
+                        <span class="text-[10px] font-bold ${checkedExec ? 'text-bvblue-800' : 'text-gray-400'}">${checkedExec ? 'Trợ lý ĐH' : 'Không'}</span>
+                       </label>`;
+                }
+                const roleBadge = u.role === 'VIEWER'
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 whitespace-nowrap">BGĐ / Chỉ xem</span>`
+                    : `<span class="font-extrabold">${escapeHtml(u.role)}</span>`;
                 return `
-                    <tr class="hover:bg-gray-50">
+                    <tr class="hover:bg-gray-50 ${u.role === 'VIEWER' ? 'bg-indigo-50/30' : ''}">
                         <td class="p-2.5 font-mono font-bold text-bvblue-800">${escapeHtml(u.code)}</td>
                         <td class="p-2.5 font-bold text-gray-900">${escapeHtml(u.name)}</td>
-                        <td class="p-2.5 font-extrabold">${escapeHtml(u.role)}</td>
-                        <td class="p-2.5 text-center">${execCell}</td>
+                        <td class="p-2.5">${roleBadge}</td>
+                        <td class="p-2.5 text-center">${permCell}</td>
                         <td class="p-2.5 text-gray-600">${escapeHtml(u.ban)} · ${escapeHtml(u.nhom)}</td>
                         <td class="p-2.5 font-mono text-gray-700">${escapeHtml(u.password || '')}</td>
                         <td class="p-2.5 text-center">
@@ -6106,6 +6521,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                         <td class="p-2.5 text-center space-x-1 whitespace-nowrap">
                             <button type="button" onclick="resetSingleAgentPassword('${escapeHtml(u.code)}')" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded text-[10px] font-bold" title="Đặt lại mật khẩu mặc định">Đặt lại MK</button>
                             ${u.role !== 'AD' ? `<button type="button" onclick="toggleSingleAgentStatus('${escapeHtml(u.code)}')" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-[10px] font-bold">${isActive ? 'Khóa PA' : 'Mở khóa'}</button>` : ''}
+                            ${u.role === 'VIEWER' && isCurrentAd ? `<button type="button" onclick="deleteViewerAccount('${escapeHtml(u.code)}')" class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-[10px] font-bold" title="Xóa tài khoản Khách theo dõi">Xóa</button>` : ''}
                         </td>
                     </tr>`;
             }).join('');
@@ -6143,7 +6559,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 'Mã TVV (Đăng nhập)': u.code,
                 'Họ và tên': u.name,
                 'Chức vụ APM01': u.apmTitle || u.role,
-                'Vai trò Web': u.role,
+                'Vai trò Web': getRoleDisplayLabel(u.role),
+                'Quyền mở rộng': u.role === 'VIEWER' ? (u.canViewAdPrivate ? 'Xem lịch riêng AD' : 'Ẩn lịch riêng AD') : (u.isExecAssistant ? 'Trợ lý điều hành' : ''),
                 'Mật khẩu': u.password || `Bvnt@${u.code.slice(-4)}`,
                 'Trạng thái': u.status === 'PA' ? 'Tạm khóa (PA)' : 'Đang hoạt động'
             }));
