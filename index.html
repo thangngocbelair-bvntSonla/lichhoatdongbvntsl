@@ -1498,7 +1498,7 @@
                 subscribe: (callback, onError) => onSnapshot(collection(db, 'activities'), snapshot => callback(snapshot.docs.map(item => ({ ...item.data(), id: item.data().id || decodeURIComponent(item.id) }))), onError),
                 save: item => setDoc(activityDoc(item.id), item),
                 tombstone: (id, updatedAt) => setDoc(activityDoc(id), { id: String(id), _deleted: true, updatedAt, deletedAt: updatedAt }),
-                subscribeRoster: (callback, onError) => onSnapshot(rosterDoc, snap => { if (snap.exists()) callback(snap.data()); }, onError),
+                subscribeRoster: (callback, onError) => onSnapshot(rosterDoc, snap => callback(snap.exists() ? snap.data() : null), onError),
                 saveRoster: payload => setDoc(rosterDoc, payload),
                 subscribeNotifications: (callback, onError) => onSnapshot(collection(db, 'notifications'), snapshot => callback(snapshot.docs.map(item => ({ ...item.data(), id: item.data().id || decodeURIComponent(item.id) }))), onError),
                 saveNotification: item => setDoc(notifDoc(item.id), item)
@@ -1856,13 +1856,44 @@
             }
             if (window.firebaseWorkspace.subscribeRoster) {
                 firebaseRosterUnsubscribe = window.firebaseWorkspace.subscribeRoster(data => {
-                    if (data && Array.isArray(data.accounts) && data.accounts.length) {
-                        orgRoster = data.accounts;
-                        localStorage.setItem('bv_org_roster_v1', JSON.stringify(orgRoster));
-                        applyCurrentUserRoleUI();
-                        refreshAllViews();
+                    const remoteAccounts = data && Array.isArray(data.accounts) ? data.accounts : [];
+                    const localAccounts = Array.isArray(orgRoster) ? orgRoster : [];
+                    const localUpdatedAt = Date.parse(localStorage.getItem('bv_org_roster_updated_at_v1') || '') || 0;
+                    const remoteUpdatedAt = Date.parse(data && data.updatedAt || '') || 0;
+                    const localWins = localUpdatedAt > remoteUpdatedAt;
+                    const mergedByCode = new Map();
+                    const preferredAccounts = localWins ? localAccounts : remoteAccounts;
+                    const fallbackAccounts = localWins ? remoteAccounts : localAccounts;
+                    preferredAccounts.forEach(account => {
+                        if (account && account.code) mergedByCode.set(String(account.code).toUpperCase(), account);
+                    });
+                    fallbackAccounts.forEach(account => {
+                        const key = account && account.code ? String(account.code).toUpperCase() : '';
+                        if (key && !mergedByCode.has(key)) mergedByCode.set(key, account);
+                    });
+
+                    orgRoster = [...mergedByCode.values()];
+                    localStorage.setItem('bv_org_roster_v1', JSON.stringify(orgRoster));
+                    const mergedUpdatedAt = localWins && localUpdatedAt
+                        ? new Date(localUpdatedAt).toISOString()
+                        : (data && data.updatedAt) || new Date().toISOString();
+                    localStorage.setItem('bv_org_roster_updated_at_v1', mergedUpdatedAt);
+
+                    const remoteNeedsUpdate = !remoteAccounts.length || JSON.stringify(remoteAccounts) !== JSON.stringify(orgRoster);
+                    if (remoteNeedsUpdate && window.firebaseWorkspace.saveRoster) {
+                        const payload = { updatedAt: localWins && localUpdatedAt ? mergedUpdatedAt : new Date().toISOString(), updatedBy: (getCurrentUser() || {}).code || 'SYNC', accounts: orgRoster };
+                        localStorage.setItem('bv_org_roster_updated_at_v1', payload.updatedAt);
+                        window.firebaseWorkspace.saveRoster(payload).catch(err => {
+                            console.error('Roster bootstrap/merge failed', err);
+                            setFirebaseStatus('Danh bạ chưa đồng bộ được; kiểm tra Firestore Rules và kết nối');
+                        });
                     }
-                }, () => {});
+                    applyCurrentUserRoleUI();
+                    refreshAllViews();
+                }, err => {
+                    console.error('Roster listener failed', err);
+                    setFirebaseStatus('Không tải được danh bạ; kiểm tra quyền đọc Firestore');
+                });
             }
             let firstSnapshot = true;
             firebaseUnsubscribe = window.firebaseWorkspace.subscribe(remoteRows => {
@@ -4719,13 +4750,18 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function persistOrgRoster(syncCloud = true) {
             localStorage.setItem('bv_org_roster_v1', JSON.stringify(orgRoster));
+            const rosterUpdatedAt = new Date().toISOString();
+            localStorage.setItem('bv_org_roster_updated_at_v1', rosterUpdatedAt);
             const u = getCurrentUser();
             if (syncCloud && firebaseCurrentUser && window.firebaseWorkspace && window.firebaseWorkspace.saveRoster) {
                 window.firebaseWorkspace.saveRoster({
-                    updatedAt: new Date().toISOString(),
+                    updatedAt: rosterUpdatedAt,
                     updatedBy: u ? u.code : 'SYSTEM',
                     accounts: orgRoster
-                }).catch(err => console.error('Roster sync failed', err));
+                }).catch(err => {
+                    console.error('Roster sync failed', err);
+                    setFirebaseStatus('Danh bạ chưa đồng bộ được; kiểm tra Firestore Rules và kết nối');
+                });
             }
         }
 
