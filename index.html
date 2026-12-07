@@ -9,11 +9,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="BVNT Lịch AD">
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23003B73'/%3E%3Cpath d='M256 76L112 138v116c0 96 61 185 144 214 83-29 144-118 144-214V138L256 76z' fill='%23FFFFFF' stroke='%23FDB813' stroke-width='20'/%3E%3Cpath d='M256 124v294c58-24 98-90 98-164v-84l-98-46z' fill='%23005BAC'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23003B73'/%3E%3Cpath d='M256 76L112 138v116c0 96 61 185 144 214 83-29 144-118 144-214V138L256 76z' fill='%23FFFFFF' stroke='%23FDB813' stroke-width='20'/%3E%3Cpath d='M256 124v294c58-24 98-90 98-164v-84l-98-46z' fill='%23005BAC'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
     <script>
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('[PWA] Không đăng ký được service worker:', error)));
         }
     </script>
     <!-- Tailwind CSS CDN -->
@@ -1792,6 +1792,8 @@
         }
 
         let backgroundFirebaseAttempted = false;
+        let firebaseRosterSnapshotLoaded = false;
+        let firebaseRosterLoadError = null;
 
         async function ensureBackgroundFirebaseSync(forceRetry = false) {
             if (!window.firebaseWorkspace) {
@@ -1813,6 +1815,8 @@
                 }
             } catch (error) {
                 console.warn('Background anonymous Firebase sync skipped:', error && error.code);
+                firebaseRosterSnapshotLoaded = true;
+                firebaseRosterLoadError = error;
                 if (error && (error.code === 'auth/admin-restricted-operation' || error.code === 'auth/operation-not-allowed')) {
                     setFirebaseStatus('Lưu cục bộ (Bật Anonymous Auth trên lichhoatdongbvntsl để tự đồng bộ)');
                 } else {
@@ -1831,9 +1835,8 @@
                 if (firebaseUnsubscribe) { firebaseUnsubscribe(); firebaseUnsubscribe = null; }
                 updateFirebaseAuthUI();
                 if (!user) {
-                    setFirebaseStatus('Chỉ lưu trên máy này');
-                    // Automatically connect background sync if a role user is already logged in
-                    if (getCurrentUser()) ensureBackgroundFirebaseSync(false);
+                    // Sync roster before role login too: a new device has no current role account yet.
+                    ensureBackgroundFirebaseSync(false);
                     return;
                 }
                 setFirebaseStatus('Đã kết nối; đang đồng bộ lịch…');
@@ -1846,6 +1849,8 @@
 
         function startFirebaseActivitySync(silentMerge = false) {
             if (!firebaseCurrentUser || !window.firebaseWorkspace) return;
+            firebaseRosterSnapshotLoaded = false;
+            firebaseRosterLoadError = null;
             if (firebaseUnsubscribe) firebaseUnsubscribe();
             if (firebaseRosterUnsubscribe) { firebaseRosterUnsubscribe(); firebaseRosterUnsubscribe = null; }
             if (firebaseNotifUnsubscribe) { firebaseNotifUnsubscribe(); firebaseNotifUnsubscribe = null; }
@@ -1856,6 +1861,8 @@
             }
             if (window.firebaseWorkspace.subscribeRoster) {
                 firebaseRosterUnsubscribe = window.firebaseWorkspace.subscribeRoster(data => {
+                    firebaseRosterSnapshotLoaded = true;
+                    firebaseRosterLoadError = null;
                     const remoteAccounts = data && Array.isArray(data.accounts) ? data.accounts : [];
                     const localAccounts = Array.isArray(orgRoster) ? orgRoster : [];
                     const localUpdatedAt = Date.parse(localStorage.getItem('bv_org_roster_updated_at_v1') || '') || 0;
@@ -1891,6 +1898,8 @@
                     applyCurrentUserRoleUI();
                     refreshAllViews();
                 }, err => {
+                    firebaseRosterSnapshotLoaded = true;
+                    firebaseRosterLoadError = err;
                     console.error('Roster listener failed', err);
                     setFirebaseStatus('Không tải được danh bạ; kiểm tra quyền đọc Firestore');
                 });
@@ -5948,6 +5957,18 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const passInput = String(passRaw || '').trim();
             const account = (orgRoster || []).find(u => String(u.code).toUpperCase() === codeInput);
             if (!account) {
+                if (!window.firebaseWorkspace && !window.firebaseWorkspaceError && !window.firebaseConfigPending) {
+                    return { ok: false, error: 'Ứng dụng đang kết nối máy chủ để tải danh bạ. Vui lòng đợi vài giây rồi thử lại.' };
+                }
+                if (window.firebaseWorkspaceError) {
+                    return { ok: false, error: 'Không khởi tạo được Firebase để tải danh bạ tài khoản. Kiểm tra cấu hình/kết nối rồi tải lại trang.' };
+                }
+                if (window.firebaseWorkspace && !firebaseRosterSnapshotLoaded) {
+                    return { ok: false, error: 'Danh bạ đang được tải từ máy chủ. Vui lòng đợi vài giây rồi thử đăng nhập lại.' };
+                }
+                if (firebaseRosterLoadError) {
+                    return { ok: false, error: 'Không tải được danh bạ tài khoản từ máy chủ. Kiểm tra kết nối Firebase/Firestore Rules rồi tải lại trang.' };
+                }
                 return { ok: false, error: 'Không tìm thấy Mã TVV / Mã AD này trong danh bạ khu vực. Vui lòng kiểm tra lại!' };
             }
             if (account.status === 'PA') {
