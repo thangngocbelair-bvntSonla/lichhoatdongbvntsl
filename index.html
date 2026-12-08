@@ -408,6 +408,7 @@
                         <option value="Đào tạo">🎓 Đào tạo đại lý / Sản phẩm</option>
                         <option value="Tuyển dụng">🎯 Phỏng vấn / Calling / JFW</option>
                         <option value="HN Nhóm">👥 HN cấp Nhóm</option>
+                        <option value="HN Ban">🏢 HN cấp Ban</option>
                         <option value="HN Phòng">🏢 HN PHÒNG</option>
                         <option value="TVNN Tiệc mặn">🍲 HN TVNN Tiệc mặn</option>
                         <option value="TVNN Tặng quà">🎁 HN TVNN Tặng quà</option>
@@ -417,6 +418,7 @@
                         <option value="ALL">🎯 Tất cả cấp độ</option>
                         <option value="Công ty">🔴 Lịch Công ty</option>
                         <option value="Phòng">🟣 Lịch Phòng</option>
+                        <option value="Ban">🏢 Lịch cấp Ban</option>
                         <option value="AD">🔵 Lịch AD</option>
                         <option value="Nhóm">🟢 Lịch Nhóm</option>
                     </select>
@@ -556,12 +558,13 @@
         <div id="sectionRoom" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-4 sm:p-6 hidden space-y-4">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-100">
                 <div>
-                    <h2 class="text-lg font-extrabold text-cyan-900 flex items-center"><i class="fa-solid fa-building mr-2 text-cyan-600"></i> Theo dõi HN PHÒNG</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Theo dõi riêng kế hoạch, khách mời và kết quả các hội nghị triển khai cấp Phòng.</p>
+                    <h2 class="text-lg font-extrabold text-cyan-900 flex items-center"><i class="fa-solid fa-building mr-2 text-cyan-600"></i> Theo dõi HN cấp Ban / HN PHÒNG</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Trưởng Ban đăng ký hội nghị trong phạm vi Ban; các hội nghị cấp Phòng vẫn được theo dõi tại đây.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="resetTrackerColumnFilters('room')" class="bg-white hover:bg-cyan-50 text-cyan-800 border border-cyan-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-sm transition" title="Xóa bộ lọc HN PHÒNG"><i class="fa-solid fa-filter-circle-xmark mr-1.5"></i>Xóa bộ lọc</button>
                     <button onclick="openReportModal('room')" class="bg-white hover:bg-cyan-50 text-cyan-800 border border-cyan-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-sm transition"><i class="fa-solid fa-file-export mr-1.5"></i>Xuất báo cáo</button>
+                    <button onclick="openModalForCategory('HN Ban')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow transition"><i class="fa-solid fa-plus mr-1"></i>Thêm HN cấp Ban</button>
                     <button onclick="openModalForCategory('HN Phòng')" class="bg-cyan-700 hover:bg-cyan-800 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center shadow transition"><i class="fa-solid fa-plus mr-1.5"></i>Thêm HN PHÒNG</button>
                 </div>
             </div>
@@ -752,6 +755,7 @@
                             <option value="Đào tạo">🎓 Đào tạo đại lý / Sản phẩm</option>
                             <option value="Tuyển dụng">🎯 Phỏng vấn / Calling / Tuyển dụng</option>
                             <option value="HN Nhóm">👥 HN cấp Nhóm</option>
+                            <option value="HN Ban">🏢 HN cấp Ban</option>
                             <option value="HN Phòng">🏢 HN Phòng</option>
                             <option value="TVNN Tiệc mặn">🍲 HN TVNN Tiệc mặn</option>
                             <option value="TVNN Tặng quà">🎁 HN TVNN Tặng quà</option>
@@ -763,6 +767,7 @@
                         <select id="actPriority" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-bvblue-500 outline-none text-gray-900">
                             <option value="Công ty">🔴 Lịch Công ty (Ưu tiên Cao)</option>
                             <option value="Phòng">🟣 Lịch Phòng (Cấp Phòng)</option>
+                            <option value="Ban">🏢 Lịch cấp Ban</option>
                             <option value="AD">🔵 Lịch AD (Cấp AD)</option>
                             <option value="Nhóm">🟢 Lịch Nhóm (Cấp Nhóm)</option>
                         </select>
@@ -996,7 +1001,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
                 <div><label for="reportStartDate" class="block text-xs font-bold text-gray-700 mb-1">Từ ngày</label><input id="reportStartDate" type="date" onchange="updateReportPreview()" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm"></div>
                 <div><label for="reportEndDate" class="block text-xs font-bold text-gray-700 mb-1">Đến ngày</label><input id="reportEndDate" type="date" onchange="updateReportPreview()" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm"></div>
-                <div class="sm:col-span-2"><label for="reportScope" class="block text-xs font-bold text-gray-700 mb-1">Phạm vi / hạng mục báo cáo</label><select id="reportScope" onchange="updateReportPreview()" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold"><option value="all">Toàn bộ hoạt động</option><option value="group">HN cấp Nhóm</option><option value="room">HN PHÒNG</option><option value="tvnn">HN TVNN (Tiệc mặn & Tặng quà)</option><option value="boss">HN BOSS</option></select></div>
+                <div class="sm:col-span-2"><label for="reportScope" class="block text-xs font-bold text-gray-700 mb-1">Phạm vi / hạng mục báo cáo</label><select id="reportScope" onchange="updateReportPreview()" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold"><option value="all">Toàn bộ hoạt động</option><option value="group">HN cấp Nhóm</option><option value="ban">HN cấp Ban</option><option value="room">HN cấp Ban + HN PHÒNG</option><option value="tvnn">HN TVNN (Tiệc mặn & Tặng quà)</option><option value="boss">HN BOSS</option></select></div>
             </div>
             <div id="reportPreview" class="mt-3 rounded-xl bg-bvblue-50 border border-bvblue-100 p-3 text-xs font-semibold text-bvblue-900" aria-live="polite"></div>
             <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2653,12 +2658,12 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function renderRoomTable() {
             const tbody = document.getElementById('roomTableBody');
-            const items = filterTrackerItems(getRoleVisibleActivities().filter(item => item.category === 'HN Phòng' && matchesHnSelectedMonth(item)), 'room');
+            const items = filterTrackerItems(getRoleVisibleActivities().filter(item => (item.category === 'HN Ban' || item.category === 'HN Phòng') && matchesHnSelectedMonth(item)), 'room');
             items.sort(compareActivitiesChronologically);
 
             let guests = 0, contracts = 0, fyp = 0;
             if (!items.length) {
-                tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-gray-400 text-xs italic">Không có kế hoạch HN PHÒNG phù hợp với bộ lọc. Nhấn “Xóa bộ lọc” để xem lại toàn bộ.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-gray-400 text-xs italic">Không có kế hoạch HN cấp Ban / HN PHÒNG phù hợp với bộ lọc. Nhấn “Xóa bộ lọc” để xem lại toàn bộ.</td></tr>';
             } else {
                 tbody.innerHTML = items.map(item => {
                     const guestCount = Number(item.guestCount) || 0;
@@ -3248,8 +3253,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             
             document.getElementById('actDate').value = defaultDate || formatDateIso(getVietnamNow());
             document.getElementById('actSession').value = defaultSession;
-            document.getElementById('actCategory').value = user.role === 'TVV' ? 'Gặp khách 1-1' : 'Họp hành';
-            document.getElementById('actPriority').value = user.role === 'AD' ? 'AD' : (user.role === 'TB' ? 'Phòng' : 'Nhóm');
+            document.getElementById('actCategory').value = user.role === 'TVV' ? 'Gặp khách 1-1' : (user.role === 'TB' ? 'HN Ban' : 'Họp hành');
+            document.getElementById('actPriority').value = user.role === 'AD' ? 'AD' : (user.role === 'TB' ? 'Ban' : 'Nhóm');
             document.getElementById('actJfwRequested').checked = false;
             configureModalForCurrentUser(null);
             toggleSpecialFields();
@@ -3258,6 +3263,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function openModalForCategory(catName) {
+            const user = getCurrentUser();
+            if (catName === 'HN Ban' && user?.role !== 'TB') {
+                showToast('Chỉ Trưởng Ban mới được đăng ký HN cấp Ban.', 'fa-lock');
+                return;
+            }
             openModal();
             document.getElementById('actCategory').value = catName;
             handleCategoryChange();
@@ -3265,6 +3275,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function handleCategoryChange() {
             const category = document.getElementById('actCategory').value;
+            if (category === 'HN Ban') {
+                document.getElementById('actPriority').value = 'Ban';
+                document.getElementById('actVisibilityScope').value = 'BAN';
+            }
             if (category === 'HN Phòng') {
                 document.getElementById('actPriority').value = 'Phòng';
             }
@@ -3445,7 +3459,13 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const time = document.getElementById('actTime').value;
             const session = getSessionFromTime(time) || document.getElementById('actSession').value;
             const category = document.getElementById('actCategory').value;
-            const priority = document.getElementById('actPriority').value;
+            const activeUser = getCurrentUser();
+            const editingExistingBanConference = Boolean(id && activities.find(a => String(a.id) === String(id))?.category === 'HN Ban');
+            if (category === 'HN Ban' && activeUser?.role !== 'TB' && !(activeUser?.role === 'AD' && editingExistingBanConference)) {
+                showToast('Chỉ Trưởng Ban mới được đăng ký HN cấp Ban.', 'fa-lock');
+                return;
+            }
+            const priority = category === 'HN Ban' ? 'Ban' : document.getElementById('actPriority').value;
             const status = document.getElementById('actStatus').value;
             const notes = document.getElementById('actNotes').value;
 
@@ -3467,7 +3487,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             
             const regBvln = document.getElementById('actRegBvln').value;
             const actBvln = document.getElementById('actActBvln').value;
-            const visibilityScope = document.getElementById('actVisibilityScope').value;
+            const visibilityScope = category === 'HN Ban' ? 'BAN' : document.getElementById('actVisibilityScope').value;
             const jfwRequested = document.getElementById('actJfwRequested').checked;
             const existing = id ? activities.find(a => String(a.id) === String(id)) : null;
             const user = getCurrentUser();
@@ -3478,10 +3498,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const ownerCode = existing?.ownerCode || user.code;
             const ownerName = existing?.ownerName || user.name;
             const ownerRole = existing?.ownerRole || user.role;
-            const effectiveVisibilityScope = user.role === 'TVV' ? 'PERSONAL' : visibilityScope;
-            const banCode = existing?.banCode || (user.role === 'AD' && effectiveVisibilityScope === 'AREA' ? 'ALL' : user.banCode);
+            const effectiveVisibilityScope = category === 'HN Ban' ? 'BAN' : (user.role === 'TVV' ? 'PERSONAL' : visibilityScope);
+            const banCode = existing?.banCode || (category === 'HN Ban' ? user.banCode : (user.role === 'AD' && effectiveVisibilityScope === 'AREA' ? 'ALL' : user.banCode));
             const banName = existing?.banName || user.ban;
-            const nhomCode = existing?.nhomCode || ((user.role === 'AD' || user.role === 'TB') && (effectiveVisibilityScope === 'AREA' || effectiveVisibilityScope === 'BAN') ? 'ALL' : user.nhomCode);
+            const nhomCode = existing?.nhomCode || ((category === 'HN Ban' || (user.role === 'AD' || user.role === 'TB') && (effectiveVisibilityScope === 'AREA' || effectiveVisibilityScope === 'BAN')) ? 'ALL' : user.nhomCode);
             const nhomName = existing?.nhomName || user.nhom;
 
             const dataObj = {
@@ -4134,12 +4154,13 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const start = document.getElementById('reportStartDate').value;
             const end = document.getElementById('reportEndDate').value;
             const scope = document.getElementById('reportScope').value;
-            const scopeLabels = { all: 'Toàn bộ hoạt động', group: 'HN cấp Nhóm', room: 'HN PHÒNG', tvnn: 'HN TVNN (Tiệc mặn & Tặng quà)', boss: 'HN BOSS' };
+            const scopeLabels = { all: 'Toàn bộ hoạt động', group: 'HN cấp Nhóm', ban: 'HN cấp Ban', room: 'HN PHÒNG', tvnn: 'HN TVNN (Tiệc mặn & Tặng quà)', boss: 'HN BOSS' };
             if (!parseIsoLocal(start) || !parseIsoLocal(end) || start > end) {
                 return { error: 'Vui lòng chọn khoảng ngày hợp lệ; ngày bắt đầu không được sau ngày kết thúc.' };
             }
             const categoryMatches = item => scope === 'all'
                 || (scope === 'group' && item.category === 'HN Nhóm')
+                || (scope === 'ban' && item.category === 'HN Ban')
                 || (scope === 'room' && item.category === 'HN Phòng')
                 || (scope === 'tvnn' && (item.category === 'TVNN Tiệc mặn' || item.category === 'TVNN Tặng quà'))
                 || (scope === 'boss' && item.category === 'HN BOSS Tuyển dụng');
@@ -5178,7 +5199,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             if (catSel) {
                 Array.from(catSel.options).forEach(opt => {
                     const adOnlyCats = ['HN Phòng', 'HN BOSS Tuyển dụng'];
-                    opt.hidden = isTvv && adOnlyCats.includes(opt.value);
+                    opt.hidden = (isTvv && adOnlyCats.includes(opt.value)) || (opt.value === 'HN Ban' && user.role !== 'TB');
                 });
             }
 
