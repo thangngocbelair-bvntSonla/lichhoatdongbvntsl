@@ -1,0 +1,27 @@
+{
+  "id": "./index.html",
+  "name": "Bảo Việt Nhân Thọ - Quản Lý Lịch & Phân Quyền",
+  "short_name": "BVNT Lịch AD",
+  "description": "Hệ thống quản lý lịch hoạt động, hội nghị và phân quyền 4 cấp AD - TB - TN - TVV Bảo Việt Nhân Thọ Sơn La",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#003B73",
+  "theme_color": "#003B73",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
