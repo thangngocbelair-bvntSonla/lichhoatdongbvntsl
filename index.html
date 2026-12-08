@@ -205,8 +205,11 @@
                 <button id="mainTabGroup" onclick="switchMainTab('group')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
                     <i class="fa-solid fa-users mr-2 text-indigo-500"></i> HN cấp Nhóm
                 </button>
+                <button id="mainTabBan" onclick="switchMainTab('ban')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
+                    <i class="fa-solid fa-building-shield mr-2 text-emerald-600"></i> HN cấp Ban
+                </button>
                 <button id="mainTabRoom" onclick="switchMainTab('room')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
-                    <i class="fa-solid fa-building mr-2 text-cyan-600"></i> HN PHÒNG
+                    <i class="fa-solid fa-building mr-2 text-cyan-600"></i> HN Phòng
                 </button>
                 <button id="mainTabTvnn" onclick="switchMainTab('tvnn')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
                     <i class="fa-solid fa-handshake mr-2 text-amber-500"></i> HN TVNN
@@ -329,7 +332,7 @@
             </div>
 
             <!-- DASHBOARD CARDS -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
                 <div class="bg-white p-4 rounded-2xl border-l-4 border-l-bvblue-600 border border-gray-100 shadow-sm flex items-center justify-between">
                     <div>
                         <p class="text-xs font-bold text-bvblue-700 uppercase tracking-wider">Tổng lịch</p>
@@ -361,6 +364,15 @@
                     <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base">
                         <i class="fa-solid fa-users"></i>
                     </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border-l-4 border-l-emerald-600 border border-gray-100 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-emerald-700 uppercase tracking-wider">HN cấp Ban</p>
+                        <h3 id="statBanEvents" class="text-2xl font-extrabold mt-1 text-emerald-700">0</h3>
+                        <p class="text-[11px] text-emerald-600 font-medium">Trong kỳ đang xem</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base"><i class="fa-solid fa-building-shield"></i></div>
                 </div>
 
                 <div class="bg-white p-4 rounded-2xl border-l-4 border-l-emerald-500 border border-gray-100 shadow-sm flex items-center justify-between">
@@ -554,22 +566,48 @@
             </div>
         </div>
 
+        <div id="sectionBan" class="bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden p-4 sm:p-6 hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-emerald-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-emerald-900 flex items-center"><i class="fa-solid fa-building-shield mr-2 text-emerald-600"></i> Theo dõi Hội nghị cấp Ban</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Danh sách riêng các hội nghị do Trưởng Ban đăng ký; số liệu không gộp với HN Phòng.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openReportModal('ban')" class="bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-sm transition"><i class="fa-solid fa-file-export mr-1.5"></i>Xuất báo cáo HN Ban</button>
+                    <button onclick="openModalForCategory('HN Ban')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow transition"><i class="fa-solid fa-plus mr-1"></i>Đăng ký HN cấp Ban</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200"><p class="text-xs font-bold text-emerald-800 uppercase">Số hội nghị</p><h3 id="banTotalCount" class="text-2xl font-extrabold text-emerald-900 mt-1">0</h3></div>
+                <div class="bg-sky-50 p-4 rounded-xl border border-sky-200"><p class="text-xs font-bold text-sky-800 uppercase">Khách thực tế</p><h3 id="banTotalGuests" class="text-2xl font-extrabold text-sky-900 mt-1">0 khách</h3></div>
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200"><p class="text-xs font-bold text-indigo-800 uppercase">Hợp đồng chốt</p><h3 id="banTotalContracts" class="text-2xl font-extrabold text-indigo-900 mt-1">0 HĐ</h3></div>
+                <div class="bg-teal-50 p-4 rounded-xl border border-teal-200"><p class="text-xs font-bold text-teal-800 uppercase">Doanh thu ký T+5</p><h3 id="banTotalFyp" class="text-2xl font-extrabold text-teal-900 mt-1">0 trđ</h3></div>
+            </div>
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full border-collapse text-left text-xs min-w-[1050px]">
+                    <thead><tr class="bg-emerald-800 text-white uppercase font-extrabold">
+                        <th class="p-3 border border-emerald-700">Ngày / Buổi</th><th class="p-3 border border-emerald-700">Tên hội nghị / Địa bàn</th><th class="p-3 border border-emerald-700">Nhóm / Ban phụ trách</th><th class="p-3 border border-emerald-700">Danh sách TVV</th><th class="p-3 border border-emerald-700 text-center">TVV dự</th><th class="p-3 border border-emerald-700 text-center">Khách (KH/TH)</th><th class="p-3 border border-emerald-700 text-center">HĐ chốt</th><th class="p-3 border border-emerald-700 text-right">FYP T+5</th><th class="p-3 border border-emerald-700 text-center">Trạng thái</th><th class="p-3 border border-emerald-700 text-center">Thao tác</th>
+                    </tr></thead>
+                    <tbody id="banTableBody" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- SECTION 3: DEDICATED TAB - HN PHÒNG -->
         <div id="sectionRoom" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden p-4 sm:p-6 hidden space-y-4">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-gray-100">
                 <div>
-                    <h2 class="text-lg font-extrabold text-cyan-900 flex items-center"><i class="fa-solid fa-building mr-2 text-cyan-600"></i> Theo dõi HN cấp Ban / HN PHÒNG</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Trưởng Ban đăng ký hội nghị trong phạm vi Ban; các hội nghị cấp Phòng vẫn được theo dõi tại đây.</p>
+                    <h2 class="text-lg font-extrabold text-cyan-900 flex items-center"><i class="fa-solid fa-building mr-2 text-cyan-600"></i> Theo dõi HN Phòng</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Danh sách riêng các hội nghị cấp Phòng.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="resetTrackerColumnFilters('room')" class="bg-white hover:bg-cyan-50 text-cyan-800 border border-cyan-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-sm transition" title="Xóa bộ lọc HN PHÒNG"><i class="fa-solid fa-filter-circle-xmark mr-1.5"></i>Xóa bộ lọc</button>
                     <button onclick="openReportModal('room')" class="bg-white hover:bg-cyan-50 text-cyan-800 border border-cyan-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow-sm transition"><i class="fa-solid fa-file-export mr-1.5"></i>Xuất báo cáo</button>
-                    <button onclick="openModalForCategory('HN Ban')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center shadow transition"><i class="fa-solid fa-plus mr-1"></i>Thêm HN cấp Ban</button>
                     <button onclick="openModalForCategory('HN Phòng')" class="bg-cyan-700 hover:bg-cyan-800 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center shadow transition"><i class="fa-solid fa-plus mr-1.5"></i>Thêm HN PHÒNG</button>
                 </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-200"><p class="text-xs font-bold text-cyan-800 uppercase">Tổng số HN PHÒNG</p><h3 id="roomTotalCount" class="text-2xl font-extrabold text-cyan-900 mt-1">0</h3></div>
+                <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-200"><p class="text-xs font-bold text-cyan-800 uppercase">Số hội nghị</p><h3 id="roomTotalCount" class="text-2xl font-extrabold text-cyan-900 mt-1">0</h3></div>
                 <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-200"><p class="text-xs font-bold text-cyan-800 uppercase">Tổng khách thực tế</p><h3 id="roomTotalGuests" class="text-2xl font-extrabold text-cyan-900 mt-1">0 khách</h3></div>
                 <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-200"><p class="text-xs font-bold text-cyan-800 uppercase">Hợp đồng chốt</p><h3 id="roomTotalContracts" class="text-2xl font-extrabold text-indigo-800 mt-1">0 HĐ</h3></div>
                 <div class="bg-cyan-50 p-4 rounded-xl border border-cyan-200"><p class="text-xs font-bold text-cyan-800 uppercase">Doanh thu ký T+5</p><h3 id="roomTotalFyp" class="text-2xl font-extrabold text-emerald-700 mt-1">0 trđ</h3></div>
@@ -1576,6 +1614,7 @@
             renderMatrix();
             renderCalendar();
             renderGroupTable();
+            renderBanTable();
             renderRoomTable();
             renderTvnnTable();
             renderBossTable();
@@ -1986,12 +2025,14 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             mainTab = tab;
             document.getElementById('sectionCalendar').classList.toggle('hidden', tab !== 'calendar');
             document.getElementById('sectionGroup').classList.toggle('hidden', tab !== 'group');
+            document.getElementById('sectionBan').classList.toggle('hidden', tab !== 'ban');
             document.getElementById('sectionRoom').classList.toggle('hidden', tab !== 'room');
             document.getElementById('sectionTvnn').classList.toggle('hidden', tab !== 'tvnn');
             document.getElementById('sectionBoss').classList.toggle('hidden', tab !== 'boss');
 
             const btnCal = document.getElementById('mainTabCalendar');
             const btnGro = document.getElementById('mainTabGroup');
+            const btnBan = document.getElementById('mainTabBan');
             const btnRoom = document.getElementById('mainTabRoom');
             const btnTvn = document.getElementById('mainTabTvnn');
             const btnBos = document.getElementById('mainTabBoss');
@@ -2001,12 +2042,14 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
             btnCal.className = tab === 'calendar' ? activeClass : inactiveClass;
             btnGro.className = tab === 'group' ? activeClass : inactiveClass;
+            btnBan.className = tab === 'ban' ? activeClass : inactiveClass;
             btnRoom.className = tab === 'room' ? activeClass : inactiveClass;
             btnTvn.className = tab === 'tvnn' ? activeClass : inactiveClass;
             btnBos.className = tab === 'boss' ? activeClass : inactiveClass;
 
             syncHnMonthFilterBarUI();
             if(tab === 'group') renderGroupTable();
+            if(tab === 'ban') renderBanTable();
             if(tab === 'room') renderRoomTable();
             if(tab === 'tvnn') renderTvnnTable();
             if(tab === 'boss') renderBossTable();
@@ -2099,6 +2142,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function rerenderActiveHnTab() {
             syncHnMonthFilterBarUI();
             if (mainTab === 'group') renderGroupTable();
+            else if (mainTab === 'ban') renderBanTable();
             else if (mainTab === 'room') renderRoomTable();
             else if (mainTab === 'tvnn') renderTvnnTable();
             else if (mainTab === 'boss') renderBossTable();
@@ -2656,14 +2700,48 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             if (mainTab === 'group') syncHnMonthFilterBarUI();
         }
 
+        function renderBanTable() {
+            const tbody = document.getElementById('banTableBody');
+            if (!tbody) return;
+            const items = getRoleVisibleActivities().filter(item => item.category === 'HN Ban' && matchesHnSelectedMonth(item)).sort(compareActivitiesChronologically);
+            let guests = 0, contracts = 0, fyp = 0;
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-gray-400 text-xs italic">Chưa có hội nghị cấp Ban trong kỳ đang chọn. Hãy đổi bộ lọc tháng hoặc xóa bộ lọc tháng để kiểm tra.</td></tr>';
+            } else {
+                tbody.innerHTML = items.map(item => {
+                    const guestCount = Number(item.guestCount) || 0;
+                    const contractCount = Number(item.closedContracts) || 0;
+                    const fypValue = Number(item.fyp) || 0;
+                    guests += guestCount; contracts += contractCount; fyp += fypValue;
+                    return `<tr class="hover:bg-emerald-50/50 transition">
+                        <td class="p-3 border-b font-bold text-gray-800 whitespace-nowrap">${formatDateVietnam(item.date)}<br><span class="text-[10px] text-gray-400 font-normal">${escapeHtml(item.session || '--')}${item.time ? ` · ${escapeHtml(item.time)}` : ''}</span></td>
+                        <td class="p-3 border-b font-extrabold text-emerald-900">${escapeHtml(item.title || '')}<br><span class="text-[10px] font-normal text-gray-500"><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>${escapeHtml(item.notes || '--')}</span></td>
+                        <td class="p-3 border-b font-semibold text-gray-700">${escapeHtml(item.teamInvited || item.banName || '--')}</td>
+                        <td class="p-3 border-b text-gray-600">${escapeHtml(item.tvvNames || '--')}</td>
+                        <td class="p-3 border-b text-center font-bold text-emerald-800">${Number(item.tvvCount) || 0}</td>
+                        <td class="p-3 border-b text-center font-bold text-gray-800">${guestCount} <span class="text-[10px] text-gray-400 font-normal">(${Number(item.guestPlan) || 0} KH)</span></td>
+                        <td class="p-3 border-b text-center font-extrabold text-indigo-800">${contractCount}</td>
+                        <td class="p-3 border-b text-right font-extrabold text-teal-700">${fypValue.toLocaleString('vi-VN')} trđ</td>
+                        <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)}</td>
+                        <td class="p-3 border-b text-center whitespace-nowrap space-x-1"><button onclick="editActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Chỉnh sửa / cập nhật'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button><button onclick="deleteActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+                }).join('');
+            }
+            document.getElementById('banTotalCount').innerText = items.length;
+            document.getElementById('banTotalGuests').innerText = `${guests} khách`;
+            document.getElementById('banTotalContracts').innerText = `${contracts} HĐ`;
+            document.getElementById('banTotalFyp').innerText = `${fyp.toFixed(1)} trđ`;
+            if (mainTab === 'ban') syncHnMonthFilterBarUI();
+        }
+
         function renderRoomTable() {
             const tbody = document.getElementById('roomTableBody');
-            const items = filterTrackerItems(getRoleVisibleActivities().filter(item => (item.category === 'HN Ban' || item.category === 'HN Phòng') && matchesHnSelectedMonth(item)), 'room');
+            const items = filterTrackerItems(getRoleVisibleActivities().filter(item => item.category === 'HN Phòng' && matchesHnSelectedMonth(item)), 'room');
             items.sort(compareActivitiesChronologically);
 
             let guests = 0, contracts = 0, fyp = 0;
             if (!items.length) {
-                tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-gray-400 text-xs italic">Không có kế hoạch HN cấp Ban / HN PHÒNG phù hợp với bộ lọc. Nhấn “Xóa bộ lọc” để xem lại toàn bộ.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-gray-400 text-xs italic">Không có kế hoạch HN Phòng phù hợp với bộ lọc. Nhấn “Xóa bộ lọc” để xem lại toàn bộ.</td></tr>';
             } else {
                 tbody.innerHTML = items.map(item => {
                     const guestCount = Number(item.guestCount) || 0;
@@ -3231,6 +3309,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('statTotal').innerText = total;
             document.getElementById('statAdmin').innerText = adminCount;
             document.getElementById('statEvents').innerText = events;
+            document.getElementById('statBanEvents').innerText = visibleActs.filter(a => a.category === 'HN Ban').length;
             document.getElementById('statFypActual').innerText = `${fypActualTotal.toFixed(1)} trđ`;
             document.getElementById('fypRateBadge').innerText = 'Doanh thu ký T+5';
             document.getElementById('statSupportTotal').innerText = supportTotal.toLocaleString('vi-VN') + ' đ';
@@ -3541,6 +3620,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             renderMatrix();
             renderCalendar();
             renderGroupTable();
+            renderBanTable();
             renderRoomTable();
             renderTvnnTable();
             renderBossTable();
@@ -3631,6 +3711,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 renderMatrix();
                 renderCalendar();
                 renderGroupTable();
+                renderBanTable();
                 renderRoomTable();
                 renderTvnnTable();
                 renderBossTable();
@@ -4496,7 +4577,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function columnChoiceItemsUnfilteredByMonth(scope) {
             const base = getRoleVisibleActivities();
             if (scope === 'tvnn') return base.filter(item => item.category === 'TVNN Tiệc mặn' || item.category === 'TVNN Tặng quà');
-            const category = { group: 'HN Nhóm', room: 'HN Phòng', boss: 'HN BOSS Tuyển dụng' }[scope];
+            const category = { group: 'HN Nhóm', ban: 'HN Ban', room: 'HN Phòng', boss: 'HN BOSS Tuyển dụng' }[scope];
             return base.filter(item => item.category === category);
         }
 
@@ -5144,9 +5225,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('firebaseAuthButton')?.classList.toggle('hidden', !isAd);
             document.getElementById('btnMasterResetPlan')?.classList.toggle('hidden', isTvv || isViewer);
             document.getElementById('mainTabRoom')?.classList.toggle('hidden', isTvv);
+            document.getElementById('mainTabBan')?.classList.toggle('hidden', isTvv);
             document.getElementById('kpiCardSupportCost')?.classList.toggle('hidden', isTvv);
 
-            if (isTvv && mainTab === 'room') switchMainTab('calendar');
+            if (isTvv && (mainTab === 'room' || mainTab === 'ban')) switchMainTab('calendar');
 
             const notifBtn = document.getElementById('notificationBellButton');
             if (notifBtn) notifBtn.classList.toggle('hidden', isViewer);
