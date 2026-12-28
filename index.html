@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v32.6)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v32.8)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -114,7 +114,6 @@
         }
         .hn-touch {min-height:44px; cursor:pointer;}
         .hn-input {display:block; width:100%; min-width:0; margin-top:4px; padding:9px 12px; border:1px solid #d1d5db; border-radius:9px; background:#f9fafb; font-size:14px;}
-        .hn-quick-selected {background:#005bac!important;color:white!important;border-color:#005bac!important;}
         @media(max-width:1023px), (pointer:coarse) {
             #activityModal {padding:8px;}
             #activityModal > div {padding:16px; max-height:94vh; max-height:94dvh;}
@@ -781,7 +780,7 @@ body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.per
 
 <dialog id="adDialog" style="margin:auto;border-radius:18px;padding:20px;width:min(95vw,540px);max-height:92dvh;overflow:auto;color:#12365a"><form id="adForm" class="space-y-4">
 <div class="flex items-center justify-between gap-3"><strong id="adName"></strong><button type="button" onclick="this.closest('dialog').close()" class="hn-touch px-2">Đóng</button></div>
-<div id="adPassPane" class="space-y-3"><p class="text-sm">Mật khẩu riêng để mã hóa hỗ trợ AD. Dùng cùng mật khẩu trên các thiết bị, khác mật khẩu đăng nhập. Hãy lưu an toàn vì không thể khôi phục nếu quên.</p>
+<div id="adPassPane" class="space-y-3"><p class="text-sm">Sổ cũ đã mã hóa. Nhập mật khẩu sổ cũ một lần để chuyển sang mở bằng tài khoản AD.</p>
 <label>Mật khẩu riêng AD<input class="hn-input" type="password" id="adPass" minlength="12" autocomplete="off" placeholder="Tối thiểu 12 ký tự"></label>
 <div id="adRepeat"><label>Nhập lại mật khẩu<input id="adConfirm" class="hn-input" type="password" autocomplete="off"></label></div></div>
 <div id="adEdit" hidden><p id="adTip" class="text-sm"></p><p class="font-bold my-3">Các khoản tiền nhập theo nghìn đồng</p><div class="grid grid-cols-2 gap-3"><label class="text-sm font-bold">Định mức/người<input type="number" min="0" step="1" id="adRate" class="hn-input" placeholder="0" required></label><div id="adTVVBox"><label class="text-sm font-bold">TVV dự kiến (người)<input type="number" min="0" step="1" id="adTVV" class="hn-input" placeholder="0" ></label></div><label class="text-sm font-bold">Thuyết trình<input type="number" min="0" step="1" id="adspeaker" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Hỗ trợ xe<input type="number" min="0" step="1" id="adcar" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Thưởng doanh thu T+5<input type="number" min="0" step="1" id="adreward" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Đã thanh toán<input type="number" min="0" step="1" id="adpaid" class="hn-input" placeholder="0" ></label></div><p id="adSummary" class="whitespace-pre-line bg-bvblue-50 p-3 my-3 rounded-xl text-sm font-bold"></p></div>
@@ -826,14 +825,6 @@ body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.per
                     </div>
                 </div>
 
-                <details id="quickSchedulePicker" class="border border-bvblue-100 bg-bvblue-50/40 rounded-xl p-3">
-                    <summary class="hn-touch cursor-pointer font-bold text-bvblue-800 flex items-center gap-2"><i class="fa-solid fa-calendar-check"></i> Chọn nhanh ngày giờ</summary>
-                    <div class="mt-2 space-y-3">
-                        <div id="quickDateButtons" class="grid grid-cols-3 gap-2"></div>
-                        <div id="quickTimeButtons" class="space-y-2"></div>
-                        <div class="flex flex-wrap gap-2 items-center"><label class="font-bold text-sm">Giờ khác</label><select id="quickHour" class="hn-touch border rounded-lg px-2" aria-label="Giờ"></select><select id="quickMinute" class="hn-touch border rounded-lg px-2" aria-label="Phút"></select><button type="button" class="hn-touch bg-bvblue-600 text-white px-3 rounded-lg font-bold" onclick="setQuickTime(document.getElementById('quickHour').value+':'+document.getElementById('quickMinute').value)">Chọn</button></div>
-                    </div>
-                </details>
                 <p id="quickScheduleSummary" aria-live="polite" class="rounded-lg bg-gray-50 border border-gray-200 p-2 text-sm font-bold text-bvblue-800"></p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2107,7 +2098,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function switchMainTab(tab) {
-            if (tab === 'hnManage' && !canOpenHnManage(getCurrentUser())) tab = 'calendar';
+            if (!hnTabAllowed(getCurrentUser(),tab)) tab = 'calendar';
             mainTab = tab;
             document.getElementById('sectionCalendar').classList.toggle('hidden', tab !== 'calendar');
             document.getElementById('sectionGroup').classList.toggle('hidden', tab !== 'group');
@@ -2135,7 +2126,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             btnBos.className = tab === 'boss' ? activeClass : inactiveClass;
             const hnBtn = document.getElementById('mainTabHnManage');
             hnBtn.className = (tab === 'hnManage' ? activeClass : inactiveClass) + ' shrink-0 whitespace-nowrap';
-            hnBtn.classList.toggle('hidden', !canOpenHnManage(getCurrentUser()));
+            syncHnTabs(getCurrentUser());
 
             syncHnMonthFilterBarUI();
             if(tab === 'group') renderGroupTable();
@@ -2729,7 +2720,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function renderGroupTable() {
             const tbody = document.getElementById('groupTableBody');
             document.getElementById('groupAdHead').hidden=!financeAD();
-            const items = filterTrackerItems(getRoleVisibleActivities().filter(a => a.category === 'HN Nhóm' && matchesHnSelectedMonth(a)), 'group');
+            const items = filterTrackerItems(reportVisible().filter(a => a.category === 'HN Nhóm' && matchesHnSelectedMonth(a)), 'group');
             items.sort(compareActivitiesChronologically);
             
             let totalGuests = 0;
@@ -2781,7 +2772,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const tbody = document.getElementById('banTableBody');
             document.getElementById('banAdHead').hidden=!financeAD();
             if (!tbody) return;
-            const items = getRoleVisibleActivities().filter(item => item.category === 'HN Ban' && matchesHnSelectedMonth(item)).sort(compareActivitiesChronologically);
+            const items = reportVisible().filter(item => item.category === 'HN Ban' && matchesHnSelectedMonth(item)).sort(compareActivitiesChronologically);
             let guests = 0, contracts = 0, fyp = 0;
             if (!items.length) {
                 tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-gray-400 text-xs italic">Chưa có hội nghị cấp Ban trong kỳ đang chọn. Hãy đổi bộ lọc tháng hoặc xóa bộ lọc tháng để kiểm tra.</td></tr>';
@@ -2816,7 +2807,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function renderRoomTable() {
             const tbody = document.getElementById('roomTableBody');
-            const items = filterTrackerItems(getRoleVisibleActivities().filter(item => item.category === 'HN Phòng' && matchesHnSelectedMonth(item)), 'room');
+            const items = filterTrackerItems(reportVisible().filter(item => item.category === 'HN Phòng' && matchesHnSelectedMonth(item)), 'room');
             items.sort(compareActivitiesChronologically);
 
             let guests = 0, contracts = 0, fyp = 0;
@@ -2939,7 +2930,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function renderTvnnTable() {
             const tbody = document.getElementById('tvnnTableBody');
             
-            let items = getRoleVisibleActivities().filter(a => (a.category === 'TVNN Tiệc mặn' || a.category === 'TVNN Tặng quà') && matchesHnSelectedMonth(a));
+            let items = reportVisible().filter(a => (a.category === 'TVNN Tiệc mặn' || a.category === 'TVNN Tặng quà') && matchesHnSelectedMonth(a));
             const activeFilters = Object.entries(tvnnColumnFilters).filter(([, query]) => isColumnChoiceFilterActive(query));
             if (activeFilters.length) {
                 items = items.filter(item => activeFilters.every(([key, query]) => matchesColumnChoiceFilter('tvnn', item, key, query)));
@@ -3339,7 +3330,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function updateDashboard() {
             v32.summary();
             if (mainTab === 'hnManage') renderHnManagement();
-            const visibleActs = getRoleVisibleActivities().filter(matchesOverviewPeriod);
+            const visibleActs = reportVisible().filter(matchesOverviewPeriod);
             syncOverviewPeriodBarUI();
             const total = visibleActs.length;
             const adminCount = visibleActs.filter(a => a.category === 'Hành chính').length;
@@ -3376,7 +3367,6 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             }
             document.getElementById('activityForm').reset();
             loadHnFields(null);
-            document.getElementById('quickSchedulePicker').open = false;
             document.getElementById('activityId').value = '';
             document.getElementById('deleteEditingActivityButton').classList.add('hidden');
             document.getElementById('modalTitle').innerText = user.role === 'TVV' ? 'Thêm lịch hoạt động cá nhân' : 'Thêm hoạt động / Sự kiện mới';
@@ -3682,6 +3672,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const item = activities.find(a => a.id === id);
             if(!item) return;
             const currentU = getCurrentUser();
+            if(!canUserViewActivity(currentU,item))return;
             const isSubordinateJfw = currentU && item.jfwRequested &&
                 String(item.ownerCode || '').toUpperCase() !== String(currentU.code || '').toUpperCase() &&
                 (currentU.role === 'AD' || currentU.role === 'TB' || currentU.role === 'TN');
@@ -3718,7 +3709,6 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('actFypRegistered').value = item.fypRegistered || '';
             document.getElementById('actFyp').value = item.fyp ?? '';
             loadHnFields(item);
-            document.getElementById('quickSchedulePicker').open = false;
             refreshQuickSchedule();
             
             document.getElementById('actRegBvln').value = item.regBvln || '';
@@ -3775,14 +3765,14 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function exportData() {
-            const payload = buildJsonEnvelope(activities, false);
+            const payload = buildJsonEnvelope(getCurrentUser()?.role==='AD'?activities:reportVisible().map(({guestSheet,adBox,...item})=>item), false);
             downloadJsonPayload(payload, `BVNT_Lich_v28_5_${formatDateIso(getVietnamNow())}.json`);
             showToast('Đã xuất file JSON thành công!');
         }
 
         function exportReadOnlyHtml() {
             closeUtilityMenu();
-            const baseList = (activities || []).filter(item => item && !item._deleted);
+            const baseList = (activities || []).filter(item => item && !item._deleted && canUserViewActivity(getCurrentUser(),item) && hnInScope(getCurrentUser(),item));
             if (!baseList.length) {
                 alert('Chưa có lịch hoạt động để xuất. Hãy tải hoặc nhập dữ liệu trước.');
                 return;
@@ -3852,7 +3842,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const choice = sel ? sel.value : 'ALL';
             const includeEdgeWeeks = Boolean(document.getElementById('exportHtmlIncludeEdgeWeeks')?.checked ?? true);
             const excludeAdPrivate = Boolean(document.getElementById('exportHtmlExcludeAdPrivate')?.checked ?? false);
-            const baseList = (activities || []).filter(item => item && !item._deleted);
+            const baseList = (activities || []).filter(item => item && !item._deleted && canUserViewActivity(getCurrentUser(),item) && hnInScope(getCurrentUser(),item));
 
             let inPeriod = [];
             let edgeWeekAddedCount = 0;
@@ -3926,7 +3916,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 return;
             }
 
-            const partnerSafeSnapshot = snapshot;
+            const partnerSafeSnapshot = snapshot.map(({guestSheet,adBox,...item})=>item);
 
             const buildStandaloneFromHtml = rawSource => {
                 const embeddedJson = JSON.stringify(partnerSafeSnapshot)
@@ -4301,7 +4291,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 || (scope === 'room' && item.category === 'HN Phòng')
                 || (scope === 'tvnn' && (item.category === 'TVNN Tiệc mặn' || item.category === 'TVNN Tặng quà'))
                 || (scope === 'boss' && item.category === 'HN BOSS Tuyển dụng');
-            const records = getRoleVisibleActivities().filter(item => item.date >= start && item.date <= end && categoryMatches(item))
+            const records = reportVisible().filter(item => item.date >= start && item.date <= end && categoryMatches(item))
                 .sort(compareActivitiesChronologically);
             return { start, end, scope, scopeLabel: scopeLabels[scope] || scopeLabels.all, records };
         }
@@ -4325,6 +4315,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function openReportModal(scope = 'all') {
+            for(const opt of document.getElementById('reportScope').options)opt.disabled=opt.hidden=!hnTabAllowed(getCurrentUser(),opt.value);
+            if(!hnTabAllowed(getCurrentUser(),scope))return;
             const now = getVietnamNow();
             const today = formatDateIso(now);
             if (scope !== 'all' && hnSelectedMonth && /^\d{4}-\d{2}$/.test(hnSelectedMonth)) {
@@ -4632,7 +4624,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
 
         function columnChoiceItemsUnfilteredByMonth(scope) {
             if (scope === 'hnManage') return hnManagementBase();
-            const base = getRoleVisibleActivities();
+            const base = reportVisible();
             if (scope === 'tvnn') return base.filter(item => item.category === 'TVNN Tiệc mặn' || item.category === 'TVNN Tặng quà');
             const category = { group: 'HN Nhóm', ban: 'HN Ban', room: 'HN Phòng', boss: 'HN BOSS Tuyển dụng' }[scope];
             return base.filter(item => item.category === category);
@@ -4954,6 +4946,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const userBan = String(user.banCode || '').trim();
             const userNhom = String(user.nhomCode || '').trim();
 
+            if(['TB','TN'].includes(user.role)&&!hnInScope(user,act))return false;
             // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
             if (user.role === 'AD') return true;
 
@@ -5002,7 +4995,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function canUserEditActivity(user, act) {
             if (window.__BVNT_READONLY_MODE__) return false;
             if (!user || !act) return false;
-            if (isViewerRole(user)) return false;
+            if (isViewerRole(user)||!hnInScope(user,act)) return false;
             if (user.role === 'AD') return true;
             const isOwner = act.ownerCode && String(act.ownerCode).toUpperCase() === String(user.code).toUpperCase();
             if (isOwner) return true;
@@ -5222,6 +5215,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function applyCurrentUserRoleUI() {
             document.querySelectorAll('button[onclick^="openModalForCategory"]').forEach(b=>{const m=b.getAttribute('onclick').match(/'([^']+)'/);if(m)b.style.display=v32.create(m[1])?'':'none'});
             ledger.authChange();v32.closeFiles();
+            syncHnTabs(getCurrentUser());
+            if(!canOpenHnManage(getCurrentUser()))for(const id of ['hnManageRows','hnManageSummary','hnManageTotals','hnManageExtraKpis','hnManageKpis','vstats','adStats'])document.getElementById(id)?.replaceChildren();
             const user = getCurrentUser();
             const gateEl = document.getElementById('authLoginGateModal');
             const mainEl = document.getElementById('mainWorkspaceContainer');
@@ -5283,10 +5278,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('apm01MenuBtn')?.classList.toggle('hidden', !canUseAreaDesk);
             document.getElementById('firebaseAuthButton')?.classList.toggle('hidden', !isAd);
             document.getElementById('btnMasterResetPlan')?.classList.toggle('hidden', isTvv || isViewer);
-            document.getElementById('mainTabRoom')?.classList.toggle('hidden', isTvv);
-            document.getElementById('mainTabBan')?.classList.toggle('hidden', isTvv);
-            document.getElementById('mainTabHnManage')?.classList.toggle('hidden', !canOpenHnManage(user));
-            if (mainTab === 'hnManage' && !canOpenHnManage(user)) switchMainTab('calendar');
+            syncHnTabs(user);
+            if(!hnTabAllowed(user,mainTab))switchMainTab('calendar');
             document.getElementById('kpiCardSupportCost')?.classList.toggle('hidden', isTvv);
 
             if (isTvv && (mainTab === 'room' || mainTab === 'ban')) switchMainTab('calendar');
@@ -5545,6 +5538,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function openReadOnlyActivityModal(item) {
+            if(!canUserViewActivity(getCurrentUser(),item))return;
             readOnlyViewingActivityId = item.id;
             const user = getCurrentUser();
             const scopeNames = { AREA: '🌐 Lịch chung Khu vực / Công ty', BAN: '🏢 Lịch cấp Ban', NHOM: '👥 Lịch cấp Nhóm', PERSONAL: '👤 Lịch cá nhân' };
@@ -5623,7 +5617,6 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             document.getElementById('actFypRegistered').value = item.fypRegistered || '';
             document.getElementById('actFyp').value = item.fyp ?? '';
             loadHnFields(item);
-            document.getElementById('quickSchedulePicker').open = false;
             refreshQuickSchedule();
             document.getElementById('actRegBvln').value = item.regBvln || '';
             document.getElementById('actActBvln').value = item.actBvln || '';
@@ -6278,7 +6271,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             showToast(`Xin chào ${getRoleDisplayLabel(res.account.role)} ${res.account.name}!`);
         }
 
-        function handleChangePersonalPassword(e) {
+        async function handleChangePersonalPassword(e) {
             e.preventDefault();
             const newPass = document.getElementById('newPersonalPassword').value.trim();
             if (newPass.length < 4) return;
@@ -6286,8 +6279,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             if (!user) return;
             const idx = orgRoster.findIndex(u => u.code === user.code);
             if (idx !== -1) {
-                orgRoster[idx].password = newPass;
-                persistOrgRoster(true);
+                try{await accountVault.change(orgRoster[idx],newPass)}catch{showToast('Chưa đổi mật khẩu. Kiểm tra quyền và đồng bộ hồ sơ.');return}
                 document.getElementById('newPersonalPassword').value = '';
                 showToast('Đã cập nhật mật khẩu cá nhân thành công!');
             }
@@ -6781,12 +6773,11 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             }).join('');
         }
 
-        function resetSingleAgentPassword(code) {
+        async function resetSingleAgentPassword(code) {
             const idx = orgRoster.findIndex(u => u.code === code);
             if (idx === -1) return;
             const defPass = `Bvnt@${code.slice(-4)}`;
-            orgRoster[idx].password = defPass;
-            persistOrgRoster(true);
+            try{await accountVault.change(orgRoster[idx],defPass)}catch{showToast('Chưa đổi mật khẩu. Kiểm tra quyền và đồng bộ hồ sơ.');return}
             renderRosterDirectoryTable();
             showToast(`Đã đặt lại mật khẩu của ${code} thành ${defPass}`);
         }
@@ -6870,17 +6861,82 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const status=hnStatusInfo(item);
             return '<div class="p-3 rounded-xl border border-bvblue-200 bg-bvblue-50 space-y-1"><strong>'+status.label+'</strong><div>Hạn T+5: '+escapeHtml(formatDateVietnam(hnDeadline(item.date)))+'</div><div>FYP mục tiêu: '+(hnHas(item.hnTargetFyp)?hnNumber(item.hnTargetFyp)+' trđ':'—')+' · FYP thực tế: '+(hnHas(item.fyp)?hnNumber(item.fyp)+' trđ':'—')+'</div><div>HĐ ký đến T+5: '+(hnHas(item.hnSignedT5)?hnNumber(item.hnSignedT5):'—')+'</div><div>Chi phí dự kiến: '+(hnPlannedTotal(item)===null?'—':hnMoney(hnPlannedTotal(item)))+' · Chi phí đã nhập: '+hnMoney(getActivityInvestment(item).total)+'</div><div>Hỗ trợ sau chốt: '+hnMoney(getActivityInvestment(item).postCloseSupport)+'</div></div>';
         }
-        function canOpenHnManage(u) { return !!u && (['AD','TB','TN'].includes(u.role) || isViewerRole(u) || isExecAssistant(u)); }
+        function realUnit(x){return !!String(x||'').trim() && String(x).trim().toUpperCase()!=='ALL'}
+        function sameUnit(x,y){return realUnit(x)&&String(x).trim()===String(y||'').trim()}
+        function canOpenHnManage(u){return !!u&&(u.role==='AD'||isViewerRole(u)||((u.role==='TB'||u.role==='TN'&&realUnit(u.nhomCode))&&realUnit(u.banCode)))}
+        function hnTabAllowed(u,tab){
+            if(!['group','ban','room','hnManage'].includes(tab))return true;
+            if(!canOpenHnManage(u))return false;
+            if(u.role==='AD'||isViewerRole(u))return true;
+            return tab==='group'||tab==='hnManage'||(tab==='ban'&&u.role==='TB');
+        }
+        function syncHnTabs(u){
+            for(const tab of ['group','ban','room','hnManage']){
+                const btn=document.getElementById('mainTab'+tab[0].toUpperCase()+tab.slice(1));
+                const deny=!hnTabAllowed(u,tab);
+                if(btn){btn.hidden=deny;btn.style.display=deny?'none':'';btn.classList.toggle('hidden',deny)}
+            }
+            for(const opt of document.getElementById('hnManageLevel').options){
+                const tab={'HN Ban':'ban','HN Phòng':'room','HN Nhóm':'group'}[opt.value];
+                opt.hidden=opt.disabled=!!tab&&!hnTabAllowed(u,tab);
+                if(opt.disabled&&opt.selected)opt.parentElement.value='ALL';
+            }
+        }
+        function hnInScope(u,a){
+            if(!u||!a||a._deleted)return false;
+            if(u.role==='AD'||isViewerRole(u))return true;
+            if(!isManagedHn(a.category)&&!['TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category))return true;
+            if(u.role==='TVV')return !isManagedHn(a.category)&&a.ownerCode===u.code;
+            if(a.category==='HN Phòng'||!sameUnit(u.banCode,a.banCode))return false;
+            return u.role==='TB'||(u.role==='TN'&&a.category!=='HN Ban'&&sameUnit(u.nhomCode,a.nhomCode));
+        }
         function hnManagementBase() {
             const u=getCurrentUser();
-            if (!canOpenHnManage(u)) return [];
-            return getRoleVisibleActivities().filter(a=>{
-                if (!v32.event(a.category)) return false;
-                if (u.role==='AD'||isViewerRole(u)||isExecAssistant(u)) return true;
-                if (u.role==='TB') return a.category!=='HN Phòng' && a.banCode===u.banCode;
-                return (a.category==='HN Nhóm'||v32.tv(a.category)) && a.nhomCode===u.nhomCode && a.banCode===u.banCode;
-            });
+            return canOpenHnManage(u)?getRoleVisibleActivities().filter(a=>v32.event(a.category)&&hnInScope(u,a)):[];
         }
+        function reportVisible(){const u=getCurrentUser();return getRoleVisibleActivities().filter(a=>hnInScope(u,a))}
+        function eligibleFile(u,a){
+            return !!u&&u.status!=='PA'&&!isViewerRole(u)&&hnInScope(u,a)&&canUserViewActivity(u,a)&&
+            (u.role==='AD'||u.role==='TB'||u.role==='TN'||(u.role==='TVV'&&u.code===a.ownerCode&&!isManagedHn(a.category)));
+        }
+        // Wrap a random content key separately for the signed-in accounts allowed by the roster.
+        const accountVault=(()=>{
+          const enc=new TextEncoder(),base=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rand=n=>crypto.getRandomValues(new Uint8Array(n));
+          async function accountKey(u,salt){
+            const pw=u.password||('Bvnt@'+u.code.slice(-4));
+            const material=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+            return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode(JSON.stringify(['BVNT328',u.code,salt]))},material,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);
+          }
+          const params=(u,iv)=>({name:'AES-GCM',iv,additionalData:enc.encode('BVNT328:'+u.code)});
+          async function wrap(key,u){
+            const salt=base(rand(16)),iv=rand(12);
+            return {code:u.code,salt,iv:base(iv),data:base(await crypto.subtle.wrapKey('raw',key,await accountKey(u,salt),params(u,iv)))};
+          }
+          async function open(box,u){
+            const row=box.access.find(r=>r.code===u.code);
+            if(!row)throw Error('Quyền hồ sơ đã thay đổi. Nhờ AD mở và lưu lại hồ sơ để cập nhật.');
+            return crypto.subtle.unwrapKey('raw',bytes(row.data),await accountKey(u,row.salt),params(u,bytes(row.iv)),{name:'AES-GCM'},true,['encrypt','decrypt']);
+          }
+          async function share(key,a){
+            const users=orgRoster.filter(u=>u.status!=='PA'&&(a?eligibleFile(u,a):u.role==='AD'));
+            if(!users.some(u=>u.code===getCurrentUser()?.code))throw Error('Không còn quyền truy cập.');
+            return Promise.all(users.map(u=>wrap(key,{...u})));
+          }
+          async function change(u,password){
+            const actor=getCurrentUser(),old=u.password,next={...u,password},changes=[],cache=new Map();
+            if(!actor||actor.code!==u.code&&!hasAreaDeskAccess(actor))throw Error('Không có quyền đổi mật khẩu.');
+            for(const a of activities)for(const prop of ['guestSheet','adBox']){
+              const box=a[prop],row=box?.access?.find(r=>r.code===u.code);
+              if(!row)continue;
+              if(!cache.has(row.data))cache.set(row.data,await wrap(await open(box,u),next));
+              changes.push({a,prop,box,access:box.access.map(r=>r===row?cache.get(row.data):r)});
+            }
+            if(getCurrentUser()?.code!==actor.code||u.password!==old||!orgRoster.includes(u)||changes.some(x=>!activities.includes(x.a)||x.a[x.prop]!==x.box))throw Error('Dữ liệu vừa thay đổi, vui lòng thử lại.');
+            for(const {a,prop,box,access} of changes){a[prop]={...box,access};a.updatedAt=new Date().toISOString()}
+            u.password=password;persistOrgRoster(true);if(changes.length)saveToStorage();
+          }
+          return {open,share,change,fresh:()=>crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt'])};
+        })();
         function hnManagementRows(applyStatus=true) {
             const level=document.getElementById('hnManageLevel').value, state=document.getElementById('hnManageStatus').value;
             const search=(document.getElementById('globalSearchInput').value||'').trim().toLowerCase();
@@ -6987,19 +7043,10 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             } else {out.hnReportedAt='';out.hnReportedDate='';}
             return out;
         }
-        function setQuickDate(date) {document.getElementById('actDate').value=date;v32.due();refreshQuickSchedule();refreshHnFields();}
-        function setQuickTime(time) {document.getElementById('actTime').value=time;syncSessionFromTime();refreshQuickSchedule();}
         function refreshQuickSchedule() {
             const el=document.getElementById('actDate'), time=document.getElementById('actTime').value, day=el.value, date=parseIsoLocal(day);
             document.getElementById('quickScheduleSummary').textContent=(date?date.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}):'Chưa chọn ngày')+' · '+(time?time:'Buổi '+document.getElementById('actSession').value+' (chưa chọn giờ cụ thể)');
-            const today=getVietnamNow();
-            const button=(label,selected,action)=>'<button type="button" class="hn-touch text-sm font-bold border rounded-lg bg-white px-2 '+(selected?'hn-quick-selected':'border-gray-300 text-bvblue-800')+'" onclick="'+action+'">'+label+'</button>';
-            document.getElementById('quickDateButtons').innerHTML=['Hôm nay','Ngày mai','Ngày kia'].map((label,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);const iso=formatDateIso(d);return button(label+'<br>'+d.getDate()+'/'+(d.getMonth()+1),day===iso,"setQuickDate('"+iso+"')");}).join('');
-            document.getElementById('quickTimeButtons').innerHTML=[['Buổi sáng',['07:30','08:00','08:30','09:00','09:30','10:00']],['Buổi chiều',['13:30','14:00','14:30','15:00','15:30','16:00']],['Buổi tối',['18:00','18:30','19:00']]].map(([label,times])=>'<p class="text-sm font-bold text-gray-700">'+label+'</p><div class="grid grid-cols-3 gap-2">'+times.map(t=>button(t,time===t,"setQuickTime('"+t+"')")).join('')+'</div>').join('');
-            if(time){document.getElementById('quickHour').value=time.slice(0,2);document.getElementById('quickMinute').value=time.slice(3);}
         }
-        document.getElementById('quickHour').innerHTML=Array.from({length:24},(_,i)=>'<option>'+String(i).padStart(2,'0')+'</option>').join('');
-        document.getElementById('quickMinute').innerHTML=Array.from({length:60},(_,i)=>'<option>'+String(i).padStart(2,'0')+'</option>').join('');
         for(const id of ['actDate','actTime','actSession']) document.getElementById(id).addEventListener('change',()=>{refreshQuickSchedule();refreshHnFields();});
         for(const id of Object.keys(hnFormFields)) document.getElementById(id).addEventListener('input',refreshHnFields);
         // Keep statuses current on a page left open through midnight; no database writes.
@@ -7160,7 +7207,7 @@ function extend(d,a){
 const windows=new Map();
 function permitted(a){
  const u=getCurrentUser();if(!a||!u||window.__BVNT_READONLY_MODE__||isViewerRole(u)||!event(a.category)||!canUserViewActivity(u,a))return false;
- return u.role==='AD'||a.ownerCode===u.code||(a.category!=='HN Phòng'&&u.banCode&&u.banCode===a.banCode&&(u.role==='TB'||(u.role==='TN'&&a.nhomCode===u.nhomCode&&a.category!=='HN Ban')))
+ return eligibleFile(u,a);
 }
 function fileLink(a){return permitted(a)?'<button type="button" class="file32" data-file32="'+esc(a.id)+'">Hồ sơ KH ↗ '+(a.guestSheet?a.guestSheet.count+'/'+a.guestSheet.size+' dự'+(Number(a.guestCount)!==a.guestSheet.count?' · Lệch số khách':''):'· Chưa nhập')+'</button><small>'+(a.signedAt?'Đã ký':a.minutesAt?'Đã xuất biên bản':'')+'</small>':''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-file32]');if(b)openFile(b.dataset.file32)});
@@ -7178,7 +7225,7 @@ function openFile(id){
  doc.open();doc.write(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hồ sơ · ${esc(a.title)}</title><style>
  *{box-sizing:border-box}body{margin:0;background:#f2f6fa;font:16px/1.5 Arial;color:#163756}main{max-width:960px;margin:auto;padding:16px}header,section,details{background:white;border:1px solid #dce5ee;border-radius:15px;margin:12px 0;padding:16px}header{background:#003b73;color:white;border-top:5px solid #fdb813}h2,p{margin:4px 0}button,input,textarea,select{font:inherit;border:1px solid #bfcedd;border-radius:9px;padding:10px;max-width:100%;min-width:0}button{background:#e7f1fb;color:#004780;font-weight:bold;cursor:pointer;margin:3px}button.main{background:#005bac;color:white}input[type=checkbox]{width:21px;height:21px;vertical-align:middle}summary{cursor:pointer;font-weight:bold}.line{display:grid;grid-template-columns:26px 2fr ${simple?'':'2fr'} 94px 48px;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #e4edf4}.line input,.line select{width:100%}.line input[type=checkbox]{width:20px}#msg{color:#9a4400;font-weight:bold;position:sticky;top:0;background:#fff5da}#bar{position:sticky;bottom:0;background:white;padding:10px;box-shadow:0 -3px 12px #001c4114}table{width:100%;border-collapse:collapse}td,th{border:1px solid #789;padding:6px;text-align:left;overflow-wrap:anywhere}#paper{overflow-wrap:anywhere}small{display:block}.formgrid,.extra{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:8px 0}.extra{grid-column:2/-1}.formgrid input,.formgrid textarea{width:100%;display:block}.formgrid label{font-weight:bold;font-size:15px}.formgrid input,.formgrid textarea{font-weight:400;font-size:16px}@media(max-width:600px){.formgrid,.extra{grid-template-columns:1fr}}section[hidden],div[hidden]{display:none}@media(max-width:600px){main{padding:6px}.line{grid-template-columns:24px 1fr 46px}.line select{grid-column:2}.line label{grid-column:2}.line button{grid-column:3;grid-row:1}section{padding:10px}}@page{size:A4;margin:16mm}@media print{body,main,#paper{background:white;color:black;margin:0;padding:0;border:none}main>*:not(#paper),#paper button{display:none!important}tr{break-inside:avoid}}
  </style><main><header>BẢO VIỆT NHÂN THỌ · HỒ SƠ HỘI NGHỊ<h2>${esc(a.title)}</h2>${esc(a.hostName||a.ownerName)} · ${esc(a.nhomName)} · ${esc(a.banName)}<br>${esc(formatDateVietnam(a.date))} · ${esc(a.time||a.session)} · ${esc(a.venue||a.notes)} ${esc(a.commune)}</header><p id="msg" role="status"></p>
- <section id="unlock"><b>${a.guestSheet?'Mở hồ sơ khách hàng':'Đặt mật khẩu cho hồ sơ này'}</b><p>Dùng mật khẩu riêng từ 12 ký tự. Chỉ chia sẻ trực tiếp với quản lý có quyền xem. Không thể khôi phục mật khẩu đã quên.</p><input id="pass" type="password" placeholder="Mật khẩu hồ sơ">${a.guestSheet?'':'<input id="repeat" type="password" placeholder="Nhập lại mật khẩu">'}<button id="open" class="main">Tiếp tục</button></section>
+ <section id="unlock"><b id="unlockLabel">Đang mở hồ sơ…</b><div id="oldPass" hidden><p>Hồ sơ này đã mã hóa ở bản cũ. Nhập mật khẩu hồ sơ cũ để chuyển sang mở bằng tài khoản.</p><input id="pass" type="password" placeholder="Mật khẩu hồ sơ cũ" autocomplete="off"></div><button id="open" class="main" hidden>Tiếp tục</button></section>
  <div id="work" hidden><details id="importer"><summary>Dán danh sách hoặc nhập Excel</summary><p>Mỗi dòng một khách. Cột đầu là họ tên, cột hai là mã hoặc tên TVV mời. Có thể nhập lại file Excel đã xuất.</p><textarea id="paste" rows="4" style="width:100%"></textarea><button id="append">Thêm danh sách</button><input id="xlsx" type="file" accept=".xlsx,.xls,.csv"></details>
  <section><b id="count"></b><p id="warn"></p><div id="lines"></div><button id="add">+ Thêm khách</button><button id="all">Tích tất cả tham dự</button><div id="byAgent"></div></section>
  <div id="bar"><button class="main" id="save">Lưu danh sách</button><button id="export">Xuất Excel</button><button id="preview">Xem biên bản</button><label><input type="checkbox" id="signed"> Đã ký</label></div></div>
@@ -7190,19 +7237,31 @@ function openFile(id){
  windows.get(id).unsaved=()=>pending;w.onbeforeunload=e=>{if(pending){e.preventDefault();e.returnValue=''}};
  by('open').onclick=async()=>{
  if(!valid())return;
- const p=by('pass').value;if(p.length<12||(!a.guestSheet&&p!==by('repeat').value))return msg('Kiểm tra độ dài và mật khẩu nhập lại.');
+ if(live()?.guestSheet?.ct!==token)return msg('Dữ liệu vừa thay đổi, hãy mở lại hồ sơ.');
+ const old=a.guestSheet&&!a.guestSheet.access;
+ const p=by('pass').value;
+ if(old&&!p)return msg('Nhập mật khẩu cũ để mở dữ liệu đã mã hóa.');
  by('open').disabled=true;
  try{
  salt=a.guestSheet?.salt||base(crypto.getRandomValues(new Uint8Array(16)));
+ if(old){
  const raw=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveKey']);
- key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(salt),iterations:600000},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(salt),iterations:600000},raw,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+ }else key=a.guestSheet?await accountVault.open(a.guestSheet,getCurrentUser()):await accountVault.fresh();
  if(a.guestSheet)rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(a.guestSheet.iv),additionalData:aad},key,bytes(token))));
  if(!valid())return;
+ if(old&&writable()){
+ const access=await accountVault.share(key,live());
+ if(!valid()||!writable()||live().guestSheet?.ct!==token||live().guestSheet.access)throw Error('Hồ sơ đã thay đổi.');
+ commit({guestSheet:{...live().guestSheet,access}});
+ }
  by('unlock').remove();by('work').hidden=false;msg('');by('signed').checked=!!a.signedAt;
  if(!writable()){for(const k of ['importer','add','save','all'])by(k).hidden=true;by('signed').disabled=true}
  if(!rows.length&&writable())rows.push({name:'',agent:'',yes:false});render();
- }catch{msg('Không mở được hồ sơ. Kiểm tra mật khẩu và kết nối HTTPS.');if(by('open'))by('open').disabled=false}
+ }catch(err){msg(old?'Không mở được hồ sơ cũ. Kiểm tra mật khẩu và đồng bộ.':err.message?.startsWith('Quyền')?err.message:'Không mở được hồ sơ. Kiểm tra tài khoản, kết nối HTTPS và đồng bộ.');if(by('open')){by('open').disabled=false;by('open').hidden=false;by('unlockLabel').textContent='Chưa mở được hồ sơ'}}
  };
+ if(a.guestSheet&&!a.guestSheet.access){if(!writable())by('oldPass').querySelector('p').textContent='Hồ sơ cũ cần mật khẩu để đọc. Người có quyền sửa có thể mở một lần để chuyển sang dùng tài khoản.';by('unlockLabel').textContent='Mở hồ sơ cũ';by('oldPass').hidden=false;by('open').hidden=false}
+ else queueMicrotask(()=>{if(!w.closed&&valid())by('open').click()});
  const named=()=>rows.filter(r=>r.name.trim()),attend=()=>named().filter(r=>r.yes),agentName=r=>inv.find(u=>u.code===r.agent)?.name||r.agent||'Chưa chọn';
  function summary(){
  const ns=named(),seen=new Set(),dup=new Set(),counts=new Map();
@@ -7472,10 +7531,11 @@ function openFile(id){
  try{
  by('save').disabled=true;
  const iv=crypto.getRandomValues(new Uint8Array(12)),data=enc.encode(JSON.stringify(named()));if(data.length>550000)throw Error('Danh sách quá lớn.');
- const ct=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,data));
+ const sessionKey=await accountVault.fresh(),access=await accountVault.share(sessionKey,live());
+ const ct=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},sessionKey,data));
  if(oldCount!==live()?.guestCount)throw Error('Số khách vừa được cập nhật. Kiểm tra lại.');if(rev!==revision)throw Error('Danh sách vừa thay đổi, bấm Lưu lại.');
  if(live().guestCount!==a.guestCount&&token===a.guestSheet?.ct&&Number(live().guestCount)!==attend().length&&!w.confirm('Số khách đã thay đổi trong lịch. Dùng số khách đã tích thay thế?'))return;
- const n=attend().length;commit({guestSheet:{ct,iv:base(iv),salt,size:named().length,count:n},guestCount:String(n),signedAt:by('signed').checked?live().signedAt||new Date().toISOString():''});pending=false;summary();msg('Đã lưu trên thiết bị · '+n+' khách tham dự. Xem trạng thái đồng bộ ở lịch chính.')
+ const n=attend().length;commit({guestSheet:{ct,iv:base(iv),salt,access,size:named().length,count:n},guestCount:String(n),signedAt:by('signed').checked?live().signedAt||new Date().toISOString():''});pending=false;summary();msg('Đã lưu trên thiết bị · '+n+' khách tham dự. Xem trạng thái đồng bộ ở lịch chính.')
  }catch(e){msg(e.message)}finally{by('save').disabled=false}
  };
  function exportable(){if(!valid())return false;if(pending){msg('Lưu danh sách trước khi xuất.');return false}return true}
@@ -7495,7 +7555,7 @@ function summary(){
 function stats(rows){
  const arr=rows.filter(a=>tv(a.category)&&a.status!=='CANCELLED'),done=arr.filter(a=>hnStatusInfo(a).key==='reported'),n=new Set(arr.map(a=>a.hostCode||a.ownerCode)).size;
  const sum=(l,f)=>l.reduce((s,x)=>s+hnNumber(f(x)),0),f=sum(done,x=>x.fyp);
- const user=getCurrentUser(),team=active().filter(p=>p.role==='TVV'&&(canViewAllAreaBans(user)?(filterBanCode==='ALL'||p.banCode===filterBanCode):p.banCode===user.banCode)&&(user.role==='TN'&&!isExecAssistant(user)?p.nhomCode===user.nhomCode:(filterNhomCode==='ALL'||p.nhomCode===filterNhomCode)));
+ const user=getCurrentUser(),team=active().filter(p=>p.role==='TVV'&&(['AD','VIEWER'].includes(user.role)?(filterBanCode==='ALL'||p.banCode===filterBanCode):p.banCode===user.banCode)&&(user.role==='TN'?p.nhomCode===user.nhomCode:(filterNhomCode==='ALL'||p.nhomCode===filterNhomCode)));
  const owners=new Set(arr.map(a=>a.hostCode||a.ownerCode)),ratio=hnPct(team.filter(p=>owners.has(p.code)).length,team.length);
  $('vstats').innerHTML=arr.length?'<details class="vpanel"><summary>Hiệu quả TVNN · '+arr.length+' cuộc / '+n+' người tổ chức</summary><p>TVV hoạt động có tổ chức TVNN · '+ratio+'</p><p>'+(arr.length/(n||1)).toFixed(1)+' cuộc/người · '+done.length+' đã báo cáo</p><p>Khách/cuộc '+(done.length?(sum(done,x=>x.guestCount)/done.length).toFixed(1):'—')+' · FYP/cuộc '+(done.length?(f/done.length).toFixed(1)+' trđ':'—')+' · Có doanh thu '+hnPct(done.filter(x=>hnNumber(x.fyp)>0).length,done.length)+' · Chi phí/FYP '+hnPct(sum(done,x=>getActivityInvestment(x).total),f*1e6)+'</p></details>':''
 }
@@ -7537,22 +7597,31 @@ const ledger=(()=>{
  function lock(){clear();refresh()}
  function show(id=null){
    if(!financeAD())return;
+   if(id!==null&&!hnManagementBase().some(a=>a.id===id))return;
    owner=getCurrentUser().code;focusId=id; $('adForm').reset();$('adError').textContent='';
    $('adDialog').showModal();
    if(allowed()&&id!==null)return edit();
-   const first=!records().length;
-   $('adName').textContent=first?'Tạo mật khẩu chi phí AD':'Mở sổ chi phí Công ty';
-   $('adRate').required=false;$('adPassPane').hidden=false;$('adEdit').hidden=true;$('adRepeat').hidden=!first;
-   $('adConfirm').required=first;$('adPass').required=true;
-   $('adSave').textContent=first?'Tạo và mở sổ':'Mở sổ';$('adPass').focus();
+   $('adRate').required=false;$('adPassPane').hidden=true;$('adEdit').hidden=true;$('adRepeat').hidden=true;
+   $('adConfirm').required=false;$('adPass').required=false;
+   const legacy=records().length&&!records().some(a=>a.adBox.access);
+   if(legacy){
+     $('adName').textContent='Mở sổ chi phí cũ';$('adPassPane').hidden=false;$('adPass').required=true;$('adSave').textContent='Mở sổ cũ';$('adPass').focus();return;
+   }
+   $('adName').textContent='Đang mở chi phí Công ty…';$('adSave').disabled=true;
+   unlock().catch(err=>{$('adError').textContent=err.message;$('adName').textContent='Chưa mở được sổ';$('adSave').textContent='Thử lại'}).finally(()=>{$('adSave').disabled=false});
  }
  async function unlock(){
-   const e=epoch,pass=$('adPass').value,all=records();
-   if(!crypto.subtle)throw Error('Cần mở trang qua HTTPS để bảo vệ chi phí.');
-   if(pass.length<12||(!all.length&&pass!==$('adConfirm').value))throw Error('Mật khẩu tối thiểu 12 ký tự. Khi tạo mới cần nhập lại trùng khớp.');
-   const s=all[0]?.adBox.s||base(rand(16));
-   const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
-   const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(s),iterations:600000},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+   const e=epoch,pass=$('adPass').value,all=records(),actor=getCurrentUser();
+   if(!financeAD()||owner!==actor.code||!crypto.subtle)throw Error('Kiểm tra tài khoản AD và kết nối HTTPS.');
+   const first=all.find(a=>a.adBox.access),s=all[0]?.adBox.s||base(rand(16));
+   if(all.some(a=>a.adBox.s!==s))throw Error('Dữ liệu thuộc nhiều sổ. Chưa ghi đè.');
+   let k;
+   if(first)k=await accountVault.open(first.adBox,actor);
+   else if(all.length){
+     if(pass.length<12)throw Error('Nhập mật khẩu sổ cũ.');
+     const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+     k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(s),iterations:600000},raw,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+   }else k=await accountVault.fresh();
    const tmp=new Map();
    for(const a of all){
      const b=a.adBox;
@@ -7561,10 +7630,14 @@ const ledger=(()=>{
        tmp.set(a.id,{token:b.ct,value:JSON.parse(new TextDecoder().decode(data))});
      }catch{throw Error('Sai mật khẩu hoặc dữ liệu khác khóa. Không ghi đè.')}
    }
-   if(e!==epoch||!financeAD())return;
+   const legacy=all.filter(a=>!a.adBox.access);
+   const access=legacy.length?await accountVault.share(k,null):null;
+   if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)return;
+   if(all.length!==records().length||all.some(a=>!activities.includes(a)||a.adBox.ct!==tmp.get(a.id).token))throw Error('Dữ liệu đã thay đổi. Mở lại sổ.');
+   if(legacy.length){for(const a of legacy){a.adBox={...a.adBox,access};a.updatedAt=new Date().toISOString()}saveToStorage()}
    salt=s;key=k;cache.clear();tmp.forEach((v,i)=>cache.set(i,v));
    $('adPass').value=$('adConfirm').value='';refresh();
-   if(focusId===null){$('adDialog').close();if(!all.length)showToast('Mật khẩu được xác lập khi lưu khoản hỗ trợ đầu tiên.')}else edit();
+   if(focusId===null){$('adDialog').close();if(!all.length)showToast('Đã mở sổ chi phí Công ty.')}else edit();
  }
  function current(){return hnManagementBase().find(a=>a.id===focusId&&(splitHN(a.category)||a.category==='HN Phòng'))}
  function edit(){
@@ -7595,18 +7668,19 @@ const ledger=(()=>{
    const v=values(),d=calc(a,v);
    if(moneyK(v.reward)>0&&hnStatusInfo(a).key!=='reported')throw Error('Cần có kết quả T+5 trước khi nhập thưởng.');
    if(d.paid>d.total)throw Error('Số đã trả vượt hỗ trợ thực tế. Kiểm tra lại số người và khoản chi.');
+   const access=await accountVault.share(key,null);
    const iv=rand(12),ct=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(String(a.id))},key,enc.encode(JSON.stringify(v))));
    if(epoch!==e||!allowed()||JSON.stringify(current())!==version)throw Error('Lịch đã thay đổi, vui lòng mở lại.');
-   const next={...a,adBox:{s:salt,iv:base(iv),ct},updatedAt:new Date().toISOString()};
+   const next={...a,adBox:{s:salt,iv:base(iv),ct,access},updatedAt:new Date().toISOString()};
    if(a.category==='HN Phòng')next.room32=true;if(!a.splitVersion){next.originalV30=getActivityInvestment(a).total;next.splitVersion=1}
    activities[activities.indexOf(a)]=next;cache.set(a.id,{token:ct,value:v});saveToStorage();$('adDialog').close();refreshAllViews();refresh();showToast('Đã lưu chi phí Công ty trên thiết bị. Kiểm tra trạng thái đồng bộ Firebase.');
  }
  $('adForm').onsubmit=async ev=>{
   ev.preventDefault();$('adError').textContent='';$('adSave').disabled=true;
-  try{if(!$('adPassPane').hidden)await unlock();else await save()}catch(err){$('adError').textContent=err.message}finally{$('adSave').disabled=false}
+  try{if($('adEdit').hidden)await unlock();else await save()}catch(err){$('adError').textContent=err.message}finally{$('adSave').disabled=false}
  };
  $('adEdit').oninput=preview;
- $('adDialog').onclose=()=>{$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';$('adTip').textContent='';focusId=null};
+ $('adDialog').onclose=()=>{if(!allowed())epoch++;$('adSave').disabled=false;$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';$('adTip').textContent='';focusId=null};
  function action(a){
    if(!financeAD()||!(splitHN(a.category)||a.category==='HN Phòng'))return '';
    const d=info(a);
