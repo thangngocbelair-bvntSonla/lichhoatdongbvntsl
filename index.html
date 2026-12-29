@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.2)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.3)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -161,6 +161,38 @@ body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.per
 #unitPanel .upDetail button{width:100%;text-align:left;border-top:1px solid #dae5ee}
 #hnManageRows,#unitDetail{scroll-margin-top:108px}
 @media(max-width:600px){#unitPanel .upGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#unitPanel .upGrid.upAlerts{grid-template-columns:repeat(3,minmax(0,1fr))}#unitPanel .upGrid>*{padding:8px;font-size:12px}#unitPanel .upList>*{font-size:12px;padding:8px 5px;gap:3px;grid-template-columns:1.8fr .7fr .7fr 1fr}}
+</style><style>
+#unitFilterBtn,#unitReset,#unitSelection,#unitPanel .unitProgress,#unitPanel .unitReported{display:none}
+@media(max-width:767px){
+ #sectionHnManage.unitCompact{padding:12px}
+ #sectionHnManage.unitCompact>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #sectionHnManage.unitCompact h2{grid-column:1/-1;font-size:17px}
+ #sectionHnManage.unitCompact>div:first-child button,.unitCompact #unitReset{font-size:14px;min-height:44px;padding:8px 4px;border-radius:12px;font-weight:700}
+ .unitCompact #unitFilterBtn,.unitCompact #unitReset{display:block;color:#004b8e;border:1px solid #bdd6ed;background:#f2f8ff}
+ .unitCompact #unitFilterBtn[aria-expanded=true]{background:#d8ecff}
+ .unitCompact:not(.unitOpen) #unitFilters{display:none}
+ .unitCompact #unitFilters{grid-template-columns:minmax(0,1fr);gap:8px}
+ .unitCompact #unitFilters select{min-width:0;max-width:100%;font-size:16px;min-height:44px}
+ .unitCompact:not(.unitOpen) #unitSelection:not(:empty){display:block;color:#004b8e;font-size:12px;margin-top:8px;overflow-wrap:anywhere}
+ .unitCompact #unitPanel{margin-top:12px}
+ .unitCompact #unitPanel h3:first-of-type{margin-top:6px}
+ .unitCompact #unitPanel .upAlerts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:5px}
+ .unitCompact #unitPanel .upAlerts button{padding:8px 6px;line-height:1.35}
+ .unitCompact #unitPanel .upAlerts strong{font-size:22px;margin-bottom:4px}
+ .unitCompact #unitPanel .unitProgress,.unitCompact #unitPanel .unitReported{display:block}
+ .unitCompact #unitPanel .unitOldCount{display:none}
+ .unitCompact #unitPanel .unitProgress{margin-top:14px;border:1px solid #d6e4ef;padding:12px;border-radius:12px}
+ .unitProgress b{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ .unitProgress strong{font-size:18px;color:#005bac}
+ .unitProgress progress{display:block;appearance:none;width:100%;height:9px;background:#e3edf7;border:0;border-radius:6px;overflow:hidden;margin:8px 0}
+ .unitProgress progress::-webkit-progress-bar{background:#e3edf7}
+ .unitProgress progress::-webkit-progress-value{background:#005bac;border-radius:6px}
+ .unitProgress progress::-moz-progress-bar{background:#005bac;border-radius:6px}
+ #unitPanel .unitProgress details{background:#fff6d8;border-radius:9px;margin-top:10px;border:1px solid #f2d47e}
+ #unitPanel .unitProgress summary{color:#794400;padding:12px 10px;min-height:46px}
+ #unitPanel .unitProgress details div{font-size:13px;border-top:1px solid #f2d47e;padding:9px 10px}
+ #unitPanel .unitProgress details:empty{display:none}
+}
 </style></head>
 <body class="bg-white text-gray-800 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -792,13 +824,15 @@ body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.per
         </div>
 
         <section id="sectionHnManage" class="hidden bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-extrabold text-bvblue-800"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i><span id="unitHeading">Quản trị hội nghị khách hàng</span></h2><button type="button" class="hn-touch bg-bvblue-600 text-white rounded-xl px-4 py-2 font-bold" onclick="exportHnManagement()">Xuất Excel</button></div>
+            <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-extrabold text-bvblue-800"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i><span id="unitHeading">Quản trị hội nghị khách hàng</span></h2><button type="button" id="unitFilterBtn" aria-controls="unitFilters" aria-expanded="false" onclick="toggleUnitFilters()"><i class="fa-solid fa-filter" aria-hidden="true"></i> Bộ lọc<span id="unitFilterCount"></span></button><button type="button" class="hn-touch bg-bvblue-600 text-white rounded-xl px-4 py-2 font-bold" onclick="exportHnManagement()">Xuất Excel</button></div>
             <p id="unitAdminNote" class="text-sm text-gray-600">Các báo cáo chung không cộng chi phí Công ty trong sổ riêng. Mở sổ để xuất đủ số liệu. Lịch V30 chưa tách nguồn giữ tổng cũ. Hạn báo cáo: hết ngày T+5 (ngày lịch).</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div id="unitFilters" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label class="text-sm font-bold">Cấp tổ chức<select id="hnManageLevel" onchange="renderHnManagement()" class="hn-touch w-full mt-1 border border-gray-300 rounded-xl p-2"><option value="ALL">Tất cả cấp</option><option>HN Phòng</option><option>HN Ban</option><option>HN Nhóm</option><option>TVNN Tiệc mặn</option><option>TVNN Tặng quà</option></select></label>
                 <label class="text-sm font-bold">Tiến độ<select id="hnManageStatus" onchange="renderHnManagement()" class="hn-touch w-full mt-1 border border-gray-300 rounded-xl p-2"><option value="ALL">Tất cả trạng thái</option><option value="planned">Chưa đến ngày tổ chức</option><option value="pending">Chờ báo cáo</option><option value="late">Quá hạn T+5</option><option value="reported">Đã báo cáo</option><option value="cancelled">Đã hủy</option></select></label>
                 <label class="text-sm font-bold">Hồ sơ thanh toán<select id="docFilter" onchange="renderHnManagement()" class="hn-touch w-full mt-1 border border-gray-300 rounded-xl p-2"><option value="ALL">Tất cả hồ sơ</option><option value="waiting">Chưa nộp (đã đến ngày tổ chức)</option><option value="new">Chưa lập</option><option value="out">Đã xuất</option><option value="signed">Đã ký</option><option value="sent">Đã nộp</option></select></label>
+                <button id="unitReset" type="button" onclick="resetUnitFilters()">Xóa bộ lọc</button>
             </div>
+            <div id="unitSelection"></div>
             <div id="unitPanel" hidden></div>
             <div id="unitPrevious" class="space-y-3"><div id="hnManageKpis" class="grid grid-cols-2 lg:grid-cols-5 gap-2"></div>
             <div id="vstats"></div><section id="adStats" class="space-y-3"></section><div id="hnManageTotals" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
@@ -6943,6 +6977,17 @@ function unitSchedule(a){
  const {id,title,date,time,session,category,priority,ownerName,ownerRole,banName,nhomName,visibilityScope,venue,commune,status}=a;
  return {id,title,date,time,session,category,priority,ownerName,ownerRole,banName,nhomName,visibilityScope,venue,commune,status,notes:[venue,commune].filter(Boolean).join(' · '),scheduleOnly:true};
 }
+window.matchMedia('(max-width:767px)').addEventListener?.('change',()=>{
+ if(mainTab==='hnManage'&&document.getElementById('sectionHnManage').classList.contains('unitCompact'))renderHnManagement();
+});
+function toggleUnitFilters(){
+ const open=document.getElementById('sectionHnManage').classList.toggle('unitOpen');
+ document.getElementById('unitFilterBtn').setAttribute('aria-expanded',String(open));
+}
+function resetUnitFilters(){
+ document.querySelectorAll('#unitFilters select').forEach(s=>s.value='ALL');
+ renderHnManagement();
+}
 function unitRole(u){
  const el=id=>document.getElementById(id),p=el('unitPanel'),key=JSON.stringify([u?.role,u?.code,u?.banCode,u?.nhomCode]);
  const title=({TB:'Điều hành HNKH Ban',TN:'Điều hành HNKH Nhóm'})[u?.role];
@@ -6950,7 +6995,11 @@ function unitRole(u){
  el('unitHeading').textContent=title||'Quản trị hội nghị khách hàng';
  el('unitAdminNote').hidden=!!title;
  p.hidden=!title||!canOpenHnManage(u);
+ el('sectionHnManage').classList.toggle('unitCompact',!p.hidden);
  if(p.dataset.user!==key){
+  el('sectionHnManage').classList.remove('unitOpen');
+  el('unitFilterBtn').setAttribute('aria-expanded','false');
+  el('unitSelection').textContent=el('unitFilterCount').textContent='';
   p.dataset.user=key;p.replaceChildren();p.onclick=null;
   el('unitPrevious').hidden=!!title;
   for(const id of ['hnManageRows','hnManageSummary','hnManageTotals','hnManageExtraKpis','hnManageKpis','vstats','adStats'])el(id).replaceChildren();
@@ -6960,6 +7009,9 @@ function unitRole(u){
 function unitOverview(u){
  unitRole(u);
  const el=id=>document.getElementById(id),p=el('unitPanel');if(p.hidden)return;
+ const picks=[...document.querySelectorAll('#unitFilters select')].filter(s=>s.value!=='ALL');
+ el('unitFilterCount').textContent=picks.length?' ('+picks.length+')':'';
+ el('unitSelection').textContent=picks.map(s=>s.selectedOptions[0]?.textContent).join(' · ');
  const ban=u.role==='TB',esc=x=>escapeHtml(String(x??'')),fmt=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:2});
  const today=formatDateIso(getVietnamNow()),key=a=>hnStatusInfo(a,today).key;
  const rows=hnManagementRows(false,true).filter(a=>a.status!=='CANCELLED');
@@ -6989,12 +7041,28 @@ function unitOverview(u){
  const expanded=p.querySelector('details')?.open,prev=el('unitPrevious');
  const last=el('unitDetail'),saved=last&&!last.hidden?last.dataset.set:null,oldLabel=last?.dataset.label;
  const period=hnSelectedMonth?hnSelectedMonth.split('-').reverse().join('/'):'Tất cả kỳ';
- p.innerHTML='<b>'+esc(ban?u.ban||u.banCode:u.nhom||u.nhomCode)+' · '+esc(period)+'</b><h3>Việc cần xử lý</h3><div class="upGrid upAlerts">'+alerts.map(([k,l])=>'<button type="button" data-alert="'+k+'" aria-pressed="'+(chosen===k)+'"><strong>'+rows.filter(a=>k==='waiting'?a.date<=today&&!a.submittedAt:key(a)===k).length+'</strong>'+l+'</button>').join('')+'</div><small>Chạm để xem danh sách. Hạn báo cáo đến hết ngày thứ 5 sau hội nghị.</small>'+
- '<h3>Kết quả trong kỳ</h3><div class="upGrid">'+[['Lịch đã đăng ký',rows.length],['Đã tổ chức',t.held],['Lượt KH thực tế',fmt(t.guests)],['FYP T+5 (trđ)',fmt(t.fyp)],['FYP / HN đã báo cáo (trđ)',t.sent?fmt(t.fyp/t.sent):'—'],['TVV có lịch tổ chức',(people.length-missing.length)+' / '+people.length]].map(([l,n])=>'<div>'+l+'<strong>'+n+'</strong></div>').join('')+'</div><small>Tổng hợp theo kỳ, cấp tổ chức và tìm kiếm, loại lịch hủy. Tiến độ và hồ sơ chỉ lọc danh sách bên dưới. FYP tính trên '+t.sent+' hội nghị đã báo cáo.</small>'+
+ const count=people.length-missing.length;
+ const progress='<section class="unitProgress"><b>TVV có lịch tổ chức<strong>'+(people.length?fmt(100*count/people.length)+'%':'—')+'</strong></b>'+
+ (people.length?'<progress aria-label="Tỷ lệ TVV có lịch tổ chức" value="'+count+'" max="'+people.length+'"></progress><small>'+count+'/'+people.length+' TVV có lịch trong bộ lọc</small>':'<small>Không có TVV trong phạm vi đang xem.</small>')+'</section>';
+ p.innerHTML='<b>'+esc(ban?u.ban||u.banCode:u.nhom||u.nhomCode)+' · '+esc(period)+'</b><h3>Việc cần xử lý</h3><div class="upGrid upAlerts">'+alerts.map(([k,l])=>'<button type="button" data-alert="'+k+'" aria-pressed="'+(chosen===k)+'"><strong>'+rows.filter(a=>k==='waiting'?a.date<=today&&!a.submittedAt:key(a)===k).length+'</strong>'+l+'</button>').join('')+'</div><small>Chạm để xem danh sách. Hạn báo cáo đến hết ngày thứ 5 sau hội nghị.</small>'+progress+
+ '<h3>Kết quả trong kỳ</h3><div class="upGrid">'+[['Lịch đã đăng ký',rows.length],['Đã tổ chức',t.held],['Lượt KH thực tế',fmt(t.guests)],['FYP T+5 (trđ)',fmt(t.fyp)],['FYP / HN đã báo cáo (trđ)',t.sent?fmt(t.fyp/t.sent):'—'],['TVV có lịch tổ chức',(people.length-missing.length)+' / '+people.length],['HN đã báo cáo',t.sent]].map(([l,n],i)=>'<div class="'+(i===5?'unitOldCount':i===6?'unitReported':'')+'">'+l+'<strong>'+n+'</strong></div>').join('')+'</div><small>Tổng hợp theo kỳ, cấp tổ chức và tìm kiếm, loại lịch hủy. Tiến độ và hồ sơ chỉ lọc danh sách bên dưới. FYP tính trên '+t.sent+' hội nghị đã báo cáo.</small>'+
  '<h3>Theo hình thức tổ chức</h3>'+table('Hội nghị')+[...(ban?['HN Ban']:[]),'HN Nhóm','TVNN Tiệc mặn','TVNN Tặng quà'].map(c=>group(c,rows.filter(a=>a.category===c))).join('')+'</div>'+
  '<h3>'+(ban?'Tiến độ từng Nhóm':'Tiến độ từng người tổ chức')+'</h3>'+table(ban?'Nhóm':'Đầu mối')+[...units.values()].sort((a,b)=>b.list.length-a.list.length).map(x=>group(x.name,x.list,ban?x.members.length?x.members.filter(m=>planned.has(code(m.code))).length+'/'+x.members.length+' TVV có lịch':'':x.members[0]?.code||'Quản lý',x.members)).join('')+'</div>'+
  '<div id="unitDetail" hidden class="upDetail"></div><details '+(expanded?'open':'')+'><summary>TVV chưa có lịch tổ chức trong bộ lọc ('+missing.length+')</summary>'+missing.map(x=>'<div>'+esc([x.name,x.code,x.nhom].filter(Boolean).join(' · '))+'</div>').join('')+'</details>'+
  '<button type="button" class="upLink" data-extra aria-expanded="'+!prev.hidden+'">'+(prev.hidden?'Xem':'Thu gọn')+' chỉ số chi tiết và chi phí</button>';
+ const missingBox=p.querySelector('details'),meter=p.querySelector('.unitProgress');
+ const positionMissing=()=>{
+  if(window.matchMedia('(max-width:767px)').matches){
+   meter.append(missingBox);
+   missingBox.hidden=!missing.length;
+   missingBox.querySelector('summary').textContent='TVV chưa có lịch ('+missing.length+')';
+  }else{
+   el('unitDetail').after(missingBox);
+   missingBox.hidden=false;
+   missingBox.querySelector('summary').textContent='TVV chưa có lịch tổ chức trong bộ lọc ('+missing.length+')';
+  }
+ };
+ positionMissing();
  p.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-extra')){prev.hidden=!prev.hidden;b.setAttribute('aria-expanded',String(!prev.hidden));b.textContent=(prev.hidden?'Xem':'Thu gọn')+' chỉ số chi tiết và chi phí';return}
