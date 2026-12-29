@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.1)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.2)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -143,6 +143,24 @@
 #myTvnn331 small{display:block;padding:8px 12px;background:#f7fafc;color:#445d74;font-size:12px}
 body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.personal32 #sectionCalendar>div:has(#statTotal),body.personal32 #sectionGroup div:has(> #groupTotalCost),body.personal32 #sectionGroup table :is(th,td):nth-child(5),body.personal32 #sectionGroup table :is(th,td):nth-child(6),body.personal32 #mainTabRoom,body.personal32 #mainTabBan{display:none!important}
 .vpanel{color:#143b60;background:#f4f8fc;border:1px solid #cce0f5;padding:14px;border-radius:16px;font-size:14px;line-height:1.45}.vpanel>*+*{margin-top:12px}.vpanel summary{cursor:pointer;font-weight:bold;padding:9px 0;color:#004780}.vpanel details{border-top:1px solid #ccddea}.vpanel label{font-weight:600;display:block}.vpanel input,.vpanel select{min-width:0;background:white}.vpanel input[type=checkbox]{width:19px;height:19px;vertical-align:middle}.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vpanel button,.file32{color:#004780;font-weight:bold;border:1px solid #a8cce6;background:white;padding:9px;border-radius:10px;margin:4px 0;font-size:14px}.vpanel strong{display:block;padding:8px 0}.vpanel fieldset{min-width:0}.vpanel fieldset:disabled{opacity:.7}#vpeople{max-height:190px;overflow:auto}#vpeople label{padding:7px}@media(max-width:440px){.vgrid{grid-template-columns:1fr}.vpanel{padding:12px}}
+</style><style>#unitPanel{color:#123958;font-size:14px;overflow-wrap:anywhere}
+#unitPanel h3{font-weight:800;font-size:16px;margin:16px 0 8px;color:#003f73}
+#unitPanel .upGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#unitPanel .upGrid>*{padding:10px;border:1px solid #d6e4ef;border-radius:12px;background:#f4f9fe;text-align:left}
+#unitPanel .upGrid strong{display:block;font-size:20px;color:#004986}
+#unitPanel button{min-height:44px;font-weight:700}
+#unitPanel button:hover,#unitPanel button[aria-pressed=true]{background:#e2f1ff;border-color:#0064aa}
+#unitPanel button:first-child strong{color:#ad340b}
+#unitPanel .upList{border:1px solid #dae5ee;border-radius:12px;overflow:hidden}
+#unitPanel .upList>*{display:grid;grid-template-columns:2fr repeat(3,1fr);align-items:center;gap:6px;width:100%;padding:10px;text-align:right;border-bottom:1px solid #e6eef4}
+#unitPanel .upList>*:first-child{background:#004780;color:white;font-size:12px;font-weight:bold}
+#unitPanel .upList span:first-child{text-align:left}
+#unitPanel small{display:block;font-size:12px;line-height:1.5;color:#52657a;font-weight:500}
+#unitPanel summary,#unitPanel .upLink{cursor:pointer;padding:12px 0;font-weight:700;color:#005494}
+#unitPanel .upDetail{padding:10px;background:#f6f9fc;border-radius:10px;margin-top:8px}
+#unitPanel .upDetail button{width:100%;text-align:left;border-top:1px solid #dae5ee}
+#hnManageRows,#unitDetail{scroll-margin-top:108px}
+@media(max-width:600px){#unitPanel .upGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#unitPanel .upGrid.upAlerts{grid-template-columns:repeat(3,minmax(0,1fr))}#unitPanel .upGrid>*{padding:8px;font-size:12px}#unitPanel .upList>*{font-size:12px;padding:8px 5px;gap:3px;grid-template-columns:1.8fr .7fr .7fr 1fr}}
 </style></head>
 <body class="bg-white text-gray-800 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -248,7 +266,7 @@ body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.per
                 <button id="mainTabBoss" onclick="switchMainTab('boss')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
                     <i class="fa-solid fa-user-ninja mr-2 text-purple-600"></i> HN BOSS
                 </button>
-                <button id="mainTabHnManage" onclick="switchMainTab('hnManage')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center hidden"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i> Quản trị HNKH</button>
+                <button id="mainTabHnManage" onclick="switchMainTab('hnManage')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center hidden"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i> <span id="unitTab">Quản trị HNKH</span></button>
             </div>
             <p class="mt-1 px-1 text-[10px] text-gray-500 lg:hidden"><i class="fa-solid fa-arrows-left-right mr-1 text-bvblue-600"></i>Vuốt ngang thanh này để xem đủ các mục</p>
             </div>
@@ -774,18 +792,19 @@ body.personal32 #statTotal,body.personal32 #groupTotalCost{display:none}body.per
         </div>
 
         <section id="sectionHnManage" class="hidden bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-extrabold text-bvblue-800"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i>Quản trị hội nghị khách hàng</h2><button type="button" class="hn-touch bg-bvblue-600 text-white rounded-xl px-4 py-2 font-bold" onclick="exportHnManagement()">Xuất Excel</button></div>
-            <p class="text-sm text-gray-600">Các báo cáo chung không cộng chi phí Công ty trong sổ riêng. Mở sổ để xuất đủ số liệu. Lịch V30 chưa tách nguồn giữ tổng cũ. Hạn báo cáo: hết ngày T+5 (ngày lịch).</p>
+            <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-extrabold text-bvblue-800"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i><span id="unitHeading">Quản trị hội nghị khách hàng</span></h2><button type="button" class="hn-touch bg-bvblue-600 text-white rounded-xl px-4 py-2 font-bold" onclick="exportHnManagement()">Xuất Excel</button></div>
+            <p id="unitAdminNote" class="text-sm text-gray-600">Các báo cáo chung không cộng chi phí Công ty trong sổ riêng. Mở sổ để xuất đủ số liệu. Lịch V30 chưa tách nguồn giữ tổng cũ. Hạn báo cáo: hết ngày T+5 (ngày lịch).</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label class="text-sm font-bold">Cấp tổ chức<select id="hnManageLevel" onchange="renderHnManagement()" class="hn-touch w-full mt-1 border border-gray-300 rounded-xl p-2"><option value="ALL">Tất cả cấp</option><option>HN Phòng</option><option>HN Ban</option><option>HN Nhóm</option><option>TVNN Tiệc mặn</option><option>TVNN Tặng quà</option></select></label>
                 <label class="text-sm font-bold">Tiến độ<select id="hnManageStatus" onchange="renderHnManagement()" class="hn-touch w-full mt-1 border border-gray-300 rounded-xl p-2"><option value="ALL">Tất cả trạng thái</option><option value="planned">Chưa đến ngày tổ chức</option><option value="pending">Chờ báo cáo</option><option value="late">Quá hạn T+5</option><option value="reported">Đã báo cáo</option><option value="cancelled">Đã hủy</option></select></label>
                 <label class="text-sm font-bold">Hồ sơ thanh toán<select id="docFilter" onchange="renderHnManagement()" class="hn-touch w-full mt-1 border border-gray-300 rounded-xl p-2"><option value="ALL">Tất cả hồ sơ</option><option value="waiting">Chưa nộp (đã đến ngày tổ chức)</option><option value="new">Chưa lập</option><option value="out">Đã xuất</option><option value="signed">Đã ký</option><option value="sent">Đã nộp</option></select></label>
             </div>
-            <div id="hnManageKpis" class="grid grid-cols-2 lg:grid-cols-5 gap-2"></div>
+            <div id="unitPanel" hidden></div>
+            <div id="unitPrevious" class="space-y-3"><div id="hnManageKpis" class="grid grid-cols-2 lg:grid-cols-5 gap-2"></div>
             <div id="vstats"></div><section id="adStats" class="space-y-3"></section><div id="hnManageTotals" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
             <details class="border rounded-xl p-3"><summary class="font-bold cursor-pointer">Chỉ số hiệu quả bổ sung</summary><div id="hnManageExtraKpis" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3"></div></details>
             <div id="hnManageSummary" class="space-y-2"></div>
-            <div id="hnManageRows" class="space-y-3"></div>
+            </div><div id="hnManageRows" class="space-y-3"></div>
         </section>
     </main>
 
@@ -3084,7 +3103,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const cat = document.getElementById('categoryFilter').value;
             const pri = document.getElementById('priorityFilter').value;
 
-            return getRoleVisibleActivities().filter(act => {
+            return getRoleVisibleActivities(true).filter(act => {
                 if (currentView === 'list' && !matchesOverviewPeriod(act)) return false;
                 const searchStr = `${act.title} ${act.venue||''} ${act.commune||''} ${act.notes || ''} ${act.teamInvited || ''} ${act.tvvNames || ''}`.toLowerCase();
                 const matchesSearch = searchStr.includes(search);
@@ -3181,7 +3200,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function getResetMatches() {
             const range = getResetRange();
             if (!range) return { range: null, items: [] };
-            return { range, items: activities.filter(item => item.date >= range.start && item.date <= range.end) };
+            return { range, items: activities.filter(item => hnInScope(getCurrentUser(),item) && item.date >= range.start && item.date <= range.end) };
         }
 
         function updateResetControls() {
@@ -3668,6 +3687,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             };
 
             if(v32.extend(dataObj,existing)===false)return;
+            if(category==='HN BOSS Tuyển dụng'&&!hnInScope(user,dataObj)){showToast('HN BOSS không thuộc đơn vị quản lý.','fa-lock');return;}
             if(id) {
                 const index = activities.findIndex(a => a.id === id);
                 if(index !== -1) {
@@ -3698,6 +3718,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const item = activities.find(a => a.id === id);
             if(!item) return;
             const currentU = getCurrentUser();
+            if(unitShared(currentU,item))return openReadOnlyActivityModal(item);
             if(!canUserViewActivity(currentU,item))return;
             const isSubordinateJfw = currentU && item.jfwRequested &&
                 String(item.ownerCode || '').toUpperCase() !== String(currentU.code || '').toUpperCase() &&
@@ -4975,6 +4996,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const userBan = String(user.banCode || '').trim();
             const userNhom = String(user.nhomCode || '').trim();
 
+            if(act.category==='HN BOSS Tuyển dụng'&&!hnInScope(user,act))return false;
             if(user.role==='TVV'&&['TVNN Tiệc mặn','TVNN Tặng quà'].includes(act.category))return personalTvnn(user,act);
             if(['TB','TN'].includes(user.role)&&!hnInScope(user,act))return false;
             // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
@@ -5043,13 +5065,13 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             return false;
         }
 
-        function getRoleVisibleActivities() {
+        function getRoleVisibleActivities(calendarOnly=false) {
             const user = getCurrentUser();
             if (!user) return [];
             const canPickBan = canViewAllAreaBans(user);
             const canPickNhom = canPickBan || user.role === 'TB';
             return (activities || []).filter(act => {
-                if (!canUserViewActivity(user, act)) return false;
+                if (!(calendarOnly===true&&unitShared(user,act))&&!canUserViewActivity(user, act)) return false;
 
                 // Apply hierarchy dropdown filters
                 if (canPickBan && filterBanCode !== 'ALL') {
@@ -5075,7 +5097,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     if (!act.jfwRequested) return false;
                 }
                 return true;
-            });
+            }).map(a=>calendarOnly===true&&unitShared(user,a)?unitSchedule(a):a);
         }
 
         function syncHierarchyQuickPillsUI() {
@@ -5568,7 +5590,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         }
 
         function openReadOnlyActivityModal(item) {
-            if(!canUserViewActivity(getCurrentUser(),item))return;
+            if(unitShared(getCurrentUser(),item))item=unitSchedule(item);
+            else if(!canUserViewActivity(getCurrentUser(),item))return;
             readOnlyViewingActivityId = item.id;
             const user = getCurrentUser();
             const scopeNames = { AREA: '🌐 Lịch chung Khu vực / Công ty', BAN: '🏢 Lịch cấp Ban', NHOM: '👥 Lịch cấp Nhóm', PERSONAL: '👤 Lịch cá nhân' };
@@ -5590,7 +5613,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 </div>
                 ${jfwStatusHtml}
                 ${v32.fileLink(item)}
-                ${canOpenHnManage(user) && isManagedHn(item.category) ? hnReadOnlySummary(item) : ''}
+                ${hnInScope(user,item) && canOpenHnManage(user) && isManagedHn(item.category) ? hnReadOnlySummary(item) : ''}
             `;
 
             const responseBox = document.getElementById('roJfwResponseBox');
@@ -5671,6 +5694,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const user = getCurrentUser();
             if (!user) return;
             const act = activities[idx];
+            if(!canUserViewActivity(user,act))return;
             const decision = document.getElementById('roJfwDecision')?.value || 'ACCEPTED';
             const responseNote = String(document.getElementById('roJfwResponseNote')?.value || '').trim();
             const responderTitle = `${user.role} ${user.name}`;
@@ -5871,7 +5895,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                     if (String(u.code).toUpperCase() === String(user.code).toUpperCase()) return false;
                     if (u.role === 'AD' && selectedTiers.includes('AD')) return true;
                     if (u.role === 'TB' && selectedTiers.includes('TB') && u.banCode === dataObj.banCode) return true;
-                    if (u.role === 'TN' && selectedTiers.includes('TN') && u.nhomCode === dataObj.nhomCode) return true;
+                    if (u.role === 'TN' && selectedTiers.includes('TN') && sameUnit(u.banCode,dataObj.banCode) && sameUnit(u.nhomCode,dataObj.nhomCode)) return true;
                     return false;
                 }).map(u => u.code);
 
@@ -5929,6 +5953,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const { readSet, dismissedSet } = getNotifPrefsForUser(myCode);
             const autoHideCutoffMs = Date.now() - (NOTIF_AUTO_HIDE_READ_DAYS * 24 * 60 * 60 * 1000);
 
+            const linkedEvents=new Map((activities||[]).map(a=>[String(a.id),a]));
             return (systemNotifications || []).filter(n => {
                 if (!n || !n.id || n._isUserPref || String(n.id).startsWith('_pref_')) return false;
                 const idStr = String(n.id);
@@ -5938,6 +5963,8 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 const targets = Array.isArray(n.targetCodes) ? n.targetCodes.map(c => String(c).toUpperCase()) : [];
                 const isForMe = targets.includes(myCode) || (user.role === 'AD' && (n.type === 'SCHEDULE_CHANGED' || n.type === 'JFW_REQUEST'));
                 if (!isForMe) return false;
+                const linked=linkedEvents.get(String(n.activityId));
+                if(linked&&linked.category==='HN BOSS Tuyển dụng'&&!canUserViewActivity(user,linked))return false;
 
                 // Auto-hide read notifications older than 15 days to keep the inbox clean
                 if (readSet.has(idStr) && n.createdAt) {
@@ -6068,7 +6095,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             closeNotificationModal();
             if (!activityId) return;
             const act = activities.find(a => String(a.id) === String(activityId));
-            if (!act) {
+            if (!act || (!canUserViewActivity(user,act)&&!unitShared(user,act))) {
                 showToast('Lịch hoạt động này đã bị xóa hoặc không còn tồn tại.', 'fa-info-circle');
                 return;
             }
@@ -6874,7 +6901,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             return {key:'pending',label:today===due?'Đến hạn hôm nay':'Chờ báo cáo T+5',icon:'◷',color:'text-amber-700'};
         }
         function hnStatusBadge(item, compact=false) {
-            if (!v32.event(item.category)) return '';
+            if (item.scheduleOnly||!v32.event(item.category)) return '';
             const t=hnStatusInfo(item);
             return '<span class="font-extrabold '+t.color+' '+(compact?'':'text-xs')+'" title="'+t.label+'" aria-label="'+t.label+'">'+(compact?t.icon:t.label)+'</span>';
         }
@@ -6900,13 +6927,94 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             return !!host&&host.toUpperCase()===String(u.code).trim().toUpperCase();
         }
         function hnTabAllowed(u,tab){
-            if(tab==='boss')return !!u&&u.role!=='TVV';
+            if(tab==='boss')return canOpenHnManage(u);
             if(!['group','ban','room','hnManage'].includes(tab))return true;
             if(!canOpenHnManage(u))return false;
             if(u.role==='AD'||isViewerRole(u))return true;
             return tab==='group'||tab==='hnManage'||(tab==='ban'&&u.role==='TB');
         }
+        function unitShared(u,a){
+ if(!a||a._deleted||!canOpenHnManage(u)||!['TB','TN'].includes(u.role))return false;
+ const s=inferEffectiveScope(a);
+ return a.category==='HN Phòng'&&a.ownerRole==='AD'&&s==='AREA'||
+ a.category==='HN Ban'&&u.role==='TN'&&a.ownerRole==='TB'&&sameUnit(u.banCode,a.banCode)&&['BAN','AREA'].includes(s);
+}
+function unitSchedule(a){
+ const {id,title,date,time,session,category,priority,ownerName,ownerRole,banName,nhomName,visibilityScope,venue,commune,status}=a;
+ return {id,title,date,time,session,category,priority,ownerName,ownerRole,banName,nhomName,visibilityScope,venue,commune,status,notes:[venue,commune].filter(Boolean).join(' · '),scheduleOnly:true};
+}
+function unitRole(u){
+ const el=id=>document.getElementById(id),p=el('unitPanel'),key=JSON.stringify([u?.role,u?.code,u?.banCode,u?.nhomCode]);
+ const title=({TB:'Điều hành HNKH Ban',TN:'Điều hành HNKH Nhóm'})[u?.role];
+ el('unitTab').textContent=title||'Quản trị HNKH';
+ el('unitHeading').textContent=title||'Quản trị hội nghị khách hàng';
+ el('unitAdminNote').hidden=!!title;
+ p.hidden=!title||!canOpenHnManage(u);
+ if(p.dataset.user!==key){
+  p.dataset.user=key;p.replaceChildren();p.onclick=null;
+  el('unitPrevious').hidden=!!title;
+  for(const id of ['hnManageRows','hnManageSummary','hnManageTotals','hnManageExtraKpis','hnManageKpis','vstats','adStats'])el(id).replaceChildren();
+  for(const id of ['hnManageLevel','hnManageStatus','docFilter'])el(id).value='ALL';
+ }
+}
+function unitOverview(u){
+ unitRole(u);
+ const el=id=>document.getElementById(id),p=el('unitPanel');if(p.hidden)return;
+ const ban=u.role==='TB',esc=x=>escapeHtml(String(x??'')),fmt=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:2});
+ const today=formatDateIso(getVietnamNow()),key=a=>hnStatusInfo(a,today).key;
+ const rows=hnManagementRows(false,true).filter(a=>a.status!=='CANCELLED');
+ const done=a=>key(a)==='reported'||(a.status==='COMPLETED'&&a.date<=today);
+ const code=x=>String(x||'').trim().toUpperCase(),host=a=>code(a.hostCode)||code(a.ownerCode);
+ const people=orgRoster.filter(x=>x.status!=='PA'&&x.role==='TVV'&&realUnit(x.code)&&sameUnit(u.banCode,x.banCode)&&(ban||sameUnit(u.nhomCode,x.nhomCode))&&(!ban||filterNhomCode==='ALL'||filterNhomCode===x.nhomCode)&&(filterOwnerCode==='ALL'||code(filterOwnerCode)===code(x.code)));
+ const planned=new Set(rows.map(host)),missing=people.filter(x=>!planned.has(code(x.code)));
+ function stats(list){
+  const held=list.filter(done),sent=list.filter(a=>key(a)==='reported');
+  return {held:held.length,guests:held.reduce((s,a)=>s+hnNumber(a.guestCount),0),fyp:sent.reduce((s,a)=>s+hnNumber(a.fyp),0),sent:sent.length,late:list.filter(a=>key(a)==='late').length};
+ }
+ const t=stats(rows),alerts=[['late','Quá hạn T+5'],['pending','Chờ báo cáo'],['waiting','Chưa nộp hồ sơ']];
+ const chosen=el('docFilter').value==='waiting'?'waiting':el('hnManageStatus').value;
+ const sets=[],group=(label,list,note='',members=[])=>{
+  const m=stats(list),i=sets.push({label,list,members})-1;
+  return '<button type="button" data-set="'+i+'"><span>'+esc(label)+' ›<small>'+esc(note)+(m.late?' · '+m.late+' quá hạn':'')+'</small></span><span>'+list.length+'</span><span>'+m.guests+'</span><span>'+fmt(m.fyp)+'</span></button>';
+ };
+ const table=label=>'<div class="upList"><div><span>'+label+'</span><span>Lịch</span><span>KH</span><span>FYP (trđ)</span></div>';
+ const units=new Map(),bucket=(id,name)=>{if(!units.has(id))units.set(id,{name,list:[],members:[]});return units.get(id)};
+ const gid=x=>realUnit(x.nhomCode)?x.nhomCode:'QLTT-'+u.banCode;
+ for(const x of people)bucket(ban?gid(x):code(x.code),ban?x.nhom||gid(x):x.name).members.push(x);
+ if(ban)for(const x of orgRoster)if(x.role==='TN'&&x.status!=='PA'&&sameUnit(u.banCode,x.banCode)&&realUnit(x.nhomCode)&&(filterNhomCode==='ALL'||filterNhomCode===x.nhomCode)&&filterOwnerCode==='ALL')bucket(x.nhomCode,x.nhom||x.nhomCode);
+ for(const a of rows){
+  if(ban&&a.category==='HN Ban')bucket('@ban','HN chung của Ban').list.push(a);
+  else bucket(ban?gid(a):host(a),ban?a.nhomName||gid(a):a.hostName||a.ownerName||'Chưa rõ đầu mối').list.push(a);
+ }
+ const expanded=p.querySelector('details')?.open,prev=el('unitPrevious');
+ const last=el('unitDetail'),saved=last&&!last.hidden?last.dataset.set:null,oldLabel=last?.dataset.label;
+ const period=hnSelectedMonth?hnSelectedMonth.split('-').reverse().join('/'):'Tất cả kỳ';
+ p.innerHTML='<b>'+esc(ban?u.ban||u.banCode:u.nhom||u.nhomCode)+' · '+esc(period)+'</b><h3>Việc cần xử lý</h3><div class="upGrid upAlerts">'+alerts.map(([k,l])=>'<button type="button" data-alert="'+k+'" aria-pressed="'+(chosen===k)+'"><strong>'+rows.filter(a=>k==='waiting'?a.date<=today&&!a.submittedAt:key(a)===k).length+'</strong>'+l+'</button>').join('')+'</div><small>Chạm để xem danh sách. Hạn báo cáo đến hết ngày thứ 5 sau hội nghị.</small>'+
+ '<h3>Kết quả trong kỳ</h3><div class="upGrid">'+[['Lịch đã đăng ký',rows.length],['Đã tổ chức',t.held],['Lượt KH thực tế',fmt(t.guests)],['FYP T+5 (trđ)',fmt(t.fyp)],['FYP / HN đã báo cáo (trđ)',t.sent?fmt(t.fyp/t.sent):'—'],['TVV có lịch tổ chức',(people.length-missing.length)+' / '+people.length]].map(([l,n])=>'<div>'+l+'<strong>'+n+'</strong></div>').join('')+'</div><small>Tổng hợp theo kỳ, cấp tổ chức và tìm kiếm, loại lịch hủy. Tiến độ và hồ sơ chỉ lọc danh sách bên dưới. FYP tính trên '+t.sent+' hội nghị đã báo cáo.</small>'+
+ '<h3>Theo hình thức tổ chức</h3>'+table('Hội nghị')+[...(ban?['HN Ban']:[]),'HN Nhóm','TVNN Tiệc mặn','TVNN Tặng quà'].map(c=>group(c,rows.filter(a=>a.category===c))).join('')+'</div>'+
+ '<h3>'+(ban?'Tiến độ từng Nhóm':'Tiến độ từng người tổ chức')+'</h3>'+table(ban?'Nhóm':'Đầu mối')+[...units.values()].sort((a,b)=>b.list.length-a.list.length).map(x=>group(x.name,x.list,ban?x.members.length?x.members.filter(m=>planned.has(code(m.code))).length+'/'+x.members.length+' TVV có lịch':'':x.members[0]?.code||'Quản lý',x.members)).join('')+'</div>'+
+ '<div id="unitDetail" hidden class="upDetail"></div><details '+(expanded?'open':'')+'><summary>TVV chưa có lịch tổ chức trong bộ lọc ('+missing.length+')</summary>'+missing.map(x=>'<div>'+esc([x.name,x.code,x.nhom].filter(Boolean).join(' · '))+'</div>').join('')+'</details>'+
+ '<button type="button" class="upLink" data-extra aria-expanded="'+!prev.hidden+'">'+(prev.hidden?'Xem':'Thu gọn')+' chỉ số chi tiết và chi phí</button>';
+ p.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-extra')){prev.hidden=!prev.hidden;b.setAttribute('aria-expanded',String(!prev.hidden));b.textContent=(prev.hidden?'Xem':'Thu gọn')+' chỉ số chi tiết và chi phí';return}
+  if(b.dataset.alert){
+   const k=chosen===b.dataset.alert?'ALL':b.dataset.alert;
+   el('docFilter').value=k==='waiting'?k:'ALL';el('hnManageStatus').value=k==='waiting'?'ALL':k;
+   renderHnManagement();el('hnManageRows').scrollIntoView();return;
+  }
+  if(b.dataset.eventIndex!==undefined){editActivity(rows[Number(b.dataset.eventIndex)].id);return}
+  if(b.dataset.set===undefined)return;
+  const d=el('unitDetail'),x=sets[Number(b.dataset.set)];
+  d.hidden=!d.hidden&&d.dataset.set===b.dataset.set;d.dataset.set=b.dataset.set;d.dataset.label=x.label;
+  d.innerHTML='<b>'+esc(x.label)+'</b>'+ (x.list.map(a=>'<button type="button" data-event-index="'+rows.indexOf(a)+'">'+esc(formatDateVietnam(a.date)+' · '+a.title)+'<small>'+esc(a.hostName||a.ownerName)+' · '+esc(hnStatusInfo(a).label)+'</small></button>').join('')||'<p>Chưa có lịch trong kỳ.</p>')+(ban?x.members.filter(m=>!planned.has(code(m.code))).map(m=>'<small>Chưa có lịch · '+esc(m.name)+'</small>').join(''):'');
+  if(!d.hidden&&e.isTrusted)d.scrollIntoView({block:'nearest'});
+ };
+ if(saved!=null&&sets[saved]?.label===oldLabel)p.querySelector('[data-set="'+saved+'"]')?.click();
+}
+
         function syncHnTabs(u){
+            unitRole(u);
             for(const tab of ['group','ban','room','hnManage','boss']){
                 const btn=document.getElementById('mainTab'+tab[0].toUpperCase()+tab.slice(1));
                 const deny=!hnTabAllowed(u,tab);
@@ -6921,7 +7029,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
         function hnInScope(u,a){
             if(!u||!a||a._deleted)return false;
             if(u.role==='AD'||isViewerRole(u))return true;
-            if(u.role==='TVV'&&a.category==='HN BOSS Tuyển dụng')return false;
+            if(a.category==='HN BOSS Tuyển dụng')return sameUnit(u.banCode,a.banCode)&&(u.role==='TB'||u.role==='TN'&&sameUnit(u.nhomCode,a.nhomCode));
             if(!isManagedHn(a.category)&&!['TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category))return true;
             if(u.role==='TVV')return personalTvnn(u,a);
             if(a.category==='HN Phòng'||!sameUnit(u.banCode,a.banCode))return false;
@@ -6989,18 +7097,18 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             const [,label,color]=paymentStage(a);
             return '<small style="display:block;font-weight:700;color:'+color+'">Hồ sơ · '+label+'</small>';
         }
-        function hnManagementRows(applyStatus=true) {
+        function hnManagementRows(applyStatus=true,overview=false) {
             const docState=document.getElementById('docFilter').value, today=formatDateIso(getVietnamNow());
             const matchDoc=a=>docState==='ALL'||(a.status!=='CANCELLED'&&(docState==='waiting'?a.date<=today&&!a.submittedAt:paymentStage(a)[0]===docState));
             const level=document.getElementById('hnManageLevel').value, state=document.getElementById('hnManageStatus').value;
             const search=(document.getElementById('globalSearchInput').value||'').trim().toLowerCase();
-            return hnManagementBase().filter(a=>matchDoc(a)&&matchesHnSelectedMonth(a) && (level==='ALL'||a.category===level) && (!applyStatus||state==='ALL'||hnStatusInfo(a).key===state) && [a.title,a.ownerName,a.banName,a.nhomName,a.notes,a.venue,a.commune].join(' ').toLowerCase().includes(search)).sort(compareActivitiesChronologically);
+            return hnManagementBase().filter(a=>(overview||matchDoc(a))&&matchesHnSelectedMonth(a) && (level==='ALL'||a.category===level) && (!applyStatus||state==='ALL'||hnStatusInfo(a).key===state) && [a.title,a.ownerName,a.banName,a.nhomName,a.notes,a.venue,a.commune].join(' ').toLowerCase().includes(search)).sort(compareActivitiesChronologically);
         }
         function hnSetStatus(key) {document.getElementById('hnManageStatus').value=key;renderHnManagement();}
         function renderHnManagement() {
             const box=document.getElementById('sectionHnManage');
             if (!box||!canOpenHnManage(getCurrentUser())) return;
-            const base=hnManagementRows(false), rows=hnManagementRows();ledger.stats(rows);v32.stats(rows);const active=rows.filter(a=>a.status!=='CANCELLED');
+            const base=hnManagementRows(false), rows=hnManagementRows();ledger.stats(rows);v32.stats(rows);unitOverview(getCurrentUser());const active=rows.filter(a=>a.status!=='CANCELLED');
             const reported=active.filter(a=>hnStatusInfo(a).key==='reported');
             const comparable=reported.filter(a=>hnHas(a.hnTargetFyp)&&hnNumber(a.hnTargetFyp)>0);
             const sum=(arr,fn)=>arr.reduce((n,a)=>n+fn(a),0);
@@ -7152,7 +7260,7 @@ function create(c){
  if(c==='HN Phòng')return role()==='AD';
  if(c==='HN Ban')return role()==='TB';
  if(c==='HN Nhóm')return ['TB','TN'].includes(role());
- return c!=='HN BOSS Tuyển dụng'||role()!=='TVV';
+ return c!=='HN BOSS Tuyển dụng'||canOpenHnManage(getCurrentUser());
 }
 const pick=(id,label,kind='text',extra='')=>'<label>'+label+'<input class="hn-input" id="v'+id+'" type="'+kind+'" '+(kind==='number'?'min="0" step="1" ':'')+extra+'></label>',num=(id,l)=>pick(id,l,'number'),toggle=(id,on)=>{$(id).hidden=!on};
 const titles=['HN Trao chứng chỉ Đại lý cho TVV mới','HN Tri ân khách hàng','HN Trao quyền lợi rủi ro','HN Trao quyền lợi Chăm sóc sức khỏe','HN Giới thiệu giải pháp tài chính','HN Gặp gỡ và giao lưu khách hàng','HN Khởi động kinh doanh'];
