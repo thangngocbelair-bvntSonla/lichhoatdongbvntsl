@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.5)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.6)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -254,15 +254,44 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
  #qPills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin;scroll-snap-type:x proximity}
  #qPills button{flex:none;scroll-snap-align:start}
 }
+</style><style>
+#brand336{position:relative;width:fit-content}
+#logoHome336{position:absolute;inset:0;border-radius:10px;cursor:pointer;background:transparent}
+#logoHome336:focus-visible{outline:3px solid #fdb813;outline-offset:3px}
+#nav336{display:flex;align-items:center;gap:8px}
+#nav336>div:first-child{flex:1;min-width:0}
+#tabs336{flex-wrap:wrap}
+#tabs336 button{flex:1 0 auto;justify-content:center;white-space:nowrap;padding:10px 9px;min-height:42px}
+#tabs336 button[aria-current=page] i{color:#fdb813}
+#mainTabCalendar i{margin-right:7px;font-size:15px}
+#now336 button{min-height:42px}
+#utilityMenuPanel{max-height:calc(100dvh - 155px);overflow-y:auto;overscroll-behavior:contain}
+#utilityMenuPanel>button,#utilityMenuPanel>label{min-height:40px}
+@media(max-width:1099px){
+ #nav336{flex-wrap:wrap;gap:5px}
+ #nav336>div:first-child,#tabs336{display:contents}
+ #tabs336 button:not([aria-current]){background:#f3f6fa}
+ #now336{flex:1 0 auto}
+ #now336 button{width:100%;padding-inline:8px}
+}
+@media(max-width:767px){
+ #tabs336 button{padding:8px;min-height:44px}
+ #mainTabCalendar span{display:none}
+ #mainTabCalendar i{margin:0;font-size:18px}
+ #tabs336 #mainTabCalendar{flex:0 0 44px}
+ #now336 button{min-height:44px}
+ #utilityMenuPanel{max-height:calc(100dvh - 190px);max-width:calc(100vw - 24px)}
+ #utilityMenuPanel>button,#utilityMenuPanel>label{min-height:44px}
+}
 </style></head>
 <body class="bg-white text-gray-800 min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- HEADER BRANDING -->
     <header class="bg-bvblue-700 text-white border-b border-bvblue-600 sticky top-0 z-30 shadow-md">
         <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[72px] py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-            <div class="flex items-center space-x-3 shrink-0">
+            <div id="brand336" class="flex items-center space-x-3 shrink-0">
                 <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-white flex items-center justify-center text-bvblue-700 shadow-md ring-2 ring-bvyellow-400">
-                    <i class="fa-solid fa-shield-halved text-lg sm:text-xl text-bvblue-700"></i>
+                    <i class="fa-solid fa-shield-halved text-lg sm:text-xl text-bvblue-700"></i><button id="logoHome336" type="button" aria-label="Về Trang chủ" title="Về Trang chủ" onclick="home336()"></button>
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-[15px] sm:text-xl font-black tracking-normal sm:tracking-wide text-white uppercase font-sans whitespace-nowrap leading-tight">
@@ -325,6 +354,9 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                             <input type="file" id="importFileInput" onchange="importData(event)" accept=".json" class="hidden">
                         </label>
                         <div id="menuDividerDanger" class="border-t border-gray-100 my-1"></div>
+                        <button id="btnMasterResetPlan" type="button" onclick="closeUtilityMenu();openResetModal()" title="Xóa kế hoạch theo ngày, tuần hoặc tháng" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center">
+                            <i class="fa-solid fa-calendar-xmark mr-3"></i> Xóa kế hoạch
+                        </button>
                         <button id="menuClearAllDataBtn" onclick="clearAllData()" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center">
                             <i class="fa-solid fa-trash-can mr-3"></i> Xóa toàn bộ dữ liệu
                         </button>
@@ -338,17 +370,17 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
     <main id="mainWorkspaceContainer" class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 hidden">
 
         <!-- MASTER NAVIGATION TABS -->
-        <div class="bg-white p-2 rounded-2xl border border-gray-100 shadow-sm flex flex-col lg:flex-row gap-2 items-stretch lg:items-center lg:justify-between min-w-0">
+        <div id="nav336" role="navigation" aria-label="Điều hướng chính" class="bg-white p-2 rounded-2xl border border-gray-100 shadow-sm min-w-0">
             <div class="w-full lg:flex-1 min-w-0">
-            <div class="flex bg-gray-100 p-1.5 rounded-xl w-full overflow-x-auto custom-scrollbar gap-1">
-                <button id="mainTabCalendar" onclick="switchMainTab('calendar')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all shadow-sm bg-bvblue-600 text-white flex items-center">
-                    <i class="fa-solid fa-calendar-days mr-2 text-bvyellow-400"></i> Lịch Tổng thể tuần/tháng
+            <div id="tabs336" class="flex bg-gray-100 p-1.5 rounded-xl w-full gap-1">
+                <button id="mainTabCalendar" type="button" aria-current="page" aria-label="Trang chủ" title="Trang chủ · Lịch tuần/tháng" onclick="home336()" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all shadow-sm bg-bvblue-600 text-white flex items-center">
+                    <i class="fa-solid fa-house" aria-hidden="true"></i><span>Trang chủ</span>
                 </button>
                 <button id="mainTabGroup" onclick="switchMainTab('group')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
-                    <i class="fa-solid fa-users mr-2 text-indigo-500"></i> HN cấp Nhóm
+                    <i class="fa-solid fa-users mr-2 text-indigo-500"></i> HN Nhóm
                 </button>
                 <button id="mainTabBan" onclick="switchMainTab('ban')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
-                    <i class="fa-solid fa-building-shield mr-2 text-emerald-600"></i> HN cấp Ban
+                    <i class="fa-solid fa-building-shield mr-2 text-emerald-600"></i> HN Ban
                 </button>
                 <button id="mainTabRoom" onclick="switchMainTab('room')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center">
                     <i class="fa-solid fa-building mr-2 text-cyan-600"></i> HN Phòng
@@ -361,20 +393,10 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                 </button>
                 <button id="mainTabHnManage" onclick="switchMainTab('hnManage')" class="shrink-0 whitespace-nowrap px-3 sm:px-5 py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-bvblue-700 hover:bg-white transition-all flex items-center hidden"><i class="fa-solid fa-chart-column mr-2 text-bvyellow-500"></i> <span id="unitTab">Quản trị HNKH</span></button>
             </div>
-            <p class="mt-1 px-1 text-[10px] text-gray-500 lg:hidden"><i class="fa-solid fa-arrows-left-right mr-1 text-bvblue-600"></i>Vuốt ngang thanh này để xem đủ các mục</p>
             </div>
-
-            <!-- Global Search -->
-            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full lg:w-auto px-1 lg:px-0 pb-1 lg:pb-0 shrink-0">
-                <div class="relative col-span-2 w-full sm:col-span-1 sm:w-56 xl:w-64">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                    <input type="text" id="globalSearchInput" oninput="handleGlobalSearch()" placeholder="Tìm nhanh lịch, TVV, địa bàn..." class="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-bvblue-500 outline-none">
-                </div>
+            <div id="now336">
                 <button onclick="resetPlanningView()" title="Xóa bộ lọc và chuyển lịch về kỳ hiện tại; không xóa kế hoạch." class="w-full sm:w-auto justify-center px-3 py-2 bg-bvblue-50 hover:bg-bvblue-100 text-bvblue-700 border border-bvblue-200 rounded-xl text-xs font-bold whitespace-nowrap transition">
                     <i class="fa-solid fa-crosshairs mr-1"></i> Về hiện tại
-                </button>
-                <button id="btnMasterResetPlan" onclick="openResetModal()" title="Chọn ngày, tuần hoặc tháng cụ thể để xóa kế hoạch trong phạm vi đó." class="w-full sm:w-auto justify-center px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-bold whitespace-nowrap transition">
-                    <i class="fa-solid fa-trash-can mr-1"></i> Xóa kế hoạch
                 </button>
             </div>
         </div>
@@ -2548,9 +2570,20 @@ function org334(){
  return org334.instance={enabled,base,member,stats,sync,jump,report,reset,active:()=>enabled()&&sel.some((s,i)=>use(i,mainTab)&&s.size),label:()=>el('oBrief').textContent};
 }
 
-function switchMainTab(tab) {
+function home336(){
+            if(!getCurrentUser())return;
+            closeUtilityMenu();
+            switchMainTab('calendar');
+            window.scrollTo(0,0);
+        }
+
+        function switchMainTab(tab) {
             if (!hnTabAllowed(getCurrentUser(),tab)) tab = 'calendar';
             mainTab = tab;
+            for(const b of document.querySelectorAll('#tabs336 button')){
+                if(b.id==='mainTab'+tab[0].toUpperCase()+tab.slice(1))b.setAttribute('aria-current','page');
+                else b.removeAttribute('aria-current');
+            }
             document.getElementById('sectionCalendar').classList.toggle('hidden', tab !== 'calendar');
             document.getElementById('sectionGroup').classList.toggle('hidden', tab !== 'group');
             document.getElementById('sectionBan').classList.toggle('hidden', tab !== 'ban');
@@ -2585,7 +2618,7 @@ function switchMainTab(tab) {
             if(tab === 'room') renderRoomTable();
             if(tab === 'tvnn') renderTvnnTable();
             if(tab === 'boss') renderBossTable();
-            if(tab === 'hnManage') { renderHnManagement(); hnBtn.parentElement.scrollLeft=hnBtn.offsetLeft-hnBtn.parentElement.offsetLeft; }
+            if(tab === 'hnManage') renderHnManagement();
         }
 
         function switchView(mode) {
@@ -3517,32 +3550,19 @@ function switchMainTab(tab) {
         }
 
         function getFilteredActivities() {
-            const search = document.getElementById('globalSearchInput').value.toLowerCase();
             const cat = document.getElementById('categoryFilter').value;
             const pri = document.getElementById('priorityFilter').value;
 
             return getRoleVisibleActivities(true).filter(act => {
                 if (currentView === 'list' && !matchesOverviewPeriod(act)) return false;
-                const searchStr = `${act.title} ${act.venue||''} ${act.commune||''} ${act.notes || ''} ${act.teamInvited || ''} ${act.tvvNames || ''}`.toLowerCase();
-                const matchesSearch = searchStr.includes(search);
                 const matchesCat = cat === 'ALL' || act.category === cat;
                 const matchesPri = pri === 'ALL' || act.priority === pri;
-                return matchesSearch && matchesCat && matchesPri;
+                return matchesCat && matchesPri;
             });
-        }
-
-        function handleGlobalSearch() {
-            if (mainTab === 'hnManage') renderHnManagement();
-            if (mainTab === 'calendar') applyFilters();
-            if (mainTab === 'group') renderGroupTable();
-            if (mainTab === 'room') renderRoomTable();
-            if (mainTab === 'tvnn') renderTvnnTable();
-            if (mainTab === 'boss') renderBossTable();
         }
 
         function resetPlanningView() {
             filters335().reset();
-            document.getElementById('globalSearchInput').value = '';
             document.getElementById('categoryFilter').value = 'ALL';
             document.getElementById('priorityFilter').value = 'ALL';
             resetTvnnFilters(false);
@@ -7570,8 +7590,7 @@ function unitOverview(u){
             const docState=document.getElementById('docFilter').value, today=formatDateIso(getVietnamNow());
             const matchDoc=a=>docState==='ALL'||(a.status!=='CANCELLED'&&(docState==='waiting'?a.date<=today&&!a.submittedAt:paymentStage(a)[0]===docState));
             const level=document.getElementById('hnManageLevel').value, state=document.getElementById('hnManageStatus').value;
-            const search=(document.getElementById('globalSearchInput').value||'').trim().toLowerCase();
-            return hnManagementBase().filter(a=>(overview||matchDoc(a))&&matchesHnSelectedMonth(a) && (level==='ALL'||a.category===level) && (!applyStatus||state==='ALL'||hnStatusInfo(a).key===state) && [a.title,a.ownerName,a.banName,a.nhomName,a.notes,a.venue,a.commune].join(' ').toLowerCase().includes(search)).sort(compareActivitiesChronologically);
+            return hnManagementBase().filter(a=>(overview||matchDoc(a))&&matchesHnSelectedMonth(a) && (level==='ALL'||a.category===level) && (!applyStatus||state==='ALL'||hnStatusInfo(a).key===state)).sort(compareActivitiesChronologically);
         }
         function hnSetStatus(key) {document.getElementById('hnManageStatus').value=key;renderHnManagement();}
         function renderHnManagement() {
