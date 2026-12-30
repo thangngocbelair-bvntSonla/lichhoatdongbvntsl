@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v34.0)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v34.1)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -297,6 +297,34 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
 #roomMetrics34{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}#roomMetrics34 span{background:#eff8fc;font-size:13px;padding:10px;border-radius:10px;color:#164961}
 #roomMetrics34 b{display:block;font-size:16px;color:#003b73}#adQtyWrap[hidden]{display:none!important}
 @media(max-width:520px){#ex34 fieldset{grid-template-columns:1fr}#ex34 footer strong{width:100%}#roomMetrics34 span{flex:1 0 44%}}
+
+.cash341{font-variant-numeric:tabular-nums}
+#ex34{padding:0;overflow:hidden;width:min(94vw,640px)}
+#exForm34{display:flex;flex-direction:column;max-height:90vh;max-height:90dvh}
+#exForm34>header{padding:15px 18px 12px;border-bottom:1px solid #dbe7f0;background:#f5faff}
+#exForm34 #exTitle34{font-size:13px;margin:2px 0;overflow-wrap:anywhere}
+#exForm34 header small{color:#516779;display:block}
+#exScroll341{min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 16px;scroll-padding:8px}
+#ex34 footer{position:static;flex:none;margin:0;box-shadow:0 -4px 12px #1139580a;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#ex34 #exError34:empty{display:none}
+#ex34 #exError34{font-size:13px;width:100%}
+#ex34 #exTotal34{font-variant-numeric:tabular-nums;color:#004b8e;font-size:16px}
+#ex34 details{border:1px solid #d3e2ee;border-radius:12px;overflow:hidden;margin-bottom:8px}
+#ex34 details[open]{border-color:#87b1d3}
+#ex34 summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px;min-height:50px;font-weight:650}
+#ex34 summary::-webkit-details-marker{display:none}
+#ex34 summary::before{content:"›";font-size:22px;line-height:1;color:#005bac}
+#ex34 details[open]>summary::before{transform:rotate(90deg)}
+#ex34 summary span{flex:1;overflow-wrap:anywhere}
+#ex34 summary b{color:#004b8e;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:53%}
+#ex34 fieldset{margin:0;border-radius:0;gap:10px;align-items:end}
+#ex34 fieldset small{color:#53697b;overflow-wrap:anywhere}
+#ex34 small:empty{display:none}
+#ex34 #exAdd34{width:100%;min-height:44px}
+#ex34 .actions341{display:flex;align-items:center;justify-content:space-between}
+#ex34 button.done341{background:#dcebf8;color:#003b73}
+@media(max-width:520px){#ex34 #exSave34{flex:1}#ex34 input,#ex34 select,#adDialog input.cash341{font-size:16px}#ex34 footer{gap:6px}#ex34 #exScroll341{padding:10px}#ex34 summary{font-size:13px;padding:10px}}
+@media(max-height:450px){#ex34 header small,#ex34 #exTitle34{display:none}#ex34 header,#ex34 footer{padding:6px 12px}}
 
 body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,#btnMasterResetPlan,[onclick*="openResetModal("],#menuClearAllDataBtn,#menuDividerDanger,#menuImportJsonLabel,#menuExportJsonBtn,#menuExportReadOnlyHtmlBtn,#quickAgentExecWrap,#quickAgentRole option[value="VIEWER"],#customCostPerGuestContainer,#fees337,#budget337,#kpiCardSupportCost,div:has(>#groupTotalCost),table:has(#bossTableBody) thead th:nth-child(9),#bossTableBody td:nth-child(9),th:has([data-filter-scope="boss"][data-filter-key="cost"])) {display:none!important}
 
@@ -1007,11 +1035,11 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
 <div id="adRepeat"><label>Nhập lại mật khẩu<input id="adConfirm" class="hn-input" type="password" autocomplete="off"></label></div></div>
 <div id="adEdit" hidden>
 <p id="adTip"></p>
-<div class="ad363Heading">Chi phí Công ty <span>Đơn vị nhập · nghìn đồng</span></div>
+<div class="ad363Heading">Chi phí Công ty <span>Đơn vị nhập · đồng</span></div>
 <div class="ad363Fields"><label id="adQtyWrap" hidden>Số suất được hỗ trợ<input id="adQty" type="number" class="hn-input" min="0" step="1" inputmode="numeric" disabled></label><label><span id="rate34">Đơn giá hỗ trợ/người</span><input id="adRate" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required></label><label>Thuyết trình<input id="adspeaker" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><label>Hỗ trợ xe<input id="adcar" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><label><span id="reward34">Thưởng doanh thu T+5</span><input id="adreward" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label></div>
 <div class="ad363Total" aria-live="polite"><div>Hỗ trợ người dự <b id="adMeal"></b></div><p id="adExtra34"></p><div>Tổng Công ty đầu tư <strong id="adSummary"></strong></div></div>
 <details id="adPayment"><summary>Chi tiết thanh toán</summary>
-<div class="ad363Fields"><label>Đã thanh toán (nghìn đồng)<input id="adpaid" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><div id="adTVVBox"><label>TVV dự kiến (người)<input id="adTVV" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label></div></div>
+<div class="ad363Fields"><label>Đã thanh toán (đồng)<input id="adpaid" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><div id="adTVVBox"><label>TVV dự kiến (người)<input id="adTVV" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label></div></div>
 <p id="adBalance"></p></details></div>
 <style>
 #adDialog #adEdit{font:500 14px/1.45 Inter,sans-serif;overflow-wrap:anywhere}
@@ -1155,11 +1183,11 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
                     <!-- CUSTOM COST PER GUEST -->
                     <div id="customCostPerGuestContainer" class="p-3 bg-amber-50 rounded-xl border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[11px] font-bold text-amber-800 mb-1" id="labelCostPerGuest">Mức chi phí hỗ trợ / KH (Nghìn VNĐ/người) *</label>
-                            <input type="number" step="any" id="actCostPerGuest" oninput="calcBudget()" placeholder="Ví dụ: 80 hoặc 150 (nghìn đ)" class="w-full px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-xs font-bold text-amber-900">
+                            <label class="block text-[11px] font-bold text-amber-800 mb-1" id="labelCostPerGuest">Mức chi phí hỗ trợ / KH (đồng/người) *</label>
+                            <input type="number" step="any" id="actCostPerGuest" oninput="calcBudget()" placeholder="Ví dụ 80.000 hoặc 150.000" class="w-full px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-xs font-bold text-amber-900">
                         </div>
                         <div class="flex items-center text-xs text-amber-700 font-medium pt-4">
-                            <span id="hintCostPerGuest">Nhập đơn vị nghìn (VD: 80 = 80.000đ).</span>
+                            <span id="hintCostPerGuest">Nhập bằng đồng, ví dụ 80.000.</span>
                         </div>
                     </div>
 
@@ -1183,15 +1211,15 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
                         </div>
                     </div>
 
-                    <div id="ownBox" hidden class="p-3 bg-white rounded-xl border border-bvblue-200 space-y-2"><strong class="text-bvblue-800">Chi phí <span id="ownRole"></span> tự đầu tư</strong><p id="ownWarning" class="text-sm"></p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-sm font-bold">Dự kiến (nghìn đ)<input type="number" min="0" step="1" id="ownPlan" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Thực tế (nghìn đ)<input type="number" min="0" step="1" id="ownActual" class="hn-input" placeholder="0" ></label></div><label class="text-sm">Ghi chú chi phí<input id="ownMemo" class="hn-input" placeholder="Không bắt buộc"></label></div>
+                    <div id="ownBox" hidden class="p-3 bg-white rounded-xl border border-bvblue-200 space-y-2"><strong class="text-bvblue-800">Chi phí <span id="ownRole"></span> tự đầu tư</strong><p id="ownWarning" class="text-sm"></p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-sm font-bold">Dự kiến (đồng)<input type="number" min="0" step="1" id="ownPlan" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Thực tế (đồng)<input type="number" min="0" step="1" id="ownActual" class="hn-input" placeholder="0" ></label></div><label class="text-sm">Ghi chú chi phí<input id="ownMemo" class="hn-input" placeholder="Không bắt buộc"></label></div>
                     <div id="fees337" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-sky-50 rounded-xl border border-sky-200">
                         <div>
-                            <label class="block text-[11px] font-bold text-sky-800 mb-1">Chi phí Thuyết Trình (Nghìn VNĐ)</label>
-                            <input type="number" step="any" id="actSpeakerFee" oninput="calcBudget()" placeholder="Ví dụ: 300 (nghìn đ)" class="w-full px-3 py-1.5 bg-white border border-sky-300 rounded-lg text-xs font-bold text-sky-900">
+                            <label class="block text-[11px] font-bold text-sky-800 mb-1">Chi phí Thuyết Trình (đồng)</label>
+                            <input type="number" step="any" id="actSpeakerFee" oninput="calcBudget()" placeholder="Ví dụ 300.000" class="w-full px-3 py-1.5 bg-white border border-sky-300 rounded-lg text-xs font-bold text-sky-900">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-sky-800 mb-1">Chi phí Hỗ Trợ Xe di chuyển (Nghìn VNĐ)</label>
-                            <input type="number" step="any" id="actTransportFee" oninput="calcBudget()" placeholder="Ví dụ: 500 (nghìn đ)" class="w-full px-3 py-1.5 bg-white border border-sky-300 rounded-lg text-xs font-bold text-sky-900">
+                            <label class="block text-[11px] font-bold text-sky-800 mb-1">Chi phí Hỗ Trợ Xe di chuyển (đồng)</label>
+                            <input type="number" step="any" id="actTransportFee" oninput="calcBudget()" placeholder="Ví dụ 500.000" class="w-full px-3 py-1.5 bg-white border border-sky-300 rounded-lg text-xs font-bold text-sky-900">
                         </div>
                     </div>
 
@@ -1200,16 +1228,16 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
                             <p class="font-bold text-sm text-bvblue-800" id="hnPlanTitle">Mục tiêu & ngân sách dự kiến</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <label class="text-xs font-bold">Mục tiêu FYP (triệu đ)<input id="hnTargetFyp" type="number" min="0" step="any" class="hn-input" placeholder="Không bắt buộc"></label>
-                                <label class="text-xs font-bold">Chi phí tổ chức dự kiến, chưa gồm hỗ trợ sau chốt (nghìn đ)<input id="hnPlannedBase" type="number" min="0" step="any" class="hn-input" placeholder="Để trống nếu chưa xác định"></label>
-                                <label class="text-xs font-bold">Hỗ trợ sau chốt HĐ dự kiến (nghìn đ)<input id="hnPlannedSupport" type="number" min="0" step="any" class="hn-input" placeholder="0"></label>
+                                <label class="text-xs font-bold">Chi phí tổ chức dự kiến, chưa gồm hỗ trợ sau chốt (đồng)<input id="hnPlannedBase" type="number" min="0" step="any" class="hn-input" placeholder="Để trống nếu chưa xác định"></label>
+                                <label class="text-xs font-bold">Hỗ trợ sau chốt HĐ dự kiến (đồng)<input id="hnPlannedSupport" type="number" min="0" step="any" class="hn-input" placeholder="0"></label>
                             </div>
                             <button id="hnEstimateGroup" type="button" onclick="estimateHnGroupBudget()" class="hn-touch px-3 border border-bvblue-200 text-bvblue-700 rounded-lg text-xs font-bold">Tính dự kiến theo khách kế hoạch và phí đã nhập</button><p id="hnPlanEstimate" class="text-sm font-bold text-bvblue-700"></p>
                         </div>
                         <div class="p-3 bg-white rounded-xl border border-bvblue-200 space-y-2">
                             <p class="font-bold text-sm text-bvblue-800" id="hnResultsTitle">Chi phí &amp; hợp đồng thực tế T+5</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <label id="hnActualGuestWrap" class="text-xs font-bold">Chi phí khách hàng thực tế (nghìn đ)<input id="hnActualGuest" type="number" min="0" step="any" class="hn-input" placeholder="0"></label>
-                                <div><label class="text-xs font-bold">Hỗ trợ sau khi chốt HĐ trong HNKH (nghìn đ)<input id="hnActualSupport" type="number" min="0" step="any" class="hn-input" placeholder="0"></label><button type="button" class="text-bvblue-700 text-xs font-bold hn-touch" onclick="copyHnPlannedSupport()">Dùng mức hỗ trợ dự kiến</button></div>
+                                <label id="hnActualGuestWrap" class="text-xs font-bold">Chi phí khách hàng thực tế (đồng)<input id="hnActualGuest" type="number" min="0" step="any" class="hn-input" placeholder="0"></label>
+                                <div><label class="text-xs font-bold">Hỗ trợ sau khi chốt HĐ trong HNKH (đồng)<input id="hnActualSupport" type="number" min="0" step="any" class="hn-input" placeholder="0"></label><button type="button" class="text-bvblue-700 text-xs font-bold hn-touch" onclick="copyHnPlannedSupport()">Dùng mức hỗ trợ dự kiến</button></div>
                                 <label class="text-xs font-bold">HĐ chốt cuối kỳ<input id="hnSignedT5" type="number" min="0" step="1" class="hn-input" placeholder="0"></label>
                             </div>
                             <label class="text-xs font-bold">Nội dung hỗ trợ sau chốt (nếu có)<input id="hnSupportNote" type="text" class="hn-input" placeholder="Ghi chú ngắn, tùy chọn"></label>
@@ -3191,13 +3219,13 @@ function home336(){
                 else if (format === 'Tặng quà') support = guest * 65000;
                 else {
                     let cost = parseFloat(item.costPerGuest) || 0;
-                    if (cost > 0 && cost < 1000) cost *= 1000;
+                    if (item.hnFeeUnit!=='VND' && cost > 0 && cost < 1000) cost *= 1000;
                     support = guest * cost;
                 }
                 let speaker = parseFloat(item.speakerFee) || 0;
-                if (speaker > 0 && speaker < 1000) speaker *= 1000;
+                if (item.hnFeeUnit!=='VND' && speaker > 0 && speaker < 1000) speaker *= 1000;
                 let transport = parseFloat(item.transportFee) || 0;
-                if (transport > 0 && transport < 1000) transport *= 1000;
+                if (item.hnFeeUnit!=='VND' && transport > 0 && transport < 1000) transport *= 1000;
                 const totalCost = support + speaker + transport;
                 if (key === 'format') return `${format} ${item.costPerGuest ?? ''}`;
                 if (key === 'team') return `${item.teamInvited || ''} ${item.tvvNames || ''}`;
@@ -3596,14 +3624,14 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                     else if (format === 'Tặng quà') supp = guest * 65000;
                     else {
                         let cp = parseFloat(item.costPerGuest) || 0;
-                        if (cp > 0 && cp < 1000) cp *= 1000;
+                        if (item.hnFeeUnit!=='VND' && cp > 0 && cp < 1000) cp *= 1000;
                         supp = guest * cp;
                     }
 
                     let speakerFee = parseFloat(item.speakerFee) || 0;
-                    if (speakerFee > 0 && speakerFee < 1000) speakerFee *= 1000;
+                    if (item.hnFeeUnit!=='VND' && speakerFee > 0 && speakerFee < 1000) speakerFee *= 1000;
                     let transportFee = parseFloat(item.transportFee) || 0;
-                    if (transportFee > 0 && transportFee < 1000) transportFee *= 1000;
+                    if (item.hnFeeUnit!=='VND' && transportFee > 0 && transportFee < 1000) transportFee *= 1000;
 
                     const totalInvest = supp + speakerFee + transportFee;
                     totalSupport += totalInvest;
@@ -4061,8 +4089,8 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                 const bossFormat = document.getElementById('actBossFormat').value;
                 if (bossFormat === 'Tự điền') {
                     customContainer.classList.remove('hidden');
-                    labelCost.innerText = 'Mức chi phí hỗ trợ / Ứng viên (Nghìn VNĐ/người) *';
-                    hintCost.innerText = 'Nhập đơn vị nghìn (VD: 80 = 80.000đ)';
+                    labelCost.innerText = 'Mức chi phí hỗ trợ / Ứng viên (đồng/người) *';
+                    hintCost.innerText = 'Nhập bằng đồng, ví dụ 80.000';
                 } else {
                     customContainer.classList.add('hidden');
                 }
@@ -4075,11 +4103,9 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             const cat = document.getElementById('actCategory').value;
             const guest = parseInt(document.getElementById('actGuestCount').value) || 0;
             
-            let speakerFee = parseFloat(document.getElementById('actSpeakerFee').value) || 0;
-            if (speakerFee > 0 && speakerFee < 1000) speakerFee *= 1000;
+            let speakerFee = Number(dong341(document.getElementById('actSpeakerFee').value)) || 0;
 
-            let transportFee = parseFloat(document.getElementById('actTransportFee').value) || 0;
-            if (transportFee > 0 && transportFee < 1000) transportFee *= 1000;
+            let transportFee = Number(dong341(document.getElementById('actTransportFee').value)) || 0;
 
             let guestSupport = 0;
             let detail = '';
@@ -4103,8 +4129,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                     guestSupport = guest * 65000;
                     detail = `(BOSS Tặng quà: 65k × ${guest} ứng viên)`;
                 } else {
-                    let costPerVal = parseFloat(document.getElementById('actCostPerGuest').value) || 0;
-                    if (costPerVal > 0 && costPerVal < 1000) costPerVal *= 1000;
+                    let costPerVal = Number(dong341(document.getElementById('actCostPerGuest').value)) || 0;
                     guestSupport = guest * costPerVal;
                     detail = `(Tự điền BOSS: ${costPerVal.toLocaleString('vi-VN')}đ × ${guest} ứng viên)`;
                 }
@@ -4153,9 +4178,9 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
 
             const groupFormat = document.getElementById('actGroupFormat').value;
             const bossFormat = document.getElementById('actBossFormat').value;
-            const costPerGuest = document.getElementById('actCostPerGuest').value;
-            const speakerFee = document.getElementById('actSpeakerFee').value;
-            const transportFee = document.getElementById('actTransportFee').value;
+            const costPerGuest = isManagedHn(category)?document.getElementById('actCostPerGuest').value:dong341(document.getElementById('actCostPerGuest').value);
+            const speakerFee = isManagedHn(category)?document.getElementById('actSpeakerFee').value:dong341(document.getElementById('actSpeakerFee').value);
+            const transportFee = isManagedHn(category)?document.getElementById('actTransportFee').value:dong341(document.getElementById('actTransportFee').value);
 
             const teamInvited = document.getElementById('actTeamInvited').value;
             const tvvNames = document.getElementById('actTvvNames').value;
@@ -4214,6 +4239,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                 ...(existing?.adBox?{adBox:existing.adBox}:{}), ...splitFields(existing,category)
             };
 
+            if(category==='HN BOSS Tuyển dụng'&&!desk337())dataObj.hnFeeUnit='VND';
             if(v32.extend(dataObj,existing)===false)return;
             if(!finish337(dataObj,existing,user))return;
             if(isExecAssistant(user)&&conference337(category)&&existing){
@@ -4280,9 +4306,9 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
 
             document.getElementById('actGroupFormat').value = item.groupFormat || 'Tiệc mặn';
             document.getElementById('actBossFormat').value = item.bossFormat || 'Tự điền';
-            document.getElementById('actCostPerGuest').value = desk337()?'':item.costPerGuest || '';
-            document.getElementById('actSpeakerFee').value = desk337()?'':item.speakerFee || '';
-            document.getElementById('actTransportFee').value = desk337()?'':item.transportFee || '';
+            document.getElementById('actCostPerGuest').value = desk337()?'':hnHas(item.costPerGuest)?fmt341(hnFeeVnd(item,'costPerGuest')):'';
+            document.getElementById('actSpeakerFee').value = desk337()?'':hnHas(item.speakerFee)?fmt341(hnFeeVnd(item,'speakerFee')):'';
+            document.getElementById('actTransportFee').value = desk337()?'':hnHas(item.transportFee)?fmt341(hnFeeVnd(item,'transportFee')):'';
 
             document.getElementById('actTeamInvited').value = item.teamInvited || '';
             document.getElementById('actTvvNames').value = item.tvvNames || '';
@@ -5210,10 +5236,10 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                 const format = item.bossFormat || 'Tự điền';
                 const guest = number(item.guestCount);
                 let support = format === 'Tiệc mặn' ? guest * 500000 : format === 'Tặng quà' ? guest * 65000 : guest * number(item.costPerGuest);
-                if (format === 'Tự điền' && number(item.costPerGuest) > 0 && number(item.costPerGuest) < 1000) support = guest * number(item.costPerGuest) * 1000;
+                if (item.hnFeeUnit!=='VND' && format === 'Tự điền' && number(item.costPerGuest) > 0 && number(item.costPerGuest) < 1000) support = guest * number(item.costPerGuest) * 1000;
                 let speaker = number(item.speakerFee), transport = number(item.transportFee);
-                if (speaker > 0 && speaker < 1000) speaker *= 1000;
-                if (transport > 0 && transport < 1000) transport *= 1000;
+                if (item.hnFeeUnit!=='VND' && speaker > 0 && speaker < 1000) speaker *= 1000;
+                if (item.hnFeeUnit!=='VND' && transport > 0 && transport < 1000) transport *= 1000;
                 if (key === 'format') return make(format, format);
                 if (key === 'team') {
                     const invited = raw(item.teamInvited), names = raw(item.tvvNames);
@@ -6268,9 +6294,9 @@ function finish337(d,a,u){
             document.getElementById('actNotes').value = item.notes || '';
             document.getElementById('actGroupFormat').value = item.groupFormat || 'Tiệc mặn';
             document.getElementById('actBossFormat').value = item.bossFormat || 'Tự điền';
-            document.getElementById('actCostPerGuest').value = desk337()?'':item.costPerGuest || '';
-            document.getElementById('actSpeakerFee').value = desk337()?'':item.speakerFee || '';
-            document.getElementById('actTransportFee').value = desk337()?'':item.transportFee || '';
+            document.getElementById('actCostPerGuest').value = desk337()?'':hnHas(item.costPerGuest)?fmt341(hnFeeVnd(item,'costPerGuest')):'';
+            document.getElementById('actSpeakerFee').value = desk337()?'':hnHas(item.speakerFee)?fmt341(hnFeeVnd(item,'speakerFee')):'';
+            document.getElementById('actTransportFee').value = desk337()?'':hnHas(item.transportFee)?fmt341(hnFeeVnd(item,'transportFee')):'';
             document.getElementById('actTeamInvited').value = item.teamInvited || '';
             document.getElementById('actTvvNames').value = item.tvvNames || '';
             document.getElementById('actTvvCount').value = item.tvvCount || '';
@@ -7491,7 +7517,7 @@ function finish337(d,a,u){
         function isManagedHn(cat) { return ['HN Phòng','HN Ban','HN Nhóm'].includes(cat); }
         function hnFeeVnd(item,key) {
             const n=Number.parseFloat(item[key])||0;
-            return item.hnFeeUnit==='K' && isManagedHn(item.category) ? n*1000 : (n>0&&n<1000?n*1000:n);
+            return item.hnFeeUnit==='VND'?n:item.hnFeeUnit==='K' && isManagedHn(item.category) ? n*1000 : (n>0&&n<1000?n*1000:n);
         }
         function hnNumber(v) { const n=Number(v); return Number.isFinite(n) && n>=0 ? n : 0; }
         function hnHas(v) { return v !== undefined && v !== null && String(v).trim() !== ''; }
@@ -7839,6 +7865,7 @@ function unitOverview(u){
         }
         const hnFormFields={hnTargetFyp:'hnTargetFyp',hnPlannedBase:'hnPlannedBase',hnPlannedSupport:'hnPlannedSupport',hnActualGuest:'hnActualGuest',hnActualSupport:'hnActualSupport',hnSignedT5:'hnSignedT5',hnSupportNote:'hnSupportNote'};
         function loadHnFields(item) {v32.load(item);
+            for(const id of ['actSpeakerFee','actTransportFee','actCostPerGuest'])document.getElementById(id).setCustomValidity('');
             for(const id of ['ownPlan','ownActual','ownMemo']) document.getElementById(id).value=item?.[id]??'';
             for(const [id,key] of Object.entries(hnFormFields)) document.getElementById(id).value=desk337()&&/Support|ActualGuest|PlannedBase/.test(key)?'':item?.[key]??'';
             document.getElementById('hnReportDone').checked=!!item?.hnReportedAt;
@@ -7913,6 +7940,34 @@ function ownEditor(a,cat){
  return !!u && (cat==='HN Ban'?u.role==='TB':['TB','TN'].includes(u.role)) && (!a||a.ownerCode===u.code||!a.ownerCode);
 }
 function moneyK(v){return Math.round(hnNumber(v)*1000)}
+
+// UI inputs use whole VND. Keep original thousand-unit storage for ledgers and TB/TN cost breakdowns.
+function fmt341(n){return hnHas(n)?Number(n).toLocaleString('vi-VN',{maximumFractionDigits:0}):''}
+function fromK341(k){return hnHas(k)?fmt341(moneyK(k)):''}
+function dong341(s){return String(s??'').replace(/[.\s]/g,'')}
+function toK341(s){const raw=dong341(s);return raw?String(Number(raw)/1000):''}
+function bind341(el){
+ el.type='text';el.inputMode='numeric';el.autocomplete='off';el.removeAttribute('maxlength');el.classList.add('cash341');
+ el.addEventListener('input',ev=>{
+  const text=el.value,caret=el.selectionStart??text.length;
+  const right=text.slice(caret).replace(/\D/g,'').length;
+  const digits=dong341(text);
+  if(!/^\d{0,14}$/.test(digits)||ev.inputType==='insertFromPaste'&&text.includes('.')&&!/^\d{1,3}(\.\d{3})+$/.test(text.trim())){
+    el.setCustomValidity('Nhập số tiền nguyên bằng đồng, tối đa 14 chữ số.');return
+  }
+  el.setCustomValidity('');el.value=fmt341(digits);
+  let pos=el.value.length;
+  for(let count=0;count<right&&pos>0;)if(/\d/.test(el.value[--pos]))count++;
+  el.setSelectionRange(pos,pos)
+ },true);
+ el.addEventListener('keydown',e=>{
+  const p=el.selectionStart;
+  if(p!==el.selectionEnd)return;
+  if(e.key==='Backspace'&&el.value[p-1]==='.')el.setSelectionRange(p-1,p-1);
+  if(e.key==='Delete'&&el.value[p]==='.')el.setSelectionRange(p+1,p+1)
+ });
+ if(!el.classList.contains('exAmount'))el.form?.addEventListener('reset',()=>el.setCustomValidity(''))
+}
 function ownText(n){if(getCurrentUser()?.role==='TVV'&&!isExecAssistant(getCurrentUser()))return '—';return hnHas(n)?hnMoney(moneyK(n)):'—'}
 function setOwnUI(){
  const el=id=>document.getElementById(id),cat=el('actCategory').value,on=splitHN(cat),a=activities.find(x=>String(x.id)===el('activityId').value);
@@ -7963,7 +8018,9 @@ const form=$('activityForm'),categoryRow=$('actCategory').parentElement.parentEl
 const fields=['guestPlan','guestCount','tvvCount','closedContracts','fyp','fypRegistered','hnTargetFyp','hnSignedT5','venue','commune','speakerName','targetContracts','tvvList','tvvPlan'];
 const cost=k=>'<div class="vgrid"><label>Tiệc mặn<select class="hn-input" id="v'+k+'mode"><option value="sum">Nhập tổng tiền</option><option value="each">Theo suất</option></select></label>'+num(k+'meal','Tiền tiệc / đơn giá')+num(k+'qty','Số suất')+num(k+'speaker','Thuyết trình')+num(k+'car','Hỗ trợ xe')+num(k+'other','Chi khác')+'</div><strong id="v'+k+'sum"></strong>';
 titleRow.insertAdjacentHTML('afterend','<div id="vhHost" class="vpanel" hidden><div class="vgrid" id="branches337" hidden><label>Ban<select id="ban337" class="hn-input"></select></label><label>Nhóm<select id="team337" class="hn-input"></select></label></div><label id="vhostLabel"><span id="host337">TVV tổ chức</span><select id="vhost" class="hn-input"></select></label><div id="vunit"></div><p id="vwho"></p><div id="summary371" aria-live="polite" hidden></div><small id="audit337"></small></div>');
-$('specialFields').insertAdjacentHTML('beforebegin','<section id="vhPanel" class="vpanel" hidden><div class="vgrid">'+pick('venue','Địa điểm tổ chức')+pick('commune','Xã / Phường')+num('guestPlan','Khách dự kiến')+num('tvvPlan','TVV dự kiến')+pick('hnTargetFyp','Mục tiêu FYP (triệu đ)','number','step="any"')+num('targetContracts','Mục tiêu HĐ')+pick('speakerName','Người thuyết trình')+'<label id="vformatWrap">Hình thức<select id="vformat" class="hn-input"><option>Tiệc mặn</option><option>Tặng quà</option></select></label></div><div id="vteam">'+pick('tvvList','TVV tham gia · nhập tên cách nhau bằng dấu phẩy')+'<details><summary>Chọn TVV từ APM01</summary><input class="hn-input" id="vlookup" placeholder="Tìm tên hoặc mã TVV"><div id="vpeople"></div><button type="button" id="vuse">Dùng danh sách đã chọn</button></details></div><details id="vown"><summary>Chi phí tự đầu tư · nghìn đồng</summary><p>Chưa bao gồm hỗ trợ Công ty</p><fieldset id="vplanCost">'+cost('p')+'</fieldset></details><div id="vfiles"></div><details id="vresults"><summary>Kết quả kinh doanh T+5</summary><p id="vdue"></p><div class="vgrid">'+num('guestCount','KH thực tế')+num('tvvCount','TVV thực tế')+num('closedContracts','HĐ đăng ký tại HN')+num('hnSignedT5','HĐ ký đến T+5')+pick('fypRegistered','FYP đăng ký (triệu đ)','number','step="any"')+pick('fyp','FYP đến T+5 (triệu đ)','number','step="any"')+'</div><p id="metrics34" class="text-sm font-bold"></p><div id="vactual"><h4>Chi phí tự đầu tư thực tế · nghìn đồng</h4><fieldset id="vactualCost"><button id="vcopy" type="button">Dùng chi phí dự kiến</button>'+cost('a')+pick('memo','Ghi chú chi phí')+'</fieldset></div><label><input id="vdone" type="checkbox"> Xác nhận đã báo cáo T+5</label></details><div id="vadlink"></div></section>');
+$('specialFields').insertAdjacentHTML('beforebegin','<section id="vhPanel" class="vpanel" hidden><div class="vgrid">'+pick('venue','Địa điểm tổ chức')+pick('commune','Xã / Phường')+num('guestPlan','Khách dự kiến')+num('tvvPlan','TVV dự kiến')+pick('hnTargetFyp','Mục tiêu FYP (triệu đ)','number','step="any"')+num('targetContracts','Mục tiêu HĐ')+pick('speakerName','Người thuyết trình')+'<label id="vformatWrap">Hình thức<select id="vformat" class="hn-input"><option>Tiệc mặn</option><option>Tặng quà</option></select></label></div><div id="vteam">'+pick('tvvList','TVV tham gia · nhập tên cách nhau bằng dấu phẩy')+'<details><summary>Chọn TVV từ APM01</summary><input class="hn-input" id="vlookup" placeholder="Tìm tên hoặc mã TVV"><div id="vpeople"></div><button type="button" id="vuse">Dùng danh sách đã chọn</button></details></div><details id="vown"><summary>Chi phí tự đầu tư · đồng</summary><p>Chưa bao gồm hỗ trợ Công ty</p><fieldset id="vplanCost">'+cost('p')+'</fieldset></details><div id="vfiles"></div><details id="vresults"><summary>Kết quả kinh doanh T+5</summary><p id="vdue"></p><div class="vgrid">'+num('guestCount','KH thực tế')+num('tvvCount','TVV thực tế')+num('closedContracts','HĐ đăng ký tại HN')+num('hnSignedT5','HĐ ký đến T+5')+pick('fypRegistered','FYP đăng ký (triệu đ)','number','step="any"')+pick('fyp','FYP đến T+5 (triệu đ)','number','step="any"')+'</div><p id="metrics34" class="text-sm font-bold"></p><div id="vactual"><h4>Chi phí tự đầu tư thực tế · đồng</h4><fieldset id="vactualCost"><button id="vcopy" type="button">Dùng chi phí dự kiến</button>'+cost('a')+pick('memo','Ghi chú chi phí')+'</fieldset></div><label><input id="vdone" type="checkbox"> Xác nhận đã báo cáo T+5</label></details><div id="vadlink"></div></section>');
+
+for(const id of ['adRate','adspeaker','adcar','adreward','adpaid','actSpeakerFee','actTransportFee','actCostPerGuest',...['p','a'].flatMap(k=>['meal','speaker','car','other'].map(f=>'v'+k+f))])bind341($(id));
 for(const id of ['vfyp','vfypRegistered','vhnTargetFyp'])$(id).step='any';
 $('actTitle').insertAdjacentHTML('afterend','<datalist id="vnames">'+titles.map(x=>'<option value="'+x+'"></option>').join('')+'</datalist>');
 const unit=(a,u)=>({banCode:a?.banCode||u.banCode||'',banName:a?.banName||u.ban||'',nhomCode:a?.nhomCode&&a.nhomCode!=='ALL'?a.nhomCode:(u.nhomCode&&u.nhomCode!=='ALL'?u.nhomCode:u.role==='TB'?'QLTT-'+u.banCode:''),nhomName:a?.nhomName&&a.nhomCode!=='ALL'?a.nhomName:(u.nhom&&u.nhom!=='ALL'?u.nhom:'Nhóm trực tiếp '+u.name)});
@@ -8143,9 +8200,9 @@ $('vhost').onchange=()=>{drawUnit();if(eligible372())mode372(true)};
 $('vlookup').oninput=()=>{for(const l of $('vpeople').children)l.hidden=!l.textContent.toLowerCase().includes(val('vlookup').toLowerCase())};
 $('vuse').onclick=()=>{const list=[...$('vpeople').querySelectorAll(':checked')];$('vtvvList').value=list.map(b=>b.value).join(', ');$('vtvvPlan').value=list.length;dirty=true};
 const ck=['mode','meal','qty','speaker','car','other'];
-function part(k){return Object.fromEntries(ck.map(f=>[f,val('v'+k+f)]))}
-function total(k){const x=part(k);$('v'+k+'qty').parentElement.hidden=x.mode!=='each';const n=Number(x.meal)*(x.mode==='each'?Number(x.qty):1)+Number(x.car)+Number(x.speaker)+Number(x.other);$('v'+k+'sum').textContent='Tổng '+hnMoney(n*1000);return ck.slice(1).some(f=>x[f]!==''&&f!=='qty')?String(n):''}
-$('vcopy').onclick=()=>{for(const f of ck)$('va'+f).value=val('vp'+f);total('a');dirty=true};
+function part(k){return Object.fromEntries(ck.map(f=>[f,['qty','mode'].includes(f)?val('v'+k+f):toK341(val('v'+k+f))]))}
+function total(k){const x=part(k);$('v'+k+'qty').parentElement.hidden=x.mode!=='each';const n=Number(x.meal)*(x.mode==='each'?Number(x.qty):1)+Number(x.car)+Number(x.speaker)+Number(x.other);$('v'+k+'sum').textContent='Tổng '+hnMoney(moneyK(n));return ck.slice(1).some(f=>x[f]!==''&&f!=='qty')?String(moneyK(n)/1000):''}
+$('vcopy').onclick=()=>{for(const f of ck){$('va'+f).value=val('vp'+f);$('va'+f).setCustomValidity('')}total('a');dirty=true};
 form.addEventListener('invalid',e=>{const details=e.target.closest('details');if(details)details.open=true},true);
 form.addEventListener('input',()=>{dirty=true;total('p');total('a')});
 $('actDate').addEventListener('change',due);
@@ -8165,7 +8222,8 @@ function load(a){
  $('vtvvList').value=a?.tvvList??(tv(a?.category)?'':a?.tvvNames||'');
  $('vtvvPlan').value=a?.tvvPlan??a?.tvvCount??'';
  $('vformat').value=a?.groupFormat||'Tiệc mặn';$('vdone').checked=!!a?.hnReportedAt;$('vmemo').value=a?.ownMemo||'';
- for(const k of ['p','a'])for(const f of ck)$('v'+k+f).value=a?.breakdown?.[k]?.[f]??(f==='meal'?a?.[k==='p'?'ownPlan':'ownActual']??'':f==='mode'?'sum':'');
+ for(const k of ['p','a'])for(const f of ck){const raw=a?.breakdown?.[k]?.[f]??(f==='meal'?a?.[k==='p'?'ownPlan':'ownActual']??'':f==='mode'?'sum':'');
+ $('v'+k+f).value=['mode','qty'].includes(f)?raw:fromK341(raw);$('v'+k+f).setCustomValidity('') }
  $('vresults').open=!!a&&a.date<=formatDateIso(getVietnamNow());$('vown').open=false;$('vlookup').value='';
 }
 function update(){
@@ -8671,10 +8729,10 @@ const extra34=(()=>{
  const $=id=>document.getElementById(id),enc=new TextEncoder(),cache=new Map(),base=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const names=['Thuê hội trường','Âm thanh, ánh sáng, màn hình LED','Văn nghệ, biểu diễn','MC, dẫn chương trình','Quà tặng khách hàng','Quà bốc thăm trúng thưởng','Hoa tươi, trang trí','Backdrop, banner, standee','In ấn tài liệu, giấy mời','Nước uống, bánh kẹo, tiệc trà','Chụp ảnh, quay phim','Lưu trú','Vận chuyển vật dụng','Nhân sự phục vụ, lễ tân','Truyền thông','Chi phí khác'];
  document.body.insertAdjacentHTML('beforeend',`<dialog id="ex34"><form id="exForm34">
- <h3>Chi phí phát sinh</h3><p id="exTitle34"></p><p>Nhập số tiền bằng đồng. Bỏ qua các khoản tiệc, thuyết trình, xe và thưởng đã tính riêng.</p>
+ <header><h3>Chi phí phát sinh</h3><p id="exTitle34"></p><small>Nhập bằng đồng. Không cộng lại tiền tiệc, xe, thuyết trình và thưởng.</small></header><div id="exScroll341">
  <div id="exList34"></div><button type="button" id="exAdd34">＋ Thêm khoản chi</button>
- <p role="alert" id="exError34"></p>
- <footer><strong id="exTotal34"></strong><button type="button" id="exClose34">Đóng</button><button id="exSave34">Lưu phát sinh</button></footer></form></dialog>`);
+</div>
+ <footer><p role="alert" id="exError34"></p><strong id="exTotal34"></strong><button type="button" id="exClose34">Đóng</button><button id="exSave34">Lưu phát sinh</button></footer></form></dialog>`);
  const dialog=$('ex34'),list=$('exList34'),err=$('exError34'),save=$('exSave34'),add=$('exAdd34');
  let session=null,actor='';
  const allowed=a=>!!a&&!a._deleted&&isManagedHn(a.category)&&!window.__BVNT_READONLY_MODE__&&hasAreaDeskAccess(getCurrentUser())&&canUserEditActivity(getCurrentUser(),a);
@@ -8692,35 +8750,50 @@ const extra34=(()=>{
   cache.set(a.id,{rows,token:box.ct,code:user.code});return rows
  }
  const number=v=>Number(v.replace(/[.,\s]/g,''));
- function tally(){const total=[...list.querySelectorAll('.exAmount')].reduce((n,b)=>n+number(b.value),0);$('exTotal34').textContent='Tổng phát sinh · '+hnMoney(total)}
+ function tally(){const total=[...list.querySelectorAll('.exAmount')].reduce((n,b)=>n+(b.validity.valid?number(b.value):0),0);$('exTotal34').textContent='Tổng phát sinh · '+hnMoney(total)}
  function row(r={}){
-  const line=document.createElement('fieldset');line.innerHTML='<label>Hạng mục<select class="hn-input"></select></label><label>Số tiền (đ)<input class="hn-input exAmount" inputmode="numeric" required maxlength="19" placeholder="0"></label><label class="exFull">Tên khoản chi<input class="hn-input" maxlength="120" placeholder="Nhập nội dung khác"></label><label>Ghi chú<input class="hn-input" maxlength="240" placeholder="Không bắt buộc"></label><button type="button">Bỏ dòng</button><small class="exFull"></small>';
+  const line=document.createElement('fieldset');line.innerHTML='<label>Hạng mục<select class="hn-input"></select></label><label>Số tiền (đ)<input class="hn-input exAmount" inputmode="numeric" required maxlength="19" placeholder="0"></label><label class="exFull">Tên khoản chi<input class="hn-input" maxlength="120" placeholder="Nhập nội dung khác"></label><label>Ghi chú<input class="hn-input" maxlength="240" placeholder="Không bắt buộc"></label><div class="actions341"><button type="button">Bỏ dòng</button><button type="button" class="done341">Xong</button></div><small class="exFull"></small>';
+  const wrap=document.createElement('details'),title=document.createElement('summary'),titleName=document.createElement('span'),price=document.createElement('b');
+  title.append(titleName,price);wrap.append(title,line);wrap.open=!r.name;
   const sel=line.querySelector('select'),[cost,other,note]=line.querySelectorAll('input');
   sel.add(new Option('Chọn hạng mục',''));names.forEach(n=>sel.add(new Option(n,n)));sel.required=true;
   sel.value=r.name?(names.includes(r.name)?r.name:names.at(-1)):'';
   sel.onchange=()=>{other.required=sel.value===names.at(-1);other.parentNode.hidden=!other.required};
   other.value=r.name&&!names.includes(r.name)?r.name:'';sel.onchange();note.value=r.note||'';
   cost.value=r.amount?r.amount.toLocaleString('vi-VN'):'';
-  cost.oninput=()=>{const digits=cost.value.replace(/\D/g,'').slice(0,14);cost.value=digits?Number(digits).toLocaleString('vi-VN'):'';tally()};
+  bind341(cost);
+  const label=()=>{titleName.textContent=(other.required?other.value.trim():sel.value)||'Khoản chi mới';price.textContent=cost.validity.valid&&cost.value?hnMoney(number(cost.value)):'—';tally()};
+  line.addEventListener('input',label);line.addEventListener('change',label);
+  line.querySelector('.done341').onclick=()=>{if(finish(wrap)){wrap.open=false;title.focus({preventScroll:true});title.scrollIntoView({block:'nearest'})}};
+  title.addEventListener('click',e=>{if(wrap.open&&!finish(wrap))e.preventDefault()});
+  line.addEventListener('invalid',()=>{wrap.open=true},true);
   line.querySelector('small').textContent=r.by?'Cập nhật · '+r.by+' · '+docTime(r.at):'';
-  line.querySelector('button').onclick=()=>{if(!r.name||confirm('Bỏ khoản chi này khi lưu?')){line.remove();tally()}};
-  line.collect=()=>{const name=other.required?other.value.trim():sel.value,amount=number(cost.value),memo=note.value.trim();
-   if(!name||!Number.isSafeInteger(amount)||amount<=0)throw Error('Chọn hạng mục và nhập số tiền lớn hơn 0.');
+  line.querySelector('button').onclick=()=>{if(!r.name||confirm('Bỏ khoản chi này khi lưu?')){wrap.remove();tally();err.textContent=""}};
+  wrap.collect=()=>{const name=other.required?other.value.trim():sel.value,amount=number(cost.value),memo=note.value.trim();
+   if(!cost.validity.valid||!name||!Number.isSafeInteger(amount)||amount<=0)throw Error('Chọn hạng mục và nhập số tiền lớn hơn 0.');
    if(r.name===name&&amount===r.amount&&memo===r.note)return r;
    const u=getCurrentUser();return {name,amount,note:memo,by:u.name+' · '+u.code,at:new Date().toISOString()}
-  };list.append(line);return sel
+  };list.append(wrap);label();return sel
+ }
+ function finish(wrap){
+  try{wrap.collect();err.textContent='';return true}
+  catch(e){wrap.open=true;err.textContent=e.message;const target=wrap.querySelector(':invalid:not(fieldset)')||wrap.querySelector('.exAmount');target.focus();return false}
  }
  async function show(id){
   check();const a=live(id);if(!allowed(a)||dialog.open)return;
-  const ctx=session={id,actor,token:a.extraBox?.ct};err.textContent='';list.replaceChildren();$('exTitle34').textContent=[a.title,formatDateVietnam(a.date)].join(' · ');add.disabled=save.disabled=true;tally();dialog.showModal();
-  try{const rows=await read(a);if(session!==ctx)return;rows.forEach(row);if(!rows.length)row();tally();add.disabled=save.disabled=false}
+  const ctx=session={id,actor,token:a.extraBox?.ct};err.textContent='';list.replaceChildren();$('exTitle34').textContent=[a.title,formatDateVietnam(a.date)].join(' · ');add.disabled=save.disabled=true;tally();dialog.showModal();list.inert=false;
+  try{const rows=await read(a);if(session!==ctx)return;rows.forEach(row);if(!rows.length)row();tally();$("exScroll341").scrollTop=0;add.disabled=save.disabled=false}
   catch(e){if(session===ctx)err.textContent='Chưa mở được khoản chi. Nhờ AD mở và lưu lại phần phát sinh để cập nhật quyền.'}
  }
- add.onclick=()=>row().focus();$('exClose34').onclick=()=>dialog.close();dialog.onclose=()=>{session=null;list.replaceChildren();$('exTotal34').textContent=''};
+ add.onclick=()=>{
+ for(const w of list.children){if(!finish(w))return;w.open=false}
+ const sel=row();sel.focus({preventScroll:true});sel.scrollIntoView({block:'nearest'})
+ };$('exClose34').onclick=()=>dialog.close();dialog.onclose=()=>{session=null;list.replaceChildren();$('exTotal34').textContent=''};
  $('exForm34').onsubmit=async e=>{
   e.preventDefault();const ctx=session,u=getCurrentUser();if(!ctx||save.disabled)return;
   const current=()=>{const a=live(ctx.id);if(!dialog.open||ctx!==session||ctx.actor!==actor||!allowed(a)||u.code!==getCurrentUser()?.code||a.extraBox?.ct!==ctx.token)throw Error('Quyền hoặc dữ liệu đã thay đổi. Mở lại để đối chiếu.');return a};
   try{
+   for(const w of list.children)if(!finish(w))return;
    const a=current(),rows=[...list.children].map(x=>x.collect());save.disabled=true;list.inert=true;add.disabled=true;
    const key=await accountVault.fresh(),iv=crypto.getRandomValues(new Uint8Array(12)),access=await accountVault.share(key,a,true);
    const ct=base(await crypto.subtle.encrypt(params(a,iv),key,enc.encode(JSON.stringify(rows))));
@@ -8826,14 +8899,14 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
    $('adName').textContent=a.category+' · '+a.title;
    $('adSave').textContent='Lưu chi phí Công ty';
    const ban=a.category==='HN Ban';
-   $('adRate').value=rateFor(a,v);
+   $('adRate').value=fromK341(rateFor(a,v));
    const room=a.category==='HN Phòng';
    $('adQtyWrap').hidden=!room;$('adQty').disabled=!room;$('adQty').required=room;
    $('adQty').value=room?(v.qty??(a.adBox?a.guestCount??0:'')):'';
    $('rate34').textContent=room?'Đơn giá mỗi suất':'Đơn giá hỗ trợ/người';
    $('reward34').textContent='Thưởng doanh thu '+term34(a);
    $('adTVVBox').hidden=!ban;$('adTVV').value=v.tvvPlan??a.tvvPlan??a.tvvCount??'';
-   for(const k of ['speaker','car','reward','paid']) $('ad'+k).value=v[k]??'';
+   for(const k of ['speaker','car','reward','paid']) $('ad'+k).value=fromK341(v[k]);
    $('adPayment').open=false;
    $('adDialog').scrollTop=0;
    $('adTip').textContent='Thực tế tham dự · '+hnNumber(a.guestCount)+' KH · '+hnNumber(a.tvvCount)+' TVV';
@@ -8841,7 +8914,7 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
    if(legacy)$('adTip').textContent+=' · V30 đã ghi '+hnMoney(legacy)+' (đối chiếu trước khi lưu).';
    preview();
  }
- function values(){return {qty:$('adQty').disabled?null:$('adQty').value,rate:$('adRate').value,tvvPlan:$('adTVV').value,speaker:$('adspeaker').value,car:$('adcar').value,reward:$('adreward').value,paid:$('adpaid').value}}
+ function values(){return {qty:$('adQty').disabled?null:$('adQty').value,rate:toK341($('adRate').value),tvvPlan:$('adTVV').value,speaker:toK341($('adspeaker').value),car:toK341($('adcar').value),reward:toK341($('adreward').value),paid:toK341($('adpaid').value)}}
  function preview(){
    const a=current();if(!allowed()||!a)return;
    const v=values(),d=calc(a,v),p=calc(a,v,true);
