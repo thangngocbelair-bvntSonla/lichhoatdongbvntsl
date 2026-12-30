@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v34.1)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v34.2)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -325,6 +325,20 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
 #ex34 button.done341{background:#dcebf8;color:#003b73}
 @media(max-width:520px){#ex34 #exSave34{flex:1}#ex34 input,#ex34 select,#adDialog input.cash341{font-size:16px}#ex34 footer{gap:6px}#ex34 #exScroll341{padding:10px}#ex34 summary{font-size:13px;padding:10px}}
 @media(max-height:450px){#ex34 header small,#ex34 #exTitle34{display:none}#ex34 header,#ex34 footer{padding:6px 12px}}
+
+#review342,.audit342{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#review342{background:#f3f8fc;border-radius:12px;padding:10px 12px}
+#review342 button{min-height:44px;padding:6px 12px;border-radius:10px;color:#004780;background:white;border:1px solid #abc7df;font-weight:700}
+#review342 header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#review342 strong,.stage342{color:#00548e;font-weight:700}
+.stage342{display:block;font-size:12px;margin-top:4px}
+.stage342.locked342,#review342 .locked342{color:#00654b}
+.audit342 summary{cursor:pointer;color:#004780;font-weight:700;padding:11px 0}
+.audit342 article{border-top:1px solid #cddfe9;padding:9px 0;white-space:pre-line}
+.audit342 section{max-height:32vh;overflow:auto}
+#ex34 [hidden]{display:none!important}
+#ex34 #exHistory342 summary{padding:8px;min-height:42px}
+#ex34 :disabled,#adEdit input[readonly]{opacity:1;color:#31475d;background:#f2f6fa}
 
 body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,#btnMasterResetPlan,[onclick*="openResetModal("],#menuClearAllDataBtn,#menuDividerDanger,#menuImportJsonLabel,#menuExportJsonBtn,#menuExportReadOnlyHtmlBtn,#quickAgentExecWrap,#quickAgentRole option[value="VIEWER"],#customCostPerGuestContainer,#fees337,#budget337,#kpiCardSupportCost,div:has(>#groupTotalCost),table:has(#bossTableBody) thead th:nth-child(9),#bossTableBody td:nth-child(9),th:has([data-filter-scope="boss"][data-filter-key="cost"])) {display:none!important}
 
@@ -1041,6 +1055,7 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
 <details id="adPayment"><summary>Chi tiết thanh toán</summary>
 <div class="ad363Fields"><label>Đã thanh toán (đồng)<input id="adpaid" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><div id="adTVVBox"><label>TVV dự kiến (người)<input id="adTVV" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label></div></div>
 <p id="adBalance"></p></details></div>
+<section id="review342" hidden></section>
 <style>
 #adDialog #adEdit{font:500 14px/1.45 Inter,sans-serif;overflow-wrap:anywhere}
 #adDialog #adTip{color:#48617a;font-size:13px;margin:0 0 12px}
@@ -1857,7 +1872,7 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInAnonymously, signOut } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
-        import { getFirestore, collection, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js';
+        import { getFirestore, collection, doc, onSnapshot, setDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js';
 
         const firebaseConfig = {
             apiKey: 'AIzaSyAsba2NY5OU-on1rRt7NzzRJG6kj3Tx9UQ',
@@ -1880,14 +1895,33 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
             const activityDoc = id => doc(db, 'activities', encodeURIComponent(String(id)));
             const rosterDoc = doc(db, 'org_roster', 'current');
             const notifDoc = id => doc(db, 'notifications', encodeURIComponent(String(id)));
+            function saveManaged342(item){
+                return runTransaction(db,async tx=>{
+                    const ref=activityDoc(item.id),snap=await tx.get(ref),old=snap.data();
+                    if(old){
+                        if(old._deleted&&!item._deleted&&old.finance342)throw Error('Hội nghị đã xóa. Không thể ghi đè.');
+                        const prior=old.finance342?.rev,rev=item.finance342?.rev;
+                        if(item._deleted?old.adBox?.locked||prior!==rev:
+                           prior&&prior!==rev&&!item.finance342?.prior?.includes(prior)||
+                           prior===rev&&old.adBox?.locked&&(!item.adBox?.locked||item.adBox.ct!==old.adBox.ct||item.extraBox?.ct!==old.extraBox?.ct)){
+                            throw Error('Hội nghị đã thay đổi. Không ghi đè quyết toán.');
+                        }
+                    }
+                    tx.set(ref,item);
+                });
+            }
             window.firebaseWorkspace = {
                 onAuth: callback => onAuthStateChanged(auth, callback),
                 login: (email, password) => signInWithEmailAndPassword(auth, email, password),
                 loginAnonymous: () => signInAnonymously(auth),
                 logout: () => signOut(auth),
                 subscribe: (callback, onError) => onSnapshot(collection(db, 'activities'), snapshot => callback(snapshot.docs.map(item => ({ ...item.data(), id: item.data().id || decodeURIComponent(item.id) }))), onError),
-                save: item => setDoc(activityDoc(item.id), item),
-                tombstone: (id, updatedAt) => setDoc(activityDoc(id), { id: String(id), _deleted: true, updatedAt, deletedAt: updatedAt }),
+                save: item => item.finance342||['HN Phòng','HN Ban','HN Nhóm'].includes(item.category)?saveManaged342(item):setDoc(activityDoc(item.id),item),
+                tombstone: (id, updatedAt,old) => {
+                    const d={id:String(id),_deleted:true,updatedAt,deletedAt:updatedAt};
+                    if(old?.finance342)d.finance342=old.finance342;
+                    return old?.finance342||['HN Phòng','HN Ban','HN Nhóm'].includes(old?.category)?saveManaged342(d):setDoc(activityDoc(id),d)
+                },
                 subscribeRoster: (callback, onError) => onSnapshot(rosterDoc, snap => callback(snap.exists() ? snap.data() : null), onError),
                 saveRoster: payload => setDoc(rosterDoc, payload),
                 subscribeNotifications: (callback, onError) => onSnapshot(collection(db, 'notifications'), snapshot => callback(snapshot.docs.map(item => ({ ...item.data(), id: item.data().id || decodeURIComponent(item.id) }))), onError),
@@ -2091,7 +2125,7 @@ body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,
             });
             previous.forEach((serialized, id) => {
                 if (next.has(id)) return;
-                window.firebaseWorkspace.tombstone(id, new Date().toISOString()).catch(handleFirebaseWriteError);
+                window.firebaseWorkspace.tombstone(id, new Date().toISOString(),JSON.parse(previous.get(id))).catch(handleFirebaseWriteError);
             });
         }
 
@@ -2346,12 +2380,20 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 const local = mergedById.get(id);
                 if (remote._deleted) {
                     if (!local) continue;
-                    if (ts(remote) >= ts(local)) mergedById.delete(id);
+                    if (remote.finance342 || ts(remote) >= ts(local)) mergedById.delete(id);
                     else pendingWrites.push(normalizeActivityForCloud(local));
                     continue;
                 }
                 if (!local) {
                     const clean = { ...remote }; delete clean._deleted; mergedById.set(id, clean);
+                    continue;
+                }
+                const rv=remote.finance342?.rev,lv=local.finance342?.rev;
+                if(rv!==lv){
+                    if(rv&&!local.finance342?.prior?.includes(rv)){
+                        const clean={...remote};delete clean._deleted;mergedById.set(id,clean);
+                        if(lv&&!remote.finance342?.prior?.includes(lv))showToast('Có thay đổi đồng thời. Đã giữ phiên bản trên Firebase. Kiểm tra lại chi phí.');
+                    }else pendingWrites.push(normalizeActivityForCloud(local));
                     continue;
                 }
                 if (ts(remote) > ts(local)) {
@@ -2370,6 +2412,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
             lastPersistedActivities = new Map(activities.map(item => [String(item.id), JSON.stringify(item)]));
             applyingFirebaseSnapshot = false;
             refreshAllViews();
+            if(document.getElementById('adDialog')?.open)ledger.sync342();
             pendingWrites.forEach(item => window.firebaseWorkspace.save(item).catch(handleFirebaseWriteError));
         }
 
@@ -3320,7 +3363,7 @@ function home336(){
 
         function renderGroupTable() {
             const tbody = document.getElementById('groupTableBody');
-            document.getElementById('groupAdHead').hidden=!financeAD();
+            document.getElementById('groupAdHead').hidden=!canFinance342();
             const items = filters335().apply('group',columnChoiceItems('group'));org334().stats('group',items);
             
             let totalGuests = 0;
@@ -3349,7 +3392,7 @@ if(item.status!=='CANCELLED'){totalFyp += parseFloat(item.fyp) || 0;}
                             <td class="p-3 border-b text-center font-bold text-gray-800">${guest} <span class="text-[10px] text-gray-400 font-normal">(KH: ${item.guestPlan || 0})</span></td>
 <td class="p-3">${resultText34(item)}</td>
                             <td class="p-3">${ownText(item.ownPlan)}</td>
-                            ${financeAD()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
+                            ${canFinance342()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
                             <td class="p-3 font-bold">${item.splitVersion?ownText(item.ownActual):desk337()?'—':'V30 · '+hnMoney(totalInvest)}</td>
                             <td class="p-3 border-b text-right font-extrabold text-emerald-600">${hnHas(item.fyp)?escapeHtml(String(item.fyp))+' trđ':'—'}</td>
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}<br>${v32.fileLink(item)+extra34.button(item)}</td>
@@ -3372,7 +3415,7 @@ if(item.status!=='CANCELLED'){totalFyp += parseFloat(item.fyp) || 0;}
 
         function renderBanTable() {
             const tbody = document.getElementById('banTableBody');
-            document.getElementById('banAdHead').hidden=!financeAD();
+            document.getElementById('banAdHead').hidden=!canFinance342();
             if (!tbody) return;
             const items = filters335().apply('ban',columnChoiceItems('ban'));
             let guests = 0, contracts = 0, fyp = 0;
@@ -3393,7 +3436,7 @@ if(item.status!=='CANCELLED'){guests += guestCount; contracts += contractCount; 
                         <td class="p-3 border-b text-center font-bold text-gray-800">${guestCount} <span class="text-[10px] text-gray-400 font-normal">(${Number(item.guestPlan) || 0} KH)</span></td>
                         <td class="p-3 border-b text-center font-extrabold text-indigo-800">${resultText34(item)}</td>
                         <td class="p-3">${ownText(item.ownPlan)} / ${item.splitVersion?ownText(item.ownActual):desk337()?'—':'V30 · '+hnMoney(getActivityInvestment(item).total)}</td>
-                        ${financeAD()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
+                        ${canFinance342()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
                         <td class="p-3 border-b text-right font-extrabold text-teal-700">${hnHas(item.fyp)?fypValue.toLocaleString('vi-VN')+' trđ':'—'}</td>
                         <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}<br>${v32.fileLink(item)+extra34.button(item)}</td>
                         <td class="p-3 border-b text-center whitespace-nowrap space-x-1"><button onclick="editActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Chỉnh sửa / cập nhật'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button><button onclick="deleteActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button></td>
@@ -3410,7 +3453,7 @@ if(item.status!=='CANCELLED'){guests += guestCount; contracts += contractCount; 
         function renderRoomTable() {
             const tbody = document.getElementById('roomTableBody');
             const items = filters335().apply('room',columnChoiceItems('room'));
-            document.getElementById('roomAdHead').hidden=!financeAD();ledger.room34(items);
+            document.getElementById('roomAdHead').hidden=!canFinance342();ledger.room34(items);
 
             let guests = 0, contracts = 0, fyp = 0;
             if (!items.length) {
@@ -3432,7 +3475,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                         <td class="p-3 border-b text-center font-bold text-gray-800">${guestCount} <span class="text-[10px] text-gray-400 font-normal">(${Number(item.guestPlan) || 0} KH)</span></td>
                         <td class="p-3 border-b text-center font-extrabold text-indigo-800">${resultText34(item)}</td>
                         <td class="p-3 border-b text-right font-extrabold text-emerald-700">${hnHas(item.fyp)?fypValue.toLocaleString('vi-VN')+' trđ':'—'}</td>
-                        ${financeAD()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
+                        ${canFinance342()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
                         <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}<br>${v32.fileLink(item)+extra34.button(item)}</td>
                         <td class="p-3 border-b text-center whitespace-nowrap space-x-1"><button onclick="editActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-cyan-100 hover:bg-cyan-200 text-cyan-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Chỉnh sửa / cập nhật'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button><button onclick="deleteActivity('${escapeHtml(item.id)}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button></td>
                     </tr>`;
@@ -3794,6 +3837,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
 
         function resetSelectedPlans() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const { range, items } = getResetMatches();
+            if(items?.some(stop342))return;
             if (!range || !items.length) return;
             const scope = document.getElementById('resetScope').value;
             const scopeName = scope === 'month' ? 'tháng' : scope === 'week' ? 'tuần' : 'ngày';
@@ -4216,7 +4260,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             if (hnExtra === null) return;
             if (id && !existing) {alert('Lịch không còn tồn tại. Vui lòng tải lại.');return;}
             if (hnExtra.hnReportedAt && status !== 'CANCELLED') status = 'COMPLETED';
-            if(existing?.adBox && existing.category!==category){alert('Hội nghị đã có hỗ trợ AD. Giữ nguyên cấp tổ chức để tránh thay đổi căn cứ tính.');return;}
+            if((existing?.adBox||existing?.extraBox) && existing.category!==category){alert('Hội nghị đã có hỗ trợ AD. Giữ nguyên cấp tổ chức để tránh thay đổi căn cứ tính.');return;}
             const dataObj = {
                 id: id || ('act-' + Date.now()),
                 ...hnExtra,
@@ -4250,6 +4294,9 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             }
             if(category==='HN Phòng')dataObj.days34=days34(existing||{category});
             if(existing?.extraBox)dataObj.extraBox=existing.extraBox;
+            if(locked342(existing)&&['category','status','guestCount','tvvCount','guestPlan','tvvPlan','ownPlan','ownActual','date'].some(k=>String(existing[k]??'')!==String(dataObj[k]??''))){stop342(existing);return}
+            if(existing?.finance342)dataObj.finance342=existing.finance342;
+            if(existing?.adBox&&!locked342(existing)&&['guestCount','tvvCount','guestPlan','tvvPlan'].some(k=>String(dataObj[k]??'')!==String(existing[k]??'')))mark342(dataObj,existing);
 
             if(category==='HN BOSS Tuyển dụng'&&!hnInScope(user,dataObj)){showToast('HN BOSS không thuộc đơn vị quản lý.','fa-lock');return;}
             if(id) {
@@ -4338,6 +4385,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             const id = document.getElementById('activityId').value;
             if (!id) return;
             const item = activities.find(activity => String(activity.id) === String(id));
+            if(stop342(item))return;
             if(item&&(!hnInScope(getCurrentUser(),item)||!canUserEditActivity(getCurrentUser(),item)))return;
             if (!item) {
                 showToast('Không tìm thấy kế hoạch cần xóa.', 'fa-triangle-exclamation');
@@ -4357,6 +4405,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
 
         function deleteActivity(id) {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const target = activities.find(a => String(a.id) === String(id));
+            if(stop342(target))return;
             if (!target || !hnInScope(getCurrentUser(),target) || !canUserEditActivity(getCurrentUser(), target)) {
                 showToast('Bạn chỉ có quyền xem lịch này, không thể xóa.', 'fa-lock');
                 return;
@@ -4800,6 +4849,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                             added++;
                         } else {
                             const existing = merged[localIndex];
+                            if(locked342(existing)||existing.finance342&&existing.finance342.rev!==incoming.finance342?.rev){keptNewerLocal++;continue}
                             const localTime = parseJsonTimestamp(existing.updatedAt);
                             if (sourceTime && localTime && localTime > sourceTime) {
                                 keptNewerLocal++;
@@ -4841,6 +4891,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                 showToast('Tài khoản Khách theo dõi không có quyền xóa dữ liệu.', 'fa-lock');
                 return;
             }
+            if(activities.some(stop342))return;
             if(confirm(`XÓA TOÀN BỘ ${activities.length} KẾ HOẠCH?\n\nThao tác này xóa lịch của mọi ngày, tuần, tháng và không thể khôi phục. Bạn có chắc chắn không?`)) {
                 activities = [];
                 saveToStorage();
@@ -4859,7 +4910,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             return (Number(value) || 0).toLocaleString('vi-VN') + ' đ';
         }
 
-        function getActivityInvestment(item) {if(desk337())return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
+        function getActivityInvestment(item,retainLegacy342=false) {if(desk337()&&!retainLegacy342)return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
             if(getCurrentUser()?.role==='TVV'&&!isExecAssistant(getCurrentUser())&&splitHN(item.category))return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
             if(splitHN(item.category)&&item.splitVersion)return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:moneyK(item.ownActual)};
             if(item.room32&&item.category==='HN Phòng')return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
@@ -7934,7 +7985,43 @@ function unitOverview(u){
         // Keep statuses current on a page left open through midnight; no database writes.
         setInterval(()=>{if(mainTab==='hnManage')renderHnManagement();},60000);
 function splitHN(c){return c==='HN Ban'||c==='HN Nhóm'}
-function financeAD(){return !window.__BVNT_READONLY_MODE__ && getCurrentUser()?.role==='AD'}
+function financeAD(){return !window.__BVNT_READONLY_MODE__ && getCurrentUser()?.role==='AD' && getCurrentUser()?.status!=='PA'}
+
+function canFinance342(a){
+ const u=getCurrentUser();
+ return !window.__BVNT_READONLY_MODE__&&!!u&&u.status!=='PA'&&hasAreaDeskAccess(u)&&(!a||isManagedHn(a.category)&&!a._deleted&&canUserViewActivity(u,a)&&canUserEditActivity(u,a))
+}
+function locked342(a){return !!a?.adBox?.locked}
+function stage342(a){return locked342(a)?'Đã quyết toán':a.adBox||a.extraBox&&!a.extraBox.empty?'Đang cập nhật':'Chưa cập nhật'}
+function entry342(action,lines){
+ const u=getCurrentUser();
+ return {at:new Date().toISOString(),by:[u.name,u.code,financeAD()?'AD':'Thư ký'].join(' · '),action,lines}
+}
+function audit342(host,entries){
+ host.replaceChildren();
+ if(!entries.length)return;
+ const rows=[...entries].sort((a,b)=>b.at.localeCompare(a.at)),latest=rows[0];
+ const tip=document.createElement('div'),details=document.createElement('details'),label=document.createElement('summary'),box=document.createElement('section');
+ tip.textContent='Gần nhất · '+latest.by+' · '+docTime(latest.at);
+ label.textContent='Lịch sử thay đổi ('+rows.length+')';details.append(label,box);
+ for(const r of rows){
+  const el=document.createElement('article'),title=document.createElement('b');
+  title.textContent=r.action+' · '+docTime(r.at);el.append(title,document.createTextNode('\n'+[r.by,...r.lines].join('\n')));box.append(el)
+ }
+ host.append(tip,details)
+}
+function mark342(next,old){
+ const parent=old.finance342?.rev;
+ next.finance342={rev:crypto.randomUUID(),prior:parent?[...(old.finance342.prior||[]),parent]:[]}
+}
+function stop342(a){if(!locked342(a))return false;showToast('Hội nghị đã quyết toán. AD cần mở khóa trước khi thay đổi chi phí hoặc xóa.','fa-lock');return true}
+
+function persist342(a,next){
+ const i=activities.indexOf(a);
+ if(i<0)throw Error('Hội nghị đã thay đổi. Mở lại để đối chiếu.');
+ activities[i]=next;
+ try{saveToStorage()}catch(err){activities[i]=a;throw Error('Chưa lưu được. Kiểm tra dung lượng lưu trữ trên thiết bị.')}
+}
 function ownEditor(a,cat){
  const u=getCurrentUser();
  return !!u && (cat==='HN Ban'?u.role==='TB':['TB','TN'].includes(u.role)) && (!a||a.ownerCode===u.code||!a.ownerCode);
@@ -7993,7 +8080,7 @@ function splitFields(a,cat){
  for(const id of ['ownPlan','ownActual','ownMemo'])out[id]=ownEditor(a,cat)?document.getElementById(id).value:(a?.[id]??'');
  for(const id of ['speakerFee','transportFee','costPerGuest','hnPlannedSupport','hnPlannedBase','hnActualGuest','hnActualSupport','hnSupportNote'])out[id]=a?.[id]??'';
  if(a&&!a.splitVersion){
-   out.originalV30=a.originalV30??getActivityInvestment(a).total;
+   out.originalV30=a.originalV30??getActivityInvestment(a,true).total;
    if(!hnHas(out.ownPlan)&&!hnHas(out.ownActual)&&!a.adBox) {delete out.splitVersion;out.hnFeeUnit=a.hnFeeUnit||'legacy';}
  }
  if(a?.originalV30!=null)out.originalV30=a.originalV30;
@@ -8726,11 +8813,12 @@ toggleSpecialFields=function(){
 const sync31=refreshHnFields;
 refreshHnFields=function(){sync31();if(v32.event(document.getElementById('actCategory').value))document.querySelectorAll('#specialFields input,#specialFields select').forEach(x=>x.disabled=true)};
 const extra34=(()=>{
- const $=id=>document.getElementById(id),enc=new TextEncoder(),cache=new Map(),base=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const $=id=>document.getElementById(id),enc=new TextEncoder(),cache=new Map(),base=b=>btoa(Array.from(new Uint8Array(b),v=>String.fromCharCode(v)).join('')),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const names=['Thuê hội trường','Âm thanh, ánh sáng, màn hình LED','Văn nghệ, biểu diễn','MC, dẫn chương trình','Quà tặng khách hàng','Quà bốc thăm trúng thưởng','Hoa tươi, trang trí','Backdrop, banner, standee','In ấn tài liệu, giấy mời','Nước uống, bánh kẹo, tiệc trà','Chụp ảnh, quay phim','Lưu trú','Vận chuyển vật dụng','Nhân sự phục vụ, lễ tân','Truyền thông','Chi phí khác'];
  document.body.insertAdjacentHTML('beforeend',`<dialog id="ex34"><form id="exForm34">
  <header><h3>Chi phí phát sinh</h3><p id="exTitle34"></p><small>Nhập bằng đồng. Không cộng lại tiền tiệc, xe, thuyết trình và thưởng.</small></header><div id="exScroll341">
  <div id="exList34"></div><button type="button" id="exAdd34">＋ Thêm khoản chi</button>
+<div id="exHistory342" class="audit342"></div>
 </div>
  <footer><p role="alert" id="exError34"></p><strong id="exTotal34"></strong><button type="button" id="exClose34">Đóng</button><button id="exSave34">Lưu phát sinh</button></footer></form></dialog>`);
  const dialog=$('ex34'),list=$('exList34'),err=$('exError34'),save=$('exSave34'),add=$('exAdd34');
@@ -8745,10 +8833,12 @@ const extra34=(()=>{
   if(!allowed(a))throw Error('Không có quyền nhập phát sinh.');
   const user=getCurrentUser(),box=a.extraBox,prior=data(a);if(prior)return prior;
   const key=await accountVault.open(box,user);
-  const rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(params(a,bytes(box.iv)),key,bytes(box.ct))));
+  const decoded=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(params(a,bytes(box.iv)),key,bytes(box.ct))));
+  const rows=Array.isArray(decoded)?decoded:decoded.rows,trail=decoded.trail||[];
   if(!allowed(live(a.id))||user.code!==getCurrentUser()?.code||live(a.id).extraBox?.ct!==box.ct)throw Error('Dữ liệu đã thay đổi. Mở lại hội nghị.');
-  cache.set(a.id,{rows,token:box.ct,code:user.code});return rows
+  cache.set(a.id,{rows,trail,token:box.ct,code:user.code});return rows
  }
+ function history(a){return a.extraBox&&data(a)?cache.get(a.id)?.trail||[]:[]}
  const number=v=>Number(v.replace(/[.,\s]/g,''));
  function tally(){const total=[...list.querySelectorAll('.exAmount')].reduce((n,b)=>n+(b.validity.valid?number(b.value):0),0);$('exTotal34').textContent='Tổng phát sinh · '+hnMoney(total)}
  function row(r={}){
@@ -8781,40 +8871,48 @@ const extra34=(()=>{
  }
  async function show(id){
   check();const a=live(id);if(!allowed(a)||dialog.open)return;
-  const ctx=session={id,actor,token:a.extraBox?.ct};err.textContent='';list.replaceChildren();$('exTitle34').textContent=[a.title,formatDateVietnam(a.date)].join(' · ');add.disabled=save.disabled=true;tally();dialog.showModal();list.inert=false;
-  try{const rows=await read(a);if(session!==ctx)return;rows.forEach(row);if(!rows.length)row();tally();$("exScroll341").scrollTop=0;add.disabled=save.disabled=false}
+  const ctx=session={id,actor,token:a.extraBox?.ct,base:a.adBox?.ct,rev:a.finance342?.rev};err.textContent='';list.replaceChildren();$('exTitle34').textContent=[a.title,formatDateVietnam(a.date)].join(' · ');add.disabled=save.disabled=true;tally();dialog.showModal();list.inert=false;
+  const frozen=locked342(a);save.hidden=add.hidden=frozen;$('exHistory342').replaceChildren();if(frozen)$('exTitle34').textContent+=' · Đã quyết toán';
+  try{const rows=await read(a);if(session!==ctx)return;rows.forEach(row);if(!rows.length&&!frozen&&!a.extraBox?.empty)row();
+  if(frozen)for(const f of list.querySelectorAll('fieldset')){f.disabled=true;f.querySelector('.actions341').hidden=true}
+  audit342($('exHistory342'),history(a));if(!rows.length&&frozen)$('exHistory342').prepend('Không có chi phí phát sinh.');tally();$("exScroll341").scrollTop=0;add.disabled=save.disabled=false}
   catch(e){if(session===ctx)err.textContent='Chưa mở được khoản chi. Nhờ AD mở và lưu lại phần phát sinh để cập nhật quyền.'}
  }
  add.onclick=()=>{
  for(const w of list.children){if(!finish(w))return;w.open=false}
  const sel=row();sel.focus({preventScroll:true});sel.scrollIntoView({block:'nearest'})
- };$('exClose34').onclick=()=>dialog.close();dialog.onclose=()=>{session=null;list.replaceChildren();$('exTotal34').textContent=''};
+ };$('exClose34').onclick=()=>dialog.close();dialog.onclose=()=>{$('exHistory342').replaceChildren();session=null;list.replaceChildren();$('exTotal34').textContent=''};
  $('exForm34').onsubmit=async e=>{
   e.preventDefault();const ctx=session,u=getCurrentUser();if(!ctx||save.disabled)return;
-  const current=()=>{const a=live(ctx.id);if(!dialog.open||ctx!==session||ctx.actor!==actor||!allowed(a)||u.code!==getCurrentUser()?.code||a.extraBox?.ct!==ctx.token)throw Error('Quyền hoặc dữ liệu đã thay đổi. Mở lại để đối chiếu.');return a};
+  const current=()=>{const a=live(ctx.id);if(!dialog.open||ctx!==session||ctx.actor!==actor||!allowed(a)||locked342(a)||a.adBox?.ct!==ctx.base||a.finance342?.rev!==ctx.rev||u.code!==getCurrentUser()?.code||a.extraBox?.ct!==ctx.token)throw Error('Quyền hoặc dữ liệu đã thay đổi. Mở lại để đối chiếu.');return a};
   try{
    for(const w of list.children)if(!finish(w))return;
    const a=current(),rows=[...list.children].map(x=>x.collect());save.disabled=true;list.inert=true;add.disabled=true;
    const key=await accountVault.fresh(),iv=crypto.getRandomValues(new Uint8Array(12)),access=await accountVault.share(key,a,true);
-   const ct=base(await crypto.subtle.encrypt(params(a,iv),key,enc.encode(JSON.stringify(rows))));
+   const previous=data(a), describe=r=>r.name+' · '+hnMoney(r.amount)+(r.note?' · '+r.note:'');
+   const lines=[...previous.filter(r=>!rows.includes(r)).map(r=>'Trước: '+describe(r)),...rows.filter(r=>!previous.includes(r)).map(r=>'Sau: '+describe(r))];
+   if(!lines.length){dialog.close();return}
+   const trail=[...history(a),entry342('Chi phí phát sinh',[...lines,'Tổng phát sinh '+hnMoney(rows.reduce((n,r)=>n+r.amount,0))])];
+   const ct=base(await crypto.subtle.encrypt(params(a,iv),key,enc.encode(JSON.stringify({rows,trail}))));
    const old=current(),next={...old,updatedAt:new Date().toISOString()};
-   if(rows.length)next.extraBox={ct,iv:base(iv),access};else delete next.extraBox;
-   stamp337(next,old,u);activities[activities.indexOf(old)]=next;cache.set(old.id,{rows,token:ct,code:u.code});
-   saveToStorage();dialog.close();refreshAllViews();renderRoomTable();if(mainTab==='hnManage')renderHnManagement();showToast('Đã lưu phát sinh. Kiểm tra trạng thái đồng bộ.')
+   next.extraBox={ct,iv:base(iv),access,empty:!rows.length};mark342(next,old);
+   if(enc.encode(JSON.stringify(next)).length>1000000)throw Error('Lịch sử vượt dung lượng một hồ sơ Firebase. Chưa ghi thay đổi.');
+   stamp337(next,old,u);persist342(old,next);cache.set(old.id,{rows,trail,token:ct,code:u.code});
+   dialog.close();refreshAllViews();renderRoomTable();if(mainTab==='hnManage')renderHnManagement();showToast('Đã lưu phát sinh. Kiểm tra trạng thái đồng bộ.')
   }catch(e){err.textContent=e.message}finally{list.inert=false;if(ctx===session)add.disabled=save.disabled=false}
  };
- function button(a){return allowed(a)?'<button type="button" class="extra34" data-extra34="'+escapeHtml(String(a.id))+'">'+(a.extraBox?'Xem / sửa phát sinh':'＋ Chi phí phát sinh')+'</button>':''}
+ function button(a){return allowed(a)?'<button type="button" class="extra34" data-extra34="'+escapeHtml(String(a.id))+'">'+(locked342(a)?'Xem phát sinh':a.extraBox&&!a.extraBox.empty?'Xem / sửa phát sinh':'＋ Chi phí phát sinh')+'</button>':''}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-extra34]');if(b)show(b.dataset.extra34)});
- return {check,button,show,amount,read,data}
+ return {check,button,show,amount,read,data,history}
 })();
 
 const ledger=(()=>{
- const $=id=>document.getElementById(id),enc=new TextEncoder(),rand=n=>crypto.getRandomValues(new Uint8Array(n)),base=x=>btoa(String.fromCharCode(...new Uint8Array(x))),bytes=x=>Uint8Array.from(atob(x),v=>v.charCodeAt(0));
+ const $=id=>document.getElementById(id),enc=new TextEncoder(),rand=n=>crypto.getRandomValues(new Uint8Array(n)),base=x=>btoa(Array.from(new Uint8Array(x),v=>String.fromCharCode(v)).join('')),bytes=x=>Uint8Array.from(atob(x),v=>v.charCodeAt(0));
  let key=null,salt='',owner='',focusId=null,version='',epoch=0;
  const cache=new Map();
- function allowed(){return financeAD()&&owner===getCurrentUser().code&&!!key}
- function records(){return activities.filter(a=>a.adBox&&!a._deleted)}
- function read(a){const c=cache.get(a.id);return allowed()&&c&&c.token===a.adBox?.ct?c.value:null}
+ function allowed(){return canFinance342()&&owner===getCurrentUser().code&&!!key}
+ function records(){return activities.filter(a=>a.adBox&&canFinance342(a))}
+ function read(a){const c=cache.get(a.id);return allowed()&&canFinance342(a)&&c&&c.token===a.adBox?.ct?c.value:null}
  function rateFor(a,v){return v.rate??(a.category==='HN Ban'?150:a.category==='HN Phòng'?'':80)}
  function calc(a,v,plan=false){
    const attendees=hnNumber(plan?a.guestPlan:a.guestCount);
@@ -8824,9 +8922,9 @@ const ledger=(()=>{
    return {extra,persons,guest,total,paid,left:Math.max(0,total-paid),state:!total&&!paid?'Chưa phát sinh':paid>total?'Cần đối chiếu':paid===total?'Đã thanh toán đủ':paid?'Đã thanh toán một phần':'Chưa thanh toán'};
  }
  function info(a){
-   if(!financeAD()||!allowed()||!isManagedHn(a.category)||extra34.amount(a)==null)return null;
+   if(!canFinance342(a)||!allowed()||!isManagedHn(a.category)||extra34.amount(a)==null)return null;
    const saved=read(a);
-   if(!saved&&(a.adBox||!a.extraBox))return null;
+   if(!saved&&(a.adBox||!a.extraBox||a.extraBox.empty))return null;
    const v=saved||{rate:0,qty:0};
    const actual=calc(a,v),plan=calc(a,v,true);
    return {...actual,partial:!saved,plan:plan.total,all:actual.total+moneyK(a.ownActual),v};
@@ -8834,24 +8932,25 @@ const ledger=(()=>{
  function refresh(){renderGroupTable();renderBanTable();renderRoomTable();if(mainTab==='hnManage')renderHnManagement()}
  function clear(){
    epoch++;key=null;salt=owner='';cache.clear();focusId=null;
-   $('adDialog').close();$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';
+   $('review342').replaceChildren();$('adDialog').close();$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';
    $('adStats').innerHTML='';$('hnManageRows').innerHTML='';$('groupTableBody').innerHTML='';$('banTableBody').innerHTML='';
    $('roomMetrics34').replaceChildren();$('roomTableBody').replaceChildren();$('adQty').disabled=true;$('adExtra34').textContent='';$('vadlink').replaceChildren();
  }
- function authChange(){if((key||$('adDialog').open)&&(!financeAD()||owner!==getCurrentUser()?.code))clear()}
+ function authChange(){if((key||$('adDialog').open)&&(!canFinance342()||owner!==getCurrentUser()?.code))clear()}
  function lock(){clear();refresh()}
  function show(id=null){
-   if(!financeAD())return;
-   if(id!==null&&!activities.filter(x=>!x._deleted&&canUserViewActivity(getCurrentUser(),x)).some(a=>a.id===id))return;
+   if(!canFinance342())return;
+   if(id!==null&&!activities.filter(x=>!x._deleted&&canFinance342(x)).some(a=>a.id===id))return;
    owner=getCurrentUser().code;focusId=id; $('adForm').reset();$('adError').textContent='';
+   $('review342').hidden=true;$('review342').replaceChildren();$('adSave').hidden=false;
    $('adDialog').showModal();
    $('adQty').disabled=true;
-   if(allowed()&&id!==null&&current()?.extraBox&&extra34.amount(current())==null){$('adEdit').hidden=true;$('adSave').disabled=true;
+   if(allowed()&&id!==null&&(!current()?.adBox||read(current()))&&current()?.extraBox&&extra34.amount(current())==null){$('adEdit').hidden=true;$('adSave').disabled=true;
      extra34.read(current()).then(()=>{if(focusId===id&&allowed()&&$('adDialog').open)edit()}).catch(()=>{$('adDialog').close();showToast('Chưa mở được chi phí phát sinh.')}).finally(()=>{$('adSave').disabled=false});return}
-   if(allowed()&&id!==null)return edit();
-   $('adRate').required=false;$('adPassPane').hidden=true;$('adEdit').hidden=true;$('adRepeat').hidden=true;
+   if(allowed()&&id!==null&&(!current()?.adBox||read(current())))return edit();
+   $('adRate').required=false;$('adSave').hidden=false;$('adPassPane').hidden=true;$('adEdit').hidden=true;$('adRepeat').hidden=true;
    $('adConfirm').required=false;$('adPass').required=false;
-   const legacy=records().length&&!records().some(a=>a.adBox.access);
+   const legacy=financeAD()&&records().some(a=>!a.adBox.access&&!records().some(b=>b.adBox.access&&b.adBox.s===a.adBox.s));
    if(legacy){
      $('adName').textContent='Mở sổ chi phí cũ';$('adPassPane').hidden=false;$('adPass').required=true;$('adSave').textContent='Mở sổ cũ';$('adPass').focus();return;
    }
@@ -8860,44 +8959,68 @@ const ledger=(()=>{
  }
  async function unlock(){
    const e=epoch,pass=$('adPass').value,all=records(),actor=getCurrentUser();
-   if(!financeAD()||owner!==actor.code||!crypto.subtle)throw Error('Kiểm tra tài khoản AD và kết nối HTTPS.');
-   const first=all.find(a=>a.adBox.access),s=all[0]?.adBox.s||base(rand(16));
-   if(all.some(a=>a.adBox.s!==s))throw Error('Dữ liệu thuộc nhiều sổ. Chưa ghi đè.');
-   let k;
-   if(first)k=await accountVault.open(first.adBox,actor);
-   else if(all.length){
-     if(pass.length<12)throw Error('Nhập mật khẩu sổ cũ.');
-     const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
-     k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(s),iterations:600000},raw,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-   }else k=await accountVault.fresh();
-   const tmp=new Map();
+   if(!canFinance342()||owner!==actor.code||!crypto.subtle)throw Error('Kiểm tra tài khoản AD và kết nối HTTPS.');
+   const keys=new Map(),tmp=new Map(),updates=[],extras=[];
+   const active=()=>e===epoch&&canFinance342()&&owner===getCurrentUser()?.code&&$('adDialog').open;
+   const users=orgRoster.filter(u=>u.status!=='PA'&&isExecAssistant(u));
+   const k=await accountVault.fresh(),s=base(rand(16));
+   let shared;
    for(const a of all){
-     const b=a.adBox;
-     try{
-       const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(b.iv),additionalData:enc.encode(String(a.id))},k,bytes(b.ct));
-       tmp.set(a.id,{token:b.ct,value:JSON.parse(new TextDecoder().decode(data))});
-     }catch{throw Error('Sai mật khẩu hoặc dữ liệu khác khóa. Không ghi đè.')}
+    if(!active())return;
+    const b=a.adBox;
+    if(!financeAD()&&!b.access?.some(r=>r.code===actor.code))continue;
+    if(!keys.has(b.s)){
+     const first=all.find(x=>x.adBox.s===b.s&&x.adBox.access?.some(r=>r.code===actor.code));
+     if(first)keys.set(b.s,await accountVault.open(first.adBox,actor));
+     else {
+      if(!financeAD()||b.access||pass.length<12)throw Error('Cần AD mở sổ gốc để cập nhật quyền.');
+      const raw=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+      keys.set(b.s,await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(b.s),iterations:600000},raw,{name:'AES-GCM',length:256},true,['encrypt','decrypt']));
+     }
+    }
+    const aad=enc.encode(String(a.id));let data;
+    try{data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(b.iv),additionalData:aad},keys.get(b.s),bytes(b.ct))}
+    catch{throw Error('Không mở được sổ gốc. Chưa ghi đè chi phí.')}
+    const value=JSON.parse(new TextDecoder().decode(data));let token=b.ct;
+    if(financeAD()&&!private337(a)&&(!b.access||users.some(u=>!b.access.some(r=>r.code===u.code)))){
+     shared??=await accountVault.share(k,a,true);
+     const iv=rand(12);
+     token=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},k,data));
+     updates.push([a,{...b,s,iv:base(iv),ct:token,access:shared}])
+    }else if(!b.access&&financeAD())updates.push([a,{...b,access:await accountVault.share(keys.get(b.s),null)}]);
+    tmp.set(a.id,{token,value})
    }
-   const legacy=all.filter(a=>!a.adBox.access);
-   const access=legacy.length?await accountVault.share(k,null):null;
-   if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)return;
-   for(const a of activities.filter(x=>x.extraBox&&!x._deleted)){try{await extra34.read(a)}catch{ /* Missing rows are excluded until access is restored. */ }}
-   if(all.length!==records().length||all.some(a=>!activities.includes(a)||a.adBox.ct!==tmp.get(a.id).token))throw Error('Dữ liệu đã thay đổi. Mở lại sổ.');
-if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)return;
-   if(legacy.length){for(const a of legacy){a.adBox={...a.adBox,access};a.updatedAt=new Date().toISOString()}saveToStorage()}
+   for(const a of activities.filter(x=>x.extraBox&&canFinance342(x))){
+     if(!active())return;
+     try{
+       await extra34.read(a);
+       if(financeAD()&&!private337(a)&&users.some(u=>!a.extraBox.access?.some(r=>r.code===u.code))){
+        const ak=await accountVault.open(a.extraBox,actor);
+        extras.push([a,{...a.extraBox,access:await accountVault.share(ak,a,true)}])
+       }
+     }catch{}
+   }
+   if(!active())return;
+   if(all.length!==records().length||all.some(a=>!activities.includes(a)))throw Error('Dữ liệu đã thay đổi. Mở lại sổ.');
+   if(extras.some(([a])=>!activities.includes(a)))throw Error('Phát sinh đã thay đổi. Mở lại sổ.');
+   if(updates.length||extras.length){
+    for(const [a,b] of extras){a.extraBox=b;a.updatedAt=new Date().toISOString();mark342(a,a)}
+    for(const [a,b] of updates){a.adBox=b;a.updatedAt=new Date().toISOString();mark342(a,a)}
+    saveToStorage()
+   }
    salt=s;key=k;cache.clear();tmp.forEach((v,i)=>cache.set(i,v));
    $('adPass').value=$('adConfirm').value='';refresh();
    if(focusId===null){$('adDialog').close();if(!all.length)showToast('Đã mở sổ chi phí Công ty.')}else edit();
  }
- function current(){return activities.filter(x=>!x._deleted&&canUserViewActivity(getCurrentUser(),x)).find(a=>a.id===focusId&&(splitHN(a.category)||a.category==='HN Phòng'))}
+ function current(){return activities.filter(x=>!x._deleted&&canFinance342(x)).find(a=>a.id===focusId&&(splitHN(a.category)||a.category==='HN Phòng'))}
  function edit(){
    const a=current();if(!a||!allowed()){$('adDialog').close();return;}
-   if(a.adBox&&!read(a)){lock();showToast('Dữ liệu vừa đổi. Hãy mở lại sổ AD.');return}
+   if(a.adBox&&!read(a)){ $('adEdit').hidden=$('adSave').hidden=$('adPassPane').hidden=true;$('adName').textContent='Chi phí Công ty';$('adError').textContent='Nhờ AD mở sổ chi phí trên V34.2 để cấp quyền, sau đó đồng bộ và mở lại.';return }
    if(a.extraBox&&extra34.amount(a)==null){$('adDialog').close();showToast('Chưa mở được các khoản phát sinh. Kiểm tra quyền và đồng bộ.');return}
    version=JSON.stringify(a);const v=read(a)||{};
    $('adRate').required=true;$('adPassPane').hidden=true;$('adPass').required=$('adConfirm').required=false;$('adEdit').hidden=false;
    $('adName').textContent=a.category+' · '+a.title;
-   $('adSave').textContent='Lưu chi phí Công ty';
+   $('adSave').hidden=false;$('adSave').textContent='Lưu chi phí Công ty';
    const ban=a.category==='HN Ban';
    $('adRate').value=fromK341(rateFor(a,v));
    const room=a.category==='HN Phòng';
@@ -8910,9 +9033,26 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
    $('adPayment').open=false;
    $('adDialog').scrollTop=0;
    $('adTip').textContent='Thực tế tham dự · '+hnNumber(a.guestCount)+' KH · '+hnNumber(a.tvvCount)+' TVV';
-   const legacy=a.originalV30??(!a.splitVersion?getActivityInvestment(a).total:0);
+   const legacy=a.originalV30??(!a.splitVersion?getActivityInvestment(a,true).total:0);
    if(legacy)$('adTip').textContent+=' · V30 đã ghi '+hnMoney(legacy)+' (đối chiếu trước khi lưu).';
    preview();
+   const frozen=locked342(a),panel=$('review342');
+   for(const input of $('adEdit').querySelectorAll('input'))input.readOnly=frozen;
+   $('adSave').hidden=frozen;panel.hidden=false;
+   panel.innerHTML='<header><strong class="'+(frozen?'locked342':'')+'">'+stage342(a)+'</strong></header><div class="audit342"></div>';
+   audit342(panel.lastElementChild,[...(v.trail||[]),...extra34.history(a)]);
+   if(financeAD()&&a.adBox){
+    const btn=document.createElement('button');btn.type='button';btn.id='lock342';
+    btn.textContent=frozen?'Mở khóa quyết toán':'Khóa quyết toán';panel.firstElementChild.append(btn);
+    const initial=JSON.stringify(values());
+    btn.onclick=async()=>{
+     if(!financeAD()||!allowed()||current()?.id!==a.id)return;
+     if(initial!==JSON.stringify(values())){$('adError').textContent='Lưu thay đổi trước khi khóa quyết toán.';return}
+     if(!confirm(btn.textContent+' · '+a.title+' · '+hnMoney(calc(a,v).total)+'?'))return;
+     btn.disabled=$('adSave').disabled=true;
+     try{await save(frozen?'unlock':'lock')}catch(err){$('adError').textContent=err.message}finally{btn.disabled=$('adSave').disabled=false}
+    }
+   }
  }
  function values(){return {qty:$('adQty').disabled?null:$('adQty').value,rate:toK341($('adRate').value),tvvPlan:$('adTVV').value,speaker:toK341($('adspeaker').value),car:toK341($('adcar').value),reward:toK341($('adreward').value),paid:toK341($('adpaid').value)}}
  function preview(){
@@ -8928,33 +9068,46 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
      '\nChi phí Công ty/FYP · '+hnPct(d.total,hnNumber(a.fyp)*1e6)+' · '+hnStatusInfo(a).label;
  }
  $('adPayment').addEventListener('invalid',()=>$('adPayment').open=true,true);
- async function save(){
+ async function save(mode='edit'){
    const a=current(),e=epoch;if(!a||!allowed())return;
    if(JSON.stringify(a)!==version)throw Error('Lịch đã thay đổi. Mở lại để đối chiếu.');
-   const v=values(),d=calc(a,v);
-   if(moneyK(v.reward)>0&&hnStatusInfo(a).key!=='reported')throw Error('Cần có kết quả '+term34(a)+' trước khi nhập thưởng.');
-   if(d.paid>d.total){$('adPayment').open=true;throw Error('Số đã trả vượt hỗ trợ thực tế. Kiểm tra lại số người và khoản chi.')}
-   const access=await accountVault.share(key,null);
-   const iv=rand(12),ct=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(String(a.id))},key,enc.encode(JSON.stringify(v))));
-   if(epoch!==e||!allowed()||JSON.stringify(current())!==version)throw Error('Lịch đã thay đổi, vui lòng mở lại.');
-   const next={...a,adBox:{s:salt,iv:base(iv),ct,access},updatedAt:new Date().toISOString()};
-   if(a.category==='HN Phòng')next.room32=true;if(!a.splitVersion){next.originalV30=getActivityInvestment(a).total;next.splitVersion=1}
-   stamp337(next,a,getCurrentUser());activities[activities.indexOf(a)]=next;cache.set(a.id,{token:ct,value:v});saveToStorage();$('adDialog').close();refreshAllViews();refresh();showToast('Đã lưu chi phí Công ty trên thiết bị. Kiểm tra trạng thái đồng bộ Firebase.');
+   if(mode!=='edit'&&(!financeAD()||!a.adBox)||locked342(a)!==(mode==='unlock'))throw Error('Chỉ AD được thay đổi trạng thái quyết toán.');
+   const old=read(a)||{},v=mode==='edit'?values():{...old},d=calc(a,v),lines=[];
+   if(a.adBox&&!read(a))throw Error('Cần mở lại dữ liệu chi phí.');
+   const labels={qty:'Số suất',rate:'Đơn giá',tvvPlan:'TVV dự kiến',speaker:'Thuyết trình',car:'Hỗ trợ xe',reward:'Thưởng '+term34(a),paid:'Đã thanh toán'};
+   for(const [id,label] of Object.entries(labels)){
+    const fmt=x=>!hnHas(x)?'—':['qty','tvvPlan'].includes(id)?String(x):hnMoney(moneyK(x));
+    if(fmt(old[id])!==fmt(v[id]))lines.push(label+' · '+fmt(old[id])+' → '+fmt(v[id]))
+   }
+   if(mode==='edit'&&a.adBox&&!lines.length){$('adDialog').close();return}
+   lines.push('Tổng Công ty · '+hnMoney(d.total));
+   v.trail=[...(old.trail||[]),entry342(mode==='lock'?'Khóa quyết toán':mode==='unlock'?'Mở khóa quyết toán':'Chi phí Công ty',lines)];
+   if(mode==='edit'&&moneyK(v.reward)>0&&hnStatusInfo(a).key!=='reported')throw Error('Cần có kết quả '+term34(a)+' trước khi nhập thưởng.');
+   if(mode==='edit'&&d.paid>d.total){$('adPayment').open=true;throw Error('Số đã trả vượt hỗ trợ thực tế. Kiểm tra lại số người và khoản chi.')}
+   const priv=private337(a),writeKey=priv?await accountVault.fresh():key;
+   const access=await accountVault.share(writeKey,a,true);
+   const iv=rand(12),ct=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(String(a.id))},writeKey,enc.encode(JSON.stringify(v))));
+   if(!$('adDialog').open||mode!=='edit'&&!financeAD()||epoch!==e||!allowed()||JSON.stringify(current())!==version)throw Error('Lịch đã thay đổi, vui lòng mở lại.');
+   const next={...a,adBox:{locked:mode==='lock',s:priv?base(rand(16)):salt,iv:base(iv),ct,access},updatedAt:new Date().toISOString()};
+   mark342(next,a);
+   if(enc.encode(JSON.stringify(next)).length>1000000)throw Error('Lịch sử vượt dung lượng một hồ sơ Firebase. Chưa ghi thay đổi.');
+   if(a.category==='HN Phòng')next.room32=true;if(!a.splitVersion){next.originalV30=getActivityInvestment(a,true).total;next.splitVersion=1}
+   stamp337(next,a,getCurrentUser());persist342(a,next);cache.set(a.id,{token:ct,value:v});$('adDialog').close();refreshAllViews();refresh();showToast('Đã lưu chi phí Công ty trên thiết bị. Kiểm tra trạng thái đồng bộ Firebase.');
  }
  $('adForm').onsubmit=async ev=>{
-  ev.preventDefault();$('adError').textContent='';$('adSave').disabled=true;
+  ev.preventDefault();if($('adSave').disabled||$('adSave').hidden)return;$('adError').textContent='';$('adSave').disabled=true;
   try{if($('adEdit').hidden)await unlock();else await save()}catch(err){$('adError').textContent=err.message}finally{$('adSave').disabled=false}
  };
  $('adEdit').oninput=preview;
- $('adDialog').onclose=()=>{$('adPayment').open=false;$('adMeal').textContent=$('adBalance').textContent='';if(!allowed())epoch++;$('adSave').disabled=false;$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';$('adTip').textContent='';focusId=null};
+ $('adDialog').onclose=()=>{$('review342').replaceChildren();$('adError').textContent='';$('review342').hidden=true;$('adPayment').open=false;$('adMeal').textContent=$('adBalance').textContent='';if(!allowed())epoch++;$('adSave').disabled=false;$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';$('adTip').textContent='';focusId=null};
  function action(a){
-   if(!financeAD()||!(splitHN(a.category)||a.category==='HN Phòng'))return '';
+   if(!canFinance342(a)||!(splitHN(a.category)||a.category==='HN Phòng'))return '';
    const d=info(a);
-   return '<button type="button" class="hn-touch rounded-lg px-3 bg-bvblue-50 text-bvblue-800 font-bold" data-ledger="'+escapeHtml(String(a.id))+'">'+(d?(d.partial?'Tạm tính · ':'')+hnMoney(d.total)+' · '+d.state:!allowed()?'Mở chi phí Công ty':a.adBox||a.extraBox?'Mở lại sổ':'Nhập chi phí Công ty')+'</button>'+(d?'<div class="text-xs mt-1">'+(a.category==='HN Nhóm'?'Hỗ trợ '+d.persons+'/'+hnNumber(a.guestCount)+' KH · ':'')+'Công ty/FYP '+hnPct(d.total,hnNumber(a.fyp)*1e6)+' · Tổng hai nguồn '+((a.category==='HN Phòng'||hnHas(a.ownActual))?hnMoney(d.all):'chờ TB/TN')+'</div>':'');
+   return '<button type="button" class="hn-touch rounded-lg px-3 bg-bvblue-50 text-bvblue-800 font-bold" data-ledger="'+escapeHtml(String(a.id))+'">'+(d?(d.partial?'Tạm tính · ':'')+hnMoney(d.total)+' · '+d.state:!allowed()?'Mở chi phí Công ty':a.adBox||a.extraBox?'Mở lại sổ':'Nhập chi phí Công ty')+'</button><span class="stage342 '+(locked342(a)?'locked342':'')+'">'+stage342(a)+'</span>'+(d?'<div class="text-xs mt-1">'+(a.category==='HN Nhóm'?'Hỗ trợ '+d.persons+'/'+hnNumber(a.guestCount)+' KH · ':'')+'Công ty/FYP '+hnPct(d.total,hnNumber(a.fyp)*1e6)+' · Tổng hai nguồn '+((a.category==='HN Phòng'||hnHas(a.ownActual))?hnMoney(d.all):'chờ TB/TN')+'</div>':'');
  }
  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ledger]');if(b)show(b.dataset.ledger)});
  function stats(rows){
-   const box=$('adStats');box.innerHTML='';if(!financeAD())return;
+   const box=$('adStats');box.innerHTML='';if(!canFinance342())return;
    const list=rows.filter(a=>(splitHN(a.category)||a.category==='HN Phòng')&&a.status!=='CANCELLED');
    const ok=list.filter(a=>info(a)),reported=ok.filter(a=>hnStatusInfo(a).key==='reported');
    const sum=(arr,f)=>arr.reduce((n,a)=>n+f(a),0),total=k=>sum(ok,a=>info(a)[k]);
@@ -8962,7 +9115,7 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
    const cards=[['Công ty dự kiến',hnMoney(total('plan'))],['Hỗ trợ thực tế',hnMoney(total('total'))],['Đã thanh toán',hnMoney(total('paid'))],['Còn phải trả',hnMoney(total('left'))],['Công ty/FYP đã báo cáo',hnPct(sum(reported,a=>info(a).total),sum(reported,a=>hnNumber(a.fyp)*1e6))],['Tổng hai nguồn · '+combined.length+' HN đã báo cáo',hnMoney(sum(combined,a=>info(a).all))]];
    cards.push(['Tiệc mặn / người dự',hnMoney(total('guest'))],...['speaker','car','reward'].map((k,i)=>[['Thuyết trình','Hỗ trợ xe','Thưởng T+3/T+5'][i],hnMoney(sum(ok,a=>moneyK(info(a).v[k])))]));
    cards.push(['Chi phí phát sinh',hnMoney(total('extra'))],...indicators34(reported));
-   box.innerHTML='<div class="flex items-center justify-between gap-2"><strong>Chi phí Công ty đầu tư · Phòng, Ban, Nhóm</strong><button class="hn-touch px-3 rounded-xl bg-bvblue-700 text-white" onclick="ledger.'+(allowed()?'lock()':'show()')+'">'+(allowed()?'Khóa sổ':'Mở sổ AD')+'</button></div>'+(allowed()?'<p class="text-sm">Có chi phí '+ok.length+'/'+list.length+' HN · Chỉ có phát sinh: '+ok.filter(a=>info(a).partial).length+'. Chi phí Công ty được tính riêng với chi phí TB/TN.</p><div class="grid grid-cols-2 lg:grid-cols-3 gap-2">'+cards.map(([k,v])=>'<div class="bg-bvblue-50 rounded-xl p-3 text-sm">'+k+'<strong class="block text-bvblue-800">'+v+'</strong></div>').join('')+'</div><details><summary class="cursor-pointer py-2 font-bold">Chưa thanh toán đủ hoặc cần đối chiếu</summary>'+ok.filter(a=>info(a).left||info(a).paid>info(a).total).map(a=>'<div class="py-2">'+escapeHtml(a.title)+' · '+hnMoney(info(a).left)+' '+action(a)+'</div>').join('')+'</details>':'');
+   box.innerHTML='<div class="flex items-center justify-between gap-2"><strong>Chi phí Công ty đầu tư · Phòng, Ban, Nhóm</strong><button class="hn-touch px-3 rounded-xl bg-bvblue-700 text-white" onclick="ledger.'+(allowed()?'lock()':'show()')+'">'+(allowed()?'Đóng sổ':'Mở chi phí Công ty')+'</button></div>'+(allowed()?'<p class="text-sm">Có chi phí '+ok.length+'/'+list.length+' HN · Chỉ có phát sinh: '+ok.filter(a=>info(a).partial).length+'. Chi phí Công ty được tính riêng với chi phí TB/TN.</p><div class="grid grid-cols-2 lg:grid-cols-3 gap-2">'+cards.map(([k,v])=>'<div class="bg-bvblue-50 rounded-xl p-3 text-sm">'+k+'<strong class="block text-bvblue-800">'+v+'</strong></div>').join('')+'</div><details><summary class="cursor-pointer py-2 font-bold">Chưa thanh toán đủ hoặc cần đối chiếu</summary>'+ok.filter(a=>info(a).left||info(a).paid>info(a).total).map(a=>'<div class="py-2">'+escapeHtml(a.title)+' · '+hnMoney(info(a).left)+' '+action(a)+'</div>').join('')+'</details>':'');
  }
  function excel(a){if(desk337())return {};
   if(!(splitHN(a.category)||a.category==='HN Phòng'))return {};
@@ -8980,8 +9133,8 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
   const signed=sum(reported,'hnSignedT5'),reg=sum(reported,'closedContracts');
   const cards=[['HĐ chốt cuối kỳ',signed],['Đăng ký/KH',ratio34(reg,sum(reported,'guestCount'))],['Chốt/đăng ký',ratio34(signed,reg)]];
   let btn='';
-  if(financeAD()){
-   btn='<button type="button" onclick="ledger.'+(allowed()?'lock()':'show()')+'">'+(allowed()?'Khóa sổ':'Mở chi phí Công ty')+'</button>';
+  if(canFinance342()){
+   btn='<button type="button" onclick="ledger.'+(allowed()?'lock()':'show()')+'">'+(allowed()?'Đóng sổ':'Mở chi phí Công ty')+'</button>';
    if(allowed()){
     const ok=rows.filter(a=>info(a));
     cards.push(['Công ty đầu tư · '+ok.length+'/'+rows.length+' HN',hnMoney(ok.reduce((n,a)=>n+info(a).total,0))],...indicators34(reported.filter(a=>info(a))));
@@ -8991,7 +9144,16 @@ if(e!==epoch||!financeAD()||owner!==getCurrentUser().code||!$('adDialog').open)r
   box.innerHTML=cards.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+btn+'<small>Hiệu quả tính trên HN đã báo cáo có số liệu tương ứng. HN cũ giữ kỳ chốt đã ghi nhận.</small>'
  }
 
- return {info,room34,action,stats,excel,show,lock,authChange,allowed};
+
+ function sync342(){
+   if(focusId===null||!allowed()||$('adEdit').hidden)return;
+   const a=current();
+   if(!a||JSON.stringify(a)!==version){
+     $('adDialog').close();
+     showToast('Hội nghị đã thay đổi trên thiết bị khác. Vui lòng mở lại chi phí.');
+   }
+ }
+ return {sync342,info,room34,action,stats,excel,show,lock,authChange,allowed};
 })();
 
         // Focus login input automatically when on the login gate
