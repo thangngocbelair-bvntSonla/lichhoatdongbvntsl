@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.6)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v33.7.1)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -283,6 +283,36 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
  #utilityMenuPanel{max-height:calc(100dvh - 190px);max-width:calc(100vw - 24px)}
  #utilityMenuPanel>button,#utilityMenuPanel>label{min-height:44px}
 }
+</style><style>
+body.secretary337 :is([onclick*="deleteActivity("],#deleteEditingActivityButton,#btnMasterResetPlan,[onclick*="openResetModal("],#menuClearAllDataBtn,#menuDividerDanger,#menuImportJsonLabel,#menuExportJsonBtn,#menuExportReadOnlyHtmlBtn,#quickAgentExecWrap,#quickAgentRole option[value="VIEWER"],#customCostPerGuestContainer,#fees337,#budget337,#kpiCardSupportCost,div:has(>#groupTotalCost),table:has(#bossTableBody) thead th:nth-child(9),#bossTableBody td:nth-child(9),th:has([data-filter-scope="boss"][data-filter-key="cost"])) {display:none!important}
+
+#activityModal.delegate371 :is(#vunit,#vwho,#scope371),#activityModal:not(.delegate371) #summary371,#summary371[hidden],#more371[hidden],#audit337:empty{display:none!important}
+#activityModal.delegate371 #modalTitle{line-height:1.35;padding-right:10px}
+#summary371{border-left:4px solid #005bac;border-radius:8px;background:white;padding:10px 12px;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+#summary371 strong{padding:0;color:#003b73;font-size:14px}
+#summary371 small{display:block;font-size:12px;color:#405975;margin-top:4px}
+#more371{color:#003b73;font-size:14px;min-width:0}
+#more371>summary{font-weight:700;cursor:pointer;padding:12px 0}
+#more371>div{margin-top:8px}
+#activityModal.delegate371 #vhHost select{min-height:44px}
+@media(max-width:767px){
+ #activityModal.delegate371>div{padding:14px;scroll-padding-bottom:88px}
+ #activityModal.delegate371 #save371{position:sticky;bottom:-14px;z-index:10;display:flex;flex-wrap:nowrap;background:#fff;margin:14px -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 12px #003b7310}
+ #activityModal.delegate371 #save371 button{min-height:44px;font-size:14px;padding:8px 12px}
+ #activityModal.delegate371 #save371 button[type=submit]{flex:1}
+ #activityModal.delegate371 #branches337{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #activityModal.delegate371 #branches337 label{min-width:0}
+ #activityModal.delegate371 #branches337 select{padding-inline:6px}
+ #activityModal.delegate371 #vhPanel .vgrid{grid-template-columns:1fr 1fr;gap:10px}
+ #activityModal.delegate371 #vhPanel label{min-width:0}
+ #activityModal.delegate371 #vhPanel label:has(#vvenue),#activityModal.delegate371 #vhPanel label:has(#vcommune),#activityModal.delegate371 #vhPanel label:has(#vformat){grid-column:1/-1}
+ #activityModal.delegate371 #vhPanel .vgrid>label{display:flex;flex-direction:column;justify-content:space-between}
+ #activityModal.delegate371 #vhPanel [hidden]{display:none!important}
+ #activityModal.delegate371 #vfiles button{width:100%}
+ #activityModal.delegate371 #vhPanel #more371{margin-top:10px}
+}
+@media(max-width:359px){#activityModal.delegate371 :is(#branches337,#vhPanel .vgrid){grid-template-columns:1fr!important}}
+#vhHost [hidden]{display:none!important}#vhHost select{max-width:100%;width:100%}#audit337{color:#475569;overflow-wrap:anywhere}
 </style></head>
 <body class="bg-white text-gray-800 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -947,7 +977,33 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
 <div id="adPassPane" class="space-y-3"><p class="text-sm">Sổ cũ đã mã hóa. Nhập mật khẩu sổ cũ một lần để chuyển sang mở bằng tài khoản AD.</p>
 <label>Mật khẩu riêng AD<input class="hn-input" type="password" id="adPass" minlength="12" autocomplete="off" placeholder="Tối thiểu 12 ký tự"></label>
 <div id="adRepeat"><label>Nhập lại mật khẩu<input id="adConfirm" class="hn-input" type="password" autocomplete="off"></label></div></div>
-<div id="adEdit" hidden><p id="adTip" class="text-sm"></p><p class="font-bold my-3">Các khoản tiền nhập theo nghìn đồng</p><div class="grid grid-cols-2 gap-3"><label class="text-sm font-bold">Định mức/người<input type="number" min="0" step="1" id="adRate" class="hn-input" placeholder="0" required></label><div id="adTVVBox"><label class="text-sm font-bold">TVV dự kiến (người)<input type="number" min="0" step="1" id="adTVV" class="hn-input" placeholder="0" ></label></div><label class="text-sm font-bold">Thuyết trình<input type="number" min="0" step="1" id="adspeaker" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Hỗ trợ xe<input type="number" min="0" step="1" id="adcar" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Thưởng doanh thu T+5<input type="number" min="0" step="1" id="adreward" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Đã thanh toán<input type="number" min="0" step="1" id="adpaid" class="hn-input" placeholder="0" ></label></div><p id="adSummary" class="whitespace-pre-line bg-bvblue-50 p-3 my-3 rounded-xl text-sm font-bold"></p></div>
+<div id="adEdit" hidden>
+<p id="adTip"></p>
+<div class="ad363Heading">Chi phí Công ty <span>Đơn vị nhập · nghìn đồng</span></div>
+<div class="ad363Fields"><label>Đơn giá hỗ trợ/người<input id="adRate" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" required></label><label>Thuyết trình<input id="adspeaker" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><label>Hỗ trợ xe<input id="adcar" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><label>Thưởng doanh thu T+5<input id="adreward" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label></div>
+<div class="ad363Total" aria-live="polite"><div>Hỗ trợ người dự <b id="adMeal"></b></div><div>Tổng Công ty đầu tư <strong id="adSummary"></strong></div></div>
+<details id="adPayment"><summary>Chi tiết thanh toán</summary>
+<div class="ad363Fields"><label>Đã thanh toán (nghìn đồng)<input id="adpaid" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label><div id="adTVVBox"><label>TVV dự kiến (người)<input id="adTVV" class="hn-input" type="number" inputmode="numeric" min="0" step="1" placeholder="0" ></label></div></div>
+<p id="adBalance"></p></details></div>
+<style>
+#adDialog #adEdit{font:500 14px/1.45 Inter,sans-serif;overflow-wrap:anywhere}
+#adDialog #adTip{color:#48617a;font-size:13px;margin:0 0 12px}
+#adDialog .ad363Heading,#adDialog .ad363Total>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-weight:750}
+#adDialog .ad363Heading span{font-size:12px;font-weight:550;color:#53687d}
+#adDialog .ad363Fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:10px 0 14px}
+#adDialog .ad363Fields label{display:flex;flex-direction:column;justify-content:space-between;font-size:13px;font-weight:650;min-width:0;height:100%}
+#adDialog .ad363Fields input{display:block;width:100%;box-sizing:border-box;min-width:0;padding:9px 10px;margin:4px 0 0;border:1px solid #bfcede;border-radius:10px;font-weight:600;color:#003b73}
+#adDialog .ad363Fields input:focus{outline:2px solid #005bac}
+#adDialog .ad363Total{background:#edf6ff;padding:12px;border-radius:12px;color:#003b73}
+#adDialog .ad363Total>div:first-child{font-size:13px;font-weight:500;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #cbdfef}
+#adDialog #adSummary{font-size:19px}
+#adDialog #adPayment summary{cursor:pointer;color:#004b8e;font-weight:700;min-height:44px;padding:12px 0}
+#adDialog #adBalance{white-space:pre-line;line-height:1.7}
+#adDialog #adError:empty{display:none}
+#adDialog #adName{overflow-wrap:anywhere}
+#adDialog #adSave{min-height:44px}
+@media(max-width:420px){#adDialog{padding:14px!important}#adDialog .ad363Fields{gap:8px}#adDialog #adSave{margin-top:6px}}
+</style>
 <p id="adError" role="alert" class="text-red-700"></p><button id="adSave" class="w-full rounded-xl bg-bvblue-700 text-white font-bold hn-touch"></button></form></dialog>
 <style>#adDialog::backdrop{background:#112e51aa}#adDialog input{font-size:16px;min-height:46px}#activityForm [hidden],#adDialog [hidden]{display:none!important}#adDialog label{display:block} #activityForm #ownBox input{font-size:16px}</style>
     <div id="activityModal" class="fixed inset-0 bg-bvblue-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
@@ -1100,7 +1156,7 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                     </div>
 
                     <div id="ownBox" hidden class="p-3 bg-white rounded-xl border border-bvblue-200 space-y-2"><strong class="text-bvblue-800">Chi phí <span id="ownRole"></span> tự đầu tư</strong><p id="ownWarning" class="text-sm"></p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="text-sm font-bold">Dự kiến (nghìn đ)<input type="number" min="0" step="1" id="ownPlan" class="hn-input" placeholder="0" ></label><label class="text-sm font-bold">Thực tế (nghìn đ)<input type="number" min="0" step="1" id="ownActual" class="hn-input" placeholder="0" ></label></div><label class="text-sm">Ghi chú chi phí<input id="ownMemo" class="hn-input" placeholder="Không bắt buộc"></label></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-sky-50 rounded-xl border border-sky-200">
+                    <div id="fees337" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-sky-50 rounded-xl border border-sky-200">
                         <div>
                             <label class="block text-[11px] font-bold text-sky-800 mb-1">Chi phí Thuyết Trình (Nghìn VNĐ)</label>
                             <input type="number" step="any" id="actSpeakerFee" oninput="calcBudget()" placeholder="Ví dụ: 300 (nghìn đ)" class="w-full px-3 py-1.5 bg-white border border-sky-300 rounded-lg text-xs font-bold text-sky-900">
@@ -1160,7 +1216,7 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                         </div>
                     </div>
 
-                    <div class="text-[11px] font-bold text-bvblue-900 bg-white p-3 rounded-xl border border-bvblue-200 space-y-1">
+                    <div id="budget337" class="text-[11px] font-bold text-bvblue-900 bg-white p-3 rounded-xl border border-bvblue-200 space-y-1">
                         <div class="flex justify-between items-center">
                             <span id="hnBudgetTotalLabel">Tổng Chi Phí Đầu Tư Cho 1 Hội Nghị:</span>
                             <strong id="calculatedSupport" class="text-bvblue-700 font-black text-sm">0 VNĐ</strong>
@@ -1170,7 +1226,7 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                 </div>
 
                 <!-- HIERARCHY VISIBILITY & JFW SUPPORT -->
-                <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                <div id="scope371" class="p-3 bg-gray-50 rounded-xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                     <div>
                         <label for="actVisibilityScope" class="block text-[11px] font-bold text-gray-700 mb-1">Phạm vi hiển thị phân cấp</label>
                         <select id="actVisibilityScope" class="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-bvblue-800 outline-none">
@@ -1212,7 +1268,7 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                     <textarea id="actNotes" rows="2" placeholder="Ví dụ: Mường La (40km), chuẩn bị quà tặng, tài liệu..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-bvblue-500 outline-none text-gray-900 resize-none"></textarea>
                 </div>
 
-                <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-gray-100">
+                <div id="save371" class="flex flex-wrap justify-end gap-2 pt-3 border-t border-gray-100">
                     <button type="button" id="deleteEditingActivityButton" onclick="deleteEditingActivity()" class="hidden mr-auto px-3 py-2 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold rounded-xl transition"><i class="fa-solid fa-trash-can mr-1"></i>Xóa kế hoạch này</button>
                     <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold rounded-xl transition">Hủy</button>
                     <button type="submit" class="px-5 py-2 bg-bvblue-600 hover:bg-bvblue-700 text-white text-xs font-bold rounded-xl shadow-md transition">Lưu lịch & Kết quả</button>
@@ -1634,7 +1690,7 @@ th[aria-sort=ascending] .sort335 span,th[aria-sort=descending] .sort335 span{col
                     </div>
                     <label id="quickAgentExecWrap" class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-amber-950">
                         <input id="quickAgentExecAssistant" type="checkbox" class="w-4 h-4 accent-bvblue-600 rounded">
-                        <span>Tích chọn làm <strong>Trợ lý điều hành</strong> (theo dõi &amp; cập nhật sự kiện / TVNN thay AD, tự động gỡ khi thăng cấp TB/TN nếu bỏ tích)</span>
+                        <span>Tích chọn làm <strong>Thư ký điều hành</strong> (theo dõi &amp; cập nhật sự kiện / TVNN thay AD, tự động gỡ khi thăng cấp TB/TN nếu bỏ tích)</span>
                     </label>
                     <div id="quickAgentViewerHintBox" class="hidden p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 space-y-2 text-xs text-indigo-950">
                         <p class="font-bold"><i class="fa-solid fa-eye mr-1.5 text-indigo-600"></i>Chế độ <strong>Ban Giám đốc / Khách theo dõi (Chỉ xem)</strong>: Xem trực tuyến toàn bộ 4 Ban, 126 nhân sự, lịch Tuần/Tháng, 4 bảng Hội nghị &amp; Xuất báo cáo. Không thể thêm/sửa/xóa dữ liệu và không bị khóa khi cập nhật APM01 hàng tháng.</p>
@@ -2296,7 +2352,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
   });
  }
  function sync(){
-  const u=getCurrentUser(),key=JSON.stringify([u?.role,u?.code,u?.banCode,u?.nhomCode]);
+  const u=getCurrentUser(),key=JSON.stringify([isExecAssistant(u),u?.role,u?.code,u?.banCode,u?.nhomCode]);
   if(owner!==key){
    if(owner){tvnnColumnFilters={};trackerColumnFilters={group:{},boss:{},room:{}};closeTrackerFilterPopover();closeTvnnFilterPopover()}
    states.clear();owner=key;tab='';places=[];el('qParts').replaceChildren();el('qAreas').replaceChildren();el('qFind').value='';el('qBrief').textContent='';el('qAreaFind').value='';
@@ -2432,26 +2488,26 @@ function org334(){
  const clean=x=>realUnit(x)?String(x).trim():'',pair=(b,n)=>JSON.stringify([b,n]);
  const desktop=matchMedia('(min-width:768px)');desktop.addEventListener?.('change',()=>{root.open=desktop.matches});
  let identity='',sel=[new Map(),new Map(),new Map()],directory=[],tab='',opened=-1,options=[],oldRoster=null;
- function enabled(t=mainTab){const u=getCurrentUser();return scopeTabs.includes(t)&&['AD','TB','TN'].includes(u?.role)&&canOpenHnManage(u)&&hnTabAllowed(u,t)}
+ function enabled(t=mainTab){const u=getCurrentUser();return scopeTabs.includes(t)&&(isExecAssistant(u)||['AD','TB','TN'].includes(u?.role))&&canOpenHnManage(u)&&hnTabAllowed(u,t)}
  function reset(){sel=[new Map(),new Map(),new Map()];opened=-1;root.open=desktop.matches;sumBox.open=false;el('oQuery').value=''}
  function sync(){
-  const u=getCurrentUser(),id=JSON.stringify([u?.code,u?.role,u?.banCode,u?.nhomCode]);
+  const u=getCurrentUser(),id=JSON.stringify([isExecAssistant(u),u?.code,u?.role,u?.banCode,u?.nhomCode]);
   if(identity!==id){identity=id;reset();sumBox.replaceChildren();el('oChoices').replaceChildren();el('oChips').replaceChildren();el('oBrief').textContent=el('oFixed').textContent='';el('oButtons').replaceChildren()}
   if(tab!==mainTab){tab=mainTab;opened=-1;root.open=desktop.matches;sumBox.replaceChildren();sumBox.open=false}
   const on=enabled();
   const teamButton=document.querySelector('.tvnn-filter-trigger[data-filter-key="team"]');
-  if(teamButton)teamButton.hidden=u?.role==='TVV';
-  root.hidden=!on;sumBox.hidden=!on||u?.role!=='AD'||tab==='ban';
+  if(teamButton)teamButton.hidden=u?.role==='TVV'&&!desk337();
+  root.hidden=!on;sumBox.hidden=!on||u?.role!=='AD'&&!desk337()||tab==='ban';
   el('hierarchyScopeBar').classList.toggle('oActive',on);
   if(!on)return;
-  directory=orgRoster.filter(x=>x.status!=='PA'&&!isViewerRole(x)&&realUnit(x.code)&&(u.role==='AD'||sameUnit(x.banCode,u.banCode)&&(u.role==='TB'||sameUnit(x.nhomCode,u.nhomCode))));
+  directory=orgRoster.filter(x=>x.status!=='PA'&&!isViewerRole(x)&&realUnit(x.code)&&(isExecAssistant(u)||u.role==='AD'||sameUnit(x.banCode,u.banCode)&&(u.role==='TB'||sameUnit(x.nhomCode,u.nhomCode))));
   if(oldRoster!==orgRoster){oldRoster=orgRoster;opened=-1}
   draw();
  }
  function data(a,person=false){
   let b=clean(a.banCode),n=clean(a.nhomCode),h=clean(person?a.code:a.hostCode)||clean(a.ownerCode);
   // Read-only resolution for legacy records, after role checks. Never use guest text as a label.
-  if(!person&&getCurrentUser()?.role==='AD'&&(!b||!n||!h)&&['HN Nhóm','TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category)){
+  if(!person&&(desk337()||getCurrentUser()?.role==='AD')&&(!b||!n||!h)&&['HN Nhóm','TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category)){
    const parts=norm(a.teamInvited).split(/\s+[-–—]\s+/),group=norm(a.nhomName||parts[0]).replace(/^(nhom|n)\s+/,'');
    const who=norm(a.hostName||parts[1]);
    const hits=directory.filter(x=>realUnit(x.nhomCode)&&realUnit(x.banCode)&&(!b||b===x.banCode)&&(n?n===x.nhomCode:group&&norm(x.nhom).replace(/^(nhom|n)\s+/,'')===group));
@@ -2472,11 +2528,11 @@ function org334(){
  function member(p){return !enabled('hnManage')||match(data(p,true),'hnManage')}
  function source(t){
   const u=getCurrentUser();
-  return getRoleVisibleActivities(false,true).filter(a=>hnInScope(u,a)&&(t==='hnManage'?v32.event(a.category):t==='tvnn'?v32.tv(a.category):a.category===({group:'HN Nhóm',ban:'HN Ban',boss:'HN BOSS Tuyển dụng'})[t]));
+  return getRoleVisibleActivities(false,true).filter(a=>(hnInScope(u,a)||t==='tvnn'&&assistantConference(u,a))&&(t==='hnManage'?v32.event(a.category):t==='tvnn'?v32.tv(a.category):a.category===({group:'HN Nhóm',ban:'HN Ban',boss:'HN BOSS Tuyển dụng'})[t]));
  }
  function base(t){return source(t).filter(a=>accepts(a,t))}
  function available(){
-  const r=getCurrentUser()?.role;
+  const r=desk337()?'AD':getCurrentUser()?.role;
   return [0,1,2].filter(i=>use(i,tab)&&(i===2||i===1&&r!=='TN'||i===0&&r==='AD'))
  }
  function choices(){
@@ -2506,7 +2562,7 @@ function org334(){
   for(const i of idx)for(const [k,v] of sel[i])chips.push({i,k,v});
   el('oBrief').textContent=chips.length?' · '+chips.map(x=>x.v).join(', '):'';
   el('oButtons').innerHTML=idx.map(i=>'<button type="button" data-open="'+i+'" aria-expanded="'+(opened===i)+'">'+fields[i]+(sel[i].size?' ('+sel[i].size+')':'')+' ▾</button>').join('')+'<button type="button" data-clear>Đặt lại</button>';
-  el('oFixed').textContent=[u.role!=='AD'?u.ban||u.banCode:'',u.role==='TN'?u.nhom||u.nhomCode:'',tab==='ban'?'HN cấp Ban lọc theo Ban và người tổ chức.':''].filter(Boolean).join(' · ');
+  el('oFixed').textContent=[!desk337()&&u.role!=='AD'?u.ban||u.banCode:'',!desk337()&&u.role==='TN'?u.nhom||u.nhomCode:'',tab==='ban'?'HN cấp Ban lọc theo Ban và người tổ chức.':''].filter(Boolean).join(' · ');
   el('oChips').innerHTML=chips.map(({v},j)=>'<button type="button" data-remove="'+j+'">'+esc(v)+' ×</button>').join('');
   el('oChips').onclick=e=>{const x=chips[e.target.dataset.remove];if(x){sel[x.i].delete(x.k);update()}};
   el('oPicker').hidden=opened<0;
@@ -2535,7 +2591,7 @@ function org334(){
   update();el('oChoices').scrollTop=top;
  };
  function stats(t,list,wb=null){
-  if((!wb&&t!==mainTab)||!enabled(t)||getCurrentUser()?.role!=='AD'||t==='ban')return;
+  if((!wb&&t!==mainTab)||!enabled(t)||getCurrentUser()?.role!=='AD'&&!desk337()||t==='ban')return;
   const rows=list.filter(a=>a.status!=='CANCELLED'),boss=t==='boss',tv=t==='tvnn';
   const by=new Map(),total=[0,0,0,0],fmt=x=>x.toLocaleString('vi-VN',{maximumFractionDigits:2});
   for(const a of rows){
@@ -3061,6 +3117,7 @@ function home336(){
         let trackerFilterActiveColumn = null;
 
         function getTrackerColumnFilterText(scope, item, key) {
+            if(desk337()&&['guestCost','cost','speakerTransport'].includes(key))return '';
             const status = normalizeActivityStatus(item.status);
             const statusLabel = status === 'COMPLETED' ? 'Đã hoàn thành' : status === 'CANCELLED' ? 'Hủy HN' : 'Chưa hoàn thành';
             const dateText = `${item.date || ''} ${formatDateVietnam(item.date)} ${item.session || ''} ${item.time || ''}`;
@@ -3234,7 +3291,7 @@ function home336(){
                             <td class="p-3 border-b text-center font-bold text-gray-800">${guest} <span class="text-[10px] text-gray-400 font-normal">(KH: ${item.guestPlan || 0})</span></td>
                             <td class="p-3">${ownText(item.ownPlan)}</td>
                             ${financeAD()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
-                            <td class="p-3 font-bold">${item.splitVersion?ownText(item.ownActual):'V30 · '+hnMoney(totalInvest)}</td>
+                            <td class="p-3 font-bold">${item.splitVersion?ownText(item.ownActual):desk337()?'—':'V30 · '+hnMoney(totalInvest)}</td>
                             <td class="p-3 border-b text-right font-extrabold text-emerald-600">${hnHas(item.fyp)?escapeHtml(String(item.fyp))+' trđ':'—'}</td>
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}<br>${v32.fileLink(item)}</td>
                             <td class="p-3 border-b text-center space-x-1">
@@ -3276,7 +3333,7 @@ function home336(){
                         <td class="p-3 border-b text-center font-bold text-emerald-800">${Number(item.tvvCount) || 0}</td>
                         <td class="p-3 border-b text-center font-bold text-gray-800">${guestCount} <span class="text-[10px] text-gray-400 font-normal">(${Number(item.guestPlan) || 0} KH)</span></td>
                         <td class="p-3 border-b text-center font-extrabold text-indigo-800">${contractCount}</td>
-                        <td class="p-3">${ownText(item.ownPlan)} / ${item.splitVersion?ownText(item.ownActual):'V30 · '+hnMoney(getActivityInvestment(item).total)}</td>
+                        <td class="p-3">${ownText(item.ownPlan)} / ${item.splitVersion?ownText(item.ownActual):desk337()?'—':'V30 · '+hnMoney(getActivityInvestment(item).total)}</td>
                         ${financeAD()?'<td class="p-3">'+ledger.action(item)+'</td>':''}
                         <td class="p-3 border-b text-right font-extrabold text-teal-700">${hnHas(item.fyp)?fypValue.toLocaleString('vi-VN')+' trđ':'—'}</td>
                         <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}<br>${v32.fileLink(item)}</td>
@@ -3415,7 +3472,7 @@ function home336(){
         });
 
         function showMyTvnn(items){
-            const el=document.getElementById('myTvnn331'),mine=getCurrentUser()?.role==='TVV';
+            const el=document.getElementById('myTvnn331'),mine=getCurrentUser()?.role==='TVV'&&!isExecAssistant(getCurrentUser());
             el.hidden=!mine;el.replaceChildren();
             document.getElementById('teamTvnn331').hidden=mine;
             if(!mine)return;
@@ -3459,7 +3516,7 @@ function home336(){
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}</td>
                             <td class="p-3 border-b text-center space-x-1">
                                 <button onclick="editActivity('${item.id}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button>
-                                <button onclick="deleteActivity('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
+                                ${hnInScope(getCurrentUser(),item)?`<button onclick="deleteActivity('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>`:''}
                             </td>
                         </tr>
                     `;
@@ -3530,7 +3587,7 @@ function home336(){
                             <td class="p-3 border-b text-center font-bold text-gray-800">${item.guestCount || 0} <span class="text-[10px] text-gray-400 font-normal">(KH: ${item.guestPlan || 0})</span></td>
                             <td class="p-3 border-b text-center font-extrabold text-indigo-800">${regBvln} UV</td>
                             <td class="p-3 border-b text-center font-extrabold text-emerald-700">${actBvln} UV</td>
-                            <td class="p-3 border-b text-right font-extrabold text-bvblue-700">${totalInvest.toLocaleString('vi-VN')} đ</td>
+                            <td class="p-3 border-b text-right font-extrabold text-bvblue-700">${desk337()?'':totalInvest.toLocaleString('vi-VN')+' đ'}</td>
                             <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)}</td>
                             <td class="p-3 border-b text-center space-x-1">
                                 <button onclick="editActivity('${item.id}')" class="p-1.5 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button>
@@ -3598,7 +3655,7 @@ function home336(){
             return date ? `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}` : value;
         }
 
-        function openResetModal() {
+        function openResetModal() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             if (isViewerRole(getCurrentUser())) {
                 showToast('Tài khoản Khách theo dõi không có quyền xóa kế hoạch.', 'fa-lock');
                 return;
@@ -3674,7 +3731,7 @@ function home336(){
             updateDashboard();
         }
 
-        function resetSelectedPlans() {
+        function resetSelectedPlans() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const { range, items } = getResetMatches();
             if (!range || !items.length) return;
             const scope = document.getElementById('resetScope').value;
@@ -3870,7 +3927,7 @@ function home336(){
         function openModalForCategory(catName) {
             if(!v32.create(catName)){showToast('Tài khoản không đăng ký cấp hội nghị này.');return;}
             const user = getCurrentUser();
-            if (catName === 'HN Ban' && user?.role !== 'TB') {
+            if (catName === 'HN Ban' && user?.role !== 'TB' && !desk337()) {
                 showToast('Chỉ Trưởng Ban mới được đăng ký HN cấp Ban.', 'fa-lock');
                 return;
             }
@@ -4054,7 +4111,7 @@ function home336(){
             const category = document.getElementById('actCategory').value;
             const activeUser = getCurrentUser();
             const editingExistingBanConference = Boolean(id && activities.find(a => String(a.id) === String(id))?.category === 'HN Ban');
-            if (category === 'HN Ban' && activeUser?.role !== 'TB' && !(activeUser?.role === 'AD' && editingExistingBanConference)) {
+            if (category === 'HN Ban' && activeUser?.role !== 'TB' && !desk337() && !(activeUser?.role === 'AD' && editingExistingBanConference)) {
                 showToast('Chỉ Trưởng Ban mới được đăng ký HN cấp Ban.', 'fa-lock');
                 return;
             }
@@ -4081,7 +4138,7 @@ function home336(){
             const regBvln = document.getElementById('actRegBvln').value;
             const actBvln = document.getElementById('actActBvln').value;
             const visibilityScope = category === 'HN Ban' ? 'BAN' : document.getElementById('actVisibilityScope').value;
-            const jfwRequested = document.getElementById('actJfwRequested').checked;
+            const jfwRequested = !(desk337()&&conference337(category))&&document.getElementById('actJfwRequested').checked;
             const existing = id ? activities.find(a => String(a.id) === String(id)) : null;
             const user = getCurrentUser();
             const jfwTargets = jfwRequested ? collectJfwTargetsForUser(user, existing) : [];
@@ -4126,6 +4183,13 @@ function home336(){
             };
 
             if(v32.extend(dataObj,existing)===false)return;
+            if(!finish337(dataObj,existing,user))return;
+            if(isExecAssistant(user)&&conference337(category)&&existing){
+                for(const k of new Set([...Object.keys(existing),...Object.keys(dataObj)])){
+                    if(!/^jfw/i.test(k))continue;
+                    if(Object.hasOwn(existing,k))dataObj[k]=existing[k];else delete dataObj[k];
+                }
+            }
             if(category==='HN BOSS Tuyển dụng'&&!hnInScope(user,dataObj)){showToast('HN BOSS không thuộc đơn vị quản lý.','fa-lock');return;}
             if(id) {
                 const index = activities.findIndex(a => a.id === id);
@@ -4159,7 +4223,7 @@ function home336(){
             const currentU = getCurrentUser();
             if(unitShared(currentU,item))return openReadOnlyActivityModal(item);
             if(!canUserViewActivity(currentU,item))return;
-            const isSubordinateJfw = currentU && item.jfwRequested &&
+            const isSubordinateJfw = currentU && !isExecAssistant(currentU) && item.jfwRequested &&
                 String(item.ownerCode || '').toUpperCase() !== String(currentU.code || '').toUpperCase() &&
                 (currentU.role === 'AD' || currentU.role === 'TB' || currentU.role === 'TN');
             if (!canUserEditActivity(currentU, item) || isSubordinateJfw) {
@@ -4168,7 +4232,7 @@ function home336(){
             }
 
             document.getElementById('activityId').value = item.id;
-            document.getElementById('deleteEditingActivityButton').classList.remove('hidden');
+            document.getElementById('deleteEditingActivityButton').classList.toggle('hidden',!hnInScope(getCurrentUser(),item));
             document.getElementById('actTitle').value = item.title;
             document.getElementById('actDate').value = item.date;
             document.getElementById('actTime').value = item.time || '';
@@ -4181,9 +4245,9 @@ function home336(){
 
             document.getElementById('actGroupFormat').value = item.groupFormat || 'Tiệc mặn';
             document.getElementById('actBossFormat').value = item.bossFormat || 'Tự điền';
-            document.getElementById('actCostPerGuest').value = item.costPerGuest || '';
-            document.getElementById('actSpeakerFee').value = item.speakerFee || '';
-            document.getElementById('actTransportFee').value = item.transportFee || '';
+            document.getElementById('actCostPerGuest').value = desk337()?'':item.costPerGuest || '';
+            document.getElementById('actSpeakerFee').value = desk337()?'':item.speakerFee || '';
+            document.getElementById('actTransportFee').value = desk337()?'':item.transportFee || '';
 
             document.getElementById('actTeamInvited').value = item.teamInvited || '';
             document.getElementById('actTvvNames').value = item.tvvNames || '';
@@ -4209,10 +4273,11 @@ function home336(){
             document.getElementById('activityModal').classList.remove('hidden');
         }
 
-        function deleteEditingActivity() {
+        function deleteEditingActivity() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const id = document.getElementById('activityId').value;
             if (!id) return;
             const item = activities.find(activity => String(activity.id) === String(id));
+            if(item&&(!hnInScope(getCurrentUser(),item)||!canUserEditActivity(getCurrentUser(),item)))return;
             if (!item) {
                 showToast('Không tìm thấy kế hoạch cần xóa.', 'fa-triangle-exclamation');
                 closeModal();
@@ -4229,9 +4294,9 @@ function home336(){
             showToast('Đã xóa kế hoạch đã chọn.', 'fa-trash-can');
         }
 
-        function deleteActivity(id) {
+        function deleteActivity(id) {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const target = activities.find(a => String(a.id) === String(id));
-            if (target && !canUserEditActivity(getCurrentUser(), target)) {
+            if (!target || !hnInScope(getCurrentUser(),target) || !canUserEditActivity(getCurrentUser(), target)) {
                 showToast('Bạn chỉ có quyền xem lịch này, không thể xóa.', 'fa-lock');
                 return;
             }
@@ -4250,13 +4315,13 @@ function home336(){
             }
         }
 
-        function exportData() {
+        function exportData() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const payload = buildJsonEnvelope(getCurrentUser()?.role==='AD'?activities:getRoleVisibleActivities().filter(a=>hnInScope(getCurrentUser(),a)).map(({guestSheet,adBox,...item})=>item), false);
             downloadJsonPayload(payload, `BVNT_Lich_v28_5_${formatDateIso(getVietnamNow())}.json`);
             showToast('Đã xuất file JSON thành công!');
         }
 
-        function exportReadOnlyHtml() {
+        function exportReadOnlyHtml() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             closeUtilityMenu();
             const baseList = (activities || []).filter(item => item && !item._deleted && canUserViewActivity(getCurrentUser(),item) && hnInScope(getCurrentUser(),item));
             if (!baseList.length) {
@@ -4395,7 +4460,7 @@ function home336(){
             box.innerHTML = `Kỳ xuất: <strong>${escapeHtml(label)}</strong><br>Số kế hoạch sẽ đưa vào file HTML chỉ xem: <strong>${snapshot.length}</strong>${choice !== 'ALL' ? '' : ' (bao gồm toàn bộ lịch đang có)'}${detailNote}`;
         }
 
-        function confirmExportReadOnlyHtml() {
+        function confirmExportReadOnlyHtml() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             const { choice, label, snapshot } = getSelectedHtmlExportSnapshot();
             if (!snapshot.length) {
                 alert('Tháng đang chọn chưa có kế hoạch để xuất.');
@@ -4614,7 +4679,7 @@ function home336(){
             return Number.isFinite(timestamp) ? timestamp : null;
         }
 
-        function importData(event) {
+        function importData(event) {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             if (isViewerRole(getCurrentUser())) {
                 showToast('Tài khoản Khách theo dõi không có quyền nhập dữ liệu.', 'fa-lock');
                 if (event && event.target) event.target.value = '';
@@ -4710,7 +4775,7 @@ function home336(){
             reader.readAsText(file);
         }
 
-        function clearAllData() {
+        function clearAllData() {if(desk337()){showToast('Thư ký có thể chọn Hủy HN trong trạng thái lịch. Thao tác này dành cho AD.','fa-lock');return}
             if (isViewerRole(getCurrentUser())) {
                 showToast('Tài khoản Khách theo dõi không có quyền xóa dữ liệu.', 'fa-lock');
                 return;
@@ -4733,7 +4798,7 @@ function home336(){
             return (Number(value) || 0).toLocaleString('vi-VN') + ' đ';
         }
 
-        function getActivityInvestment(item) {
+        function getActivityInvestment(item) {if(desk337())return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
             if(getCurrentUser()?.role==='TVV'&&!isExecAssistant(getCurrentUser())&&splitHN(item.category))return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
             if(splitHN(item.category)&&item.splitVersion)return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:moneyK(item.ownActual)};
             if(item.room32&&item.category==='HN Phòng')return {guestSupport:0,speakerFee:0,transportFee:0,postCloseSupport:0,total:0};
@@ -4766,7 +4831,7 @@ function home336(){
         function getReportRecords() {
             const start = document.getElementById('reportStartDate').value;
             const end = document.getElementById('reportEndDate').value;
-            const scope = getCurrentUser()?.role==='TVV'?'tvnn':document.getElementById('reportScope').value;
+            const scope = getCurrentUser()?.role==='TVV'&&!desk337()?'tvnn':document.getElementById('reportScope').value;
             const scopeLabels = { all: 'Toàn bộ hoạt động', group: 'HN cấp Nhóm', ban: 'HN cấp Ban', room: 'HN PHÒNG', tvnn: 'HN TVNN (Tiệc mặn & Tặng quà)', boss: 'HN BOSS' };
             if (!parseIsoLocal(start) || !parseIsoLocal(end) || start > end) {
                 return { error: 'Vui lòng chọn khoảng ngày hợp lệ; ngày bắt đầu không được sau ngày kết thúc.' };
@@ -4804,7 +4869,7 @@ function home336(){
 
         function openReportModal(scope = 'all') {
             if(scope==='all'&&filters335().has(mainTab)&&(org334().active()||filters335().active(mainTab)))scope=mainTab;
-            const personal=getCurrentUser()?.role==='TVV';
+            const personal=getCurrentUser()?.role==='TVV'&&!desk337();
             if(personal&&scope==='all')scope='tvnn';
             for(const opt of document.getElementById('reportScope').options)opt.disabled=opt.hidden=personal?opt.value!=='tvnn':!hnTabAllowed(getCurrentUser(),opt.value);
             if(!hnTabAllowed(getCurrentUser(),scope))return;
@@ -4840,8 +4905,8 @@ function home336(){
                 return;
             }
             const summary = summarizeReport(report.records);
-            preview.innerHTML = `<strong>${escapeHtml(report.scopeLabel)}</strong> · Kỳ ${formatDateVietnam(report.start)} – ${formatDateVietnam(report.end)}: <strong>${summary.total} lịch</strong>; ${summary.completed} đã hoàn thành; ${summary.upcoming} chưa hoàn thành; ${summary.cancelled} hủy HN; ${summary.guests} khách và ${summary.candidates} ứng viên dự. Chi phí đầu tư ước tính: ${formatCurrencyVnd(summary.investment)}.`;
-            if(getCurrentUser()?.role==='TVV')preview.textContent='TVNN của tôi · '+summary.total+' cuộc, '+summary.cancelled+' đã hủy · '+summary.guests+' khách · FYP T+5 '+summary.fyp.toLocaleString('vi-VN')+' trđ';
+            preview.innerHTML = `<strong>${escapeHtml(report.scopeLabel)}</strong> · Kỳ ${formatDateVietnam(report.start)} – ${formatDateVietnam(report.end)}: <strong>${summary.total} lịch</strong>; ${summary.completed} đã hoàn thành; ${summary.upcoming} chưa hoàn thành; ${summary.cancelled} hủy HN; ${summary.guests} khách và ${summary.candidates} ứng viên dự. ${desk337()?'':'Chi phí đầu tư ước tính: '+formatCurrencyVnd(summary.investment)+'.'}`;
+            if(getCurrentUser()?.role==='TVV'&&!isExecAssistant(getCurrentUser()))preview.textContent='TVNN của tôi · '+summary.total+' cuộc, '+summary.cancelled+' đã hủy · '+summary.guests+' khách · FYP T+5 '+summary.fyp.toLocaleString('vi-VN')+' trđ';
             if(org334().enabled(report.scope)&&org334().active())preview.append(document.createTextNode(' · Lọc đơn vị'+org334().label()));
             if(report.scope===mainTab&&filters335().has(mainTab)&&filters335().active(mainTab))preview.append(document.createTextNode(' · Theo bộ lọc và thứ tự trên bảng'));
             if (report.records.length > 132) preview.innerHTML += '<br><span class="text-amber-700">Lưu ý: PPTX giới hạn 12 trang, nên một phần lịch chi tiết có thể chỉ có trong Excel.</span>';
@@ -4875,7 +4940,7 @@ function home336(){
                     ['FYP ký thực tế T+5 (triệu đồng)', Number(summary.fyp.toFixed(1))], ['Tổng chi phí đầu tư (VNĐ)', Math.round(summary.investment)]
                 ])
             ];
-            const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows);
+            const summarySheet = XLSX.utils.aoa_to_sheet(summaryRows.filter(([l])=>!desk337()||!/chi phí/i.test(l)));
             summarySheet['!cols'] = [{ wch: 34 }, { wch: 30 }];
             const headers = ['Ngày', 'Giờ', 'Buổi', 'Tên hoạt động', 'Phân loại', 'Cấp độ', 'Trạng thái', 'Hình thức', 'Địa bàn / Ghi chú', 'TVV / Nhóm phụ trách', 'Danh sách TVV', 'Số TVV', 'Khách/UV kế hoạch', 'Khách/UV thực tế', 'Hợp đồng chốt ngay', 'FYP đăng ký (triệu đồng)', 'FYP ký T+5 (triệu đồng)', 'BVLN đăng ký', 'BVLN học thực tế', 'Định mức hỗ trợ (VNĐ/người)', 'Chi phí thuyết trình (VNĐ)', 'Chi phí xe (VNĐ)', 'Tổng đầu tư (VNĐ)', 'Mục tiêu FYP (triệu đ)', 'Hỗ trợ sau chốt dự kiến (VNĐ)', 'Hỗ trợ sau chốt thực tế (VNĐ)', 'Tổng chi phí dự kiến (VNĐ)', 'HĐ ký đến T+5', 'Hạn T+5', 'Tiến độ báo cáo'];
             const detailRows = records.map(item => {
@@ -4883,9 +4948,14 @@ function home336(){
                 const perGuest=hnFeeVnd(item,'costPerGuest');
                 return [formatDateVietnam(item.date) || '', item.time || '', item.session || '', item.title || '', item.category || '', item.priority || '', item.status || '', item.category === 'HN Nhóm' ? item.groupFormat || '' : item.category === 'HN BOSS Tuyển dụng' ? item.bossFormat || '' : v32.tv(item.category)?item.category.replace(/^TVNN /,''):'', [item.venue,item.commune,item.notes].filter(Boolean).join(' · '), item.teamInvited || '', item.tvvNames || '', Number(item.tvvCount) || 0, Number(item.guestPlan) || 0, Number(item.guestCount) || 0, Number(item.closedContracts) || 0, Number(item.fypRegistered) || 0, hnHas(item.fyp)?Number(item.fyp):'', Number(item.regBvln) || 0, Number(item.actBvln) || 0, perGuest, cost.speakerFee, cost.transportFee, cost.total, item.hnTargetFyp ?? '', isManagedHn(item.category) ? hnNumber(item.hnPlannedSupport)*1000 : '', isManagedHn(item.category) ? cost.postCloseSupport : '', isManagedHn(item.category) ? hnPlannedTotal(item) ?? '' : '', item.hnSignedT5 ?? '', isManagedHn(item.category) ? hnDeadline(item.date) : '', isManagedHn(item.category) ? hnStatusInfo(item).label : ''];
             });
+            if(desk337())for(const row of [headers,...detailRows]){row.splice(24,3);row.splice(19,4)}
+            if(desk337()||getCurrentUser()?.role==='AD'){
+              headers.push('Người nhập','Người cập nhật gần nhất');
+              records.forEach((a,i)=>detailRows[i].push(actor337(a.enteredBy,a.enteredByName),actor337(a.updatedBy,a.updatedByName)));
+            }
             const detailSheet = XLSX.utils.aoa_to_sheet([headers, ...detailRows]);
             detailSheet['!cols'] = [12, 9, 10, 34, 22, 13, 14, 18, 30, 25, 28, 10, 16, 16, 16, 20, 20, 14, 16, 24, 22, 18, 20, 20, 22, 22, 22, 18, 15, 24].map(wch => ({ wch }));
-            if (records.length) detailSheet['!autofilter'] = { ref: `A1:AD${records.length + 1}` };
+            if (records.length) detailSheet['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(headers.length-1)}${records.length + 1}` };
             detailSheet['!freeze'] = { xSplit: 0, ySplit: 1, topLeftCell: 'A2', activePane: 'bottomLeft', state: 'frozen' };
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, summarySheet, 'Tổng hợp');
@@ -4907,13 +4977,13 @@ function home336(){
             const bossAttendance = records.reduce((sum, item) => sum + (Number(item.actBvln) || 0), 0);
             const cards = scope === 'all' ? [
                 ['TỔNG LỊCH', summary.total, '#004b8e'], ['HOÀN THÀNH', summary.completed, '#0b7a4b'], ['KHÁCH THAM DỰ', summary.guests, '#b77900'],
-                ['ỨNG VIÊN BOSS', summary.candidates, '#6941a5'], ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`, '#0b7a4b'], ['CHI PHÍ ĐẦU TƯ', formatCurrencyVnd(summary.investment), '#005BAC']
+                ['ỨNG VIÊN BOSS', summary.candidates, '#6941a5'], ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`, '#0b7a4b'], [desk337()?'Đã hủy':'CHI PHÍ ĐẦU TƯ', desk337()?String(summary.cancelled):formatCurrencyVnd(summary.investment), '#005BAC']
             ] : scope === 'boss' ? [
                 ['TỔNG HN BOSS', summary.total, '#004b8e'], ['ỨNG VIÊN DỰ', summary.candidates, '#6941a5'], ['TVV DỰ', tvvAttendance, '#005BAC'],
-                ['ĐĂNG KÝ BVLN', bossRegistrations, '#b77900'], ['HỌC THỰC TẾ BVLN', bossAttendance, '#0b7a4b'], ['CHI PHÍ ĐẦU TƯ', formatCurrencyVnd(summary.investment), '#005BAC']
+                ['ĐĂNG KÝ BVLN', bossRegistrations, '#b77900'], ['HỌC THỰC TẾ BVLN', bossAttendance, '#0b7a4b'], [desk337()?'Đã hủy':'CHI PHÍ ĐẦU TƯ', desk337()?String(summary.cancelled):formatCurrencyVnd(summary.investment), '#005BAC']
             ] : [
                 ['TỔNG HỘI NGHỊ', summary.total, '#004b8e'], ['HOÀN THÀNH', summary.completed, '#0b7a4b'], ['KHÁCH THAM DỰ', summary.guests, '#b77900'],
-                ['HỢP ĐỒNG CHỐT', summary.contracts, '#6941a5'], ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`, '#0b7a4b'], ['CHI PHÍ ĐẦU TƯ', formatCurrencyVnd(summary.investment), '#005BAC']
+                ['HỢP ĐỒNG CHỐT', summary.contracts, '#6941a5'], ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`, '#0b7a4b'], [desk337()?'Đã hủy':'CHI PHÍ ĐẦU TƯ', desk337()?String(summary.cancelled):formatCurrencyVnd(summary.investment), '#005BAC']
             ];
             const cardHtml = cards.map(([label, value, color]) => `<div style="background:#f4f8fc;border:1px solid #dce7f1;border-left:6px solid ${color};border-radius:14px;padding:18px"><div style="font-size:13px;font-weight:700;color:#526477;letter-spacing:.5px">${label}</div><div style="font-size:28px;font-weight:800;color:${color};margin-top:8px">${escapeHtml(String(value))}</div></div>`).join('');
             const detailHtml = records.slice(0, 12).map(item => `<tr><td>${formatDateVietnam(item.date)}${item.time ? ' · ' + escapeHtml(item.time) : ''}</td><td>${escapeHtml(item.title || '')}</td><td>${escapeHtml(item.category || '')}</td><td>${escapeHtml(item.status === 'COMPLETED' ? 'Đã hoàn thành' : item.status === 'CANCELLED' ? 'Hủy HN' : 'Chưa hoàn thành')}</td></tr>`).join('');
@@ -4961,14 +5031,14 @@ function home336(){
             const metricCards = scope === 'all' ? [
                 ['Tổng lịch', String(summary.total)], ['Đã hoàn thành', String(summary.completed)], ['Hủy HN', String(summary.cancelled)],
                 ['Khách dự', String(summary.guests)], ['Ứng viên BOSS', String(summary.candidates)], ['Hợp đồng', String(summary.contracts)],
-                ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`], ['Chi phí đầu tư', formatCurrencyVnd(summary.investment)]
+                ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`], [desk337()?'Đã hủy':'Chi phí đầu tư', desk337()?String(summary.cancelled):formatCurrencyVnd(summary.investment)]
             ] : scope === 'boss' ? [
                 ['Tổng HN BOSS', String(summary.total)], ['Ứng viên dự', String(summary.candidates)], ['TVV dự', String(tvvAttendance)],
-                ['Đăng ký BVLN', String(bossRegistrations)], ['Học thực tế BVLN', String(bossAttendance)], ['Chi phí đầu tư', formatCurrencyVnd(summary.investment)]
+                ['Đăng ký BVLN', String(bossRegistrations)], ['Học thực tế BVLN', String(bossAttendance)], [desk337()?'Đã hủy':'Chi phí đầu tư', desk337()?String(summary.cancelled):formatCurrencyVnd(summary.investment)]
             ] : [
                 ['Tổng hội nghị', String(summary.total)], ['Đã hoàn thành', String(summary.completed)], ['Hủy HN', String(summary.cancelled)],
                 ['Khách dự', String(summary.guests)], ['Hợp đồng', String(summary.contracts)], ['FYP T+5', `${summary.fyp.toFixed(1)} trđ`],
-                ['Chi phí đầu tư', formatCurrencyVnd(summary.investment)]
+                [desk337()?'Đã hủy':'Chi phí đầu tư', desk337()?String(summary.cancelled):formatCurrencyVnd(summary.investment)]
             ];
             metricCards.forEach((metric, index) => {
                 const col = index % 4, row = Math.floor(index / 4), x = 0.65 + col * 3.12, y = 2.5 + row * 1.38;
@@ -5041,6 +5111,7 @@ function home336(){
         let activeColumnChoiceFilter = null;
 
         function columnChoiceOption(scope, item, key) {
+            if(desk337()&&['guestCost','cost','speakerTransport'].includes(key))return {value:'',label:'—',sortValue:''};
             const raw = value => String(value ?? '').trim();
             const number = value => Number(value) || 0;
             const money = value => `${Math.round(number(value)).toLocaleString('vi-VN')} đ`;
@@ -5122,6 +5193,7 @@ function home336(){
 
         function columnChoiceItemsUnfilteredByMonth(scope) {
             if(org334().enabled(scope))return org334().base(scope);
+            if(scope==='tvnn'&&isExecAssistant(getCurrentUser()))return getRoleVisibleActivities().filter(a=>v32.tv(a.category)&&(assistantConference(getCurrentUser(),a)||hnInScope(getCurrentUser(),a)));
             if (scope === 'hnManage') return hnManagementBase();
             const base = reportVisible();
             if (scope === 'tvnn') return base.filter(item => item.category === 'TVNN Tiệc mặn' || item.category === 'TVNN Tặng quà');
@@ -5326,7 +5398,7 @@ function home336(){
         }
 
         function isExecAssistant(user) {
-            return Boolean(user && user.role !== 'AD' && user.role !== 'VIEWER' && user.isExecAssistant);
+            return Boolean(user && user.status!=='PA' && ['TVV','TN','TB'].includes(user.role) && user.isExecAssistant);
         }
 
         function hasAreaDeskAccess(user) {
@@ -5345,7 +5417,7 @@ function home336(){
         function toggleExecAssistantFlag(code) {
             const current = getCurrentUser();
             if (!current || current.role !== 'AD') {
-                showToast('Chỉ tài khoản AD mới có quyền gán Trợ lý điều hành.', 'fa-lock');
+                showToast('Chỉ tài khoản AD mới có quyền gán Thư ký điều hành.', 'fa-lock');
                 return;
             }
             const codeUpper = String(code || '').trim().toUpperCase();
@@ -5363,8 +5435,8 @@ function home336(){
             }
             showToast(
                 acc.isExecAssistant
-                    ? `Đã gán quyền Trợ lý điều hành cho ${acc.name} (${acc.role}).`
-                    : `Đã gỡ quyền Trợ lý điều hành của ${acc.name} (${acc.role}).`
+                    ? `Đã gán quyền Thư ký điều hành cho ${acc.name} (${acc.role}).`
+                    : `Đã gỡ quyền Thư ký điều hành của ${acc.name} (${acc.role}).`
             );
         }
 
@@ -5433,6 +5505,48 @@ function home336(){
             return 'PERSONAL';
         }
 
+        // Delegated editing only. Keep the original scopes for deletion, documents and finance.
+
+function reserved337(p){return !!p&&(p.isExecAssistant||["AD","VIEWER"].includes(p.role))}
+function desk337(){return isExecAssistant(getCurrentUser())}
+function conference337(c){return ['TVNN Tiệc mặn','TVNN Tặng quà','HN Phòng','HN Ban','HN Nhóm','HN BOSS Tuyển dụng'].includes(c)}
+function private337(a){return inferEffectiveScope(a)==='PERSONAL'&&(String(a.ownerRole||'').trim().toUpperCase()==='AD'||orgRoster.some(p=>p.role==='AD'&&p.code===a.ownerCode))}
+function assistantConference(u,a){return isExecAssistant(u)&&a&&!a._deleted&&conference337(a.category)&&!private337(a)&&!window.__BVNT_READONLY_MODE__}
+function hosts337(c){
+ const rs={'HN Phòng':['AD'],'HN Ban':['TB'],'HN Nhóm':['TN','TB'],'HN BOSS Tuyển dụng':['AD','TB','TN']}[c]||['TVV','TN','TB'];
+ return orgRoster.filter(p=>p.status!=='PA'&&p.code&&rs.includes(p.role)&&(p.role==='AD'||realUnit(p.banCode))&&(p.role!=='TN'||realUnit(p.nhomCode))).sort((a,b)=>String(a.name).localeCompare(b.name,'vi'))
+}
+function actor337(code,name){
+ const n=name||orgRoster.find(x=>x.code===code)?.name;
+ return [n,code].filter(Boolean).join(' · ')
+}
+function stamp337(d,a,u){
+ if(!conference337(d.category))return;
+ d.enteredBy=a?(a.enteredBy||''):u.code;
+ d.enteredByName=a?(a.enteredByName||orgRoster.find(x=>x.code===a.enteredBy)?.name||''):u.name;
+ d.updatedBy=u.code;d.updatedByName=u.name;
+}
+function finish337(d,a,u){
+ const c=d.category;
+ if(isExecAssistant(u)){
+  if(a&&a.category!==c&&(conference337(c)||conference337(a.category)))return false;
+  if(!a&&conference337(c)){
+   const h=hosts337(c).find(x=>x.code===document.getElementById('vhost').value);
+   if(!h){alert('Vui lòng chọn người tổ chức trong APM01.');return false}
+   Object.assign(d,{ownerCode:h.code,ownerName:h.name,ownerRole:h.role,hostCode:h.code,hostName:h.name});
+   if(c==='HN BOSS Tuyển dụng'){
+    Object.assign(d,{banCode:h.role==='AD'?'ALL':h.banCode,banName:h.ban||'',nhomCode:h.role==='TN'?h.nhomCode:'ALL',nhomName:h.role==='TN'?h.nhom:'',visibilityScope:({AD:'AREA',TB:'BAN',TN:'NHOM'})[h.role]});
+    if(!d.teamInvited)d.teamInvited=h.name;
+   }
+   d.priority=c==='HN Phòng'?'Phòng':c==='HN Ban'?'Ban':c==='HN BOSS Tuyển dụng'?({AD:'AD',TB:'Ban',TN:'Nhóm'})[h.role]:'Nhóm';
+   if(c==='HN Phòng')d.nhomName='';
+  }
+  const keep=['costPerGuest','speakerFee','transportFee','hnFeeUnit','hnPlannedBase','hnPlannedSupport','hnActualGuest','hnActualSupport','hnSupportNote','originalV30','adBox'];
+  if(a&&conference337(c))keep.push('ownerCode','ownerName','ownerRole','hostCode','hostName','banCode','banName','nhomCode','nhomName','visibilityScope','priority','guestSheet','minutesAt','exportedAt','signedAt','submittedAt',...(c==='HN BOSS Tuyển dụng'?[]:['teamInvited']));
+  for(const k of keep)if(a&&k in a)d[k]=a[k];else delete d[k];
+ }
+ stamp337(d,a,u);return true
+}
         function canUserViewActivity(user, act) {
             if (!act || act._deleted) return false;
             if (!user) return false;
@@ -5446,6 +5560,7 @@ function home336(){
             const userNhom = String(user.nhomCode || '').trim();
 
             if(act.category==='HN BOSS Tuyển dụng'&&!hnInScope(user,act))return false;
+            if(isExecAssistant(user)&&private337(act))return false; if(assistantConference(user,act))return true;
             if(user.role==='TVV'&&['TVNN Tiệc mặn','TVNN Tặng quà'].includes(act.category))return personalTvnn(user,act);
             if(['TB','TN'].includes(user.role)&&!hnInScope(user,act))return false;
             // 1. AD xem toàn bộ khu vực / 4 Ban / 126 nhân sự
@@ -5457,10 +5572,10 @@ function home336(){
                 return isAdPrivate ? Boolean(user.canViewAdPrivate) : true;
             }
 
-            // 2b. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TB, TN, TVV và Trợ lý điều hành
+            // 2b. Lịch riêng tư của AD (scope === 'PERSONAL' do AD lập) thì ẩn với TB, TN, TVV và Thư ký điều hành
             if (isAdPrivate) return false;
 
-            // 2c. Trợ lý điều hành xem toàn bộ lịch khu vực/Ban/Nhóm/TVV (trừ lịch riêng tư của AD)
+            // 2c. Thư ký điều hành xem toàn bộ lịch khu vực/Ban/Nhóm/TVV (trừ lịch riêng tư của AD)
             if (isExecAssistant(user)) return true;
 
             // 3. Lịch chung toàn phòng / khu vực (scope === 'AREA') mở cho cả phòng xem
@@ -5496,6 +5611,7 @@ function home336(){
         function canUserEditActivity(user, act) {
             if (window.__BVNT_READONLY_MODE__) return false;
             if (!user || !act) return false;
+            if(assistantConference(user,act))return true;
             if (isViewerRole(user)||!hnInScope(user,act)) return false;
             if (user.role === 'AD') return true;
             const isOwner = act.ownerCode && String(act.ownerCode).toUpperCase() === String(user.code).toUpperCase();
@@ -5636,7 +5752,7 @@ function home336(){
                 filterBanCode = user.banCode;
             }
 
-            // 2. Nhóm dropdown (for AD, VIEWER, Trợ lý điều hành and TB)
+            // 2. Nhóm dropdown (for AD, VIEWER, Thư ký điều hành and TB)
             if (canPickNhom) {
                 nhomSel.classList.remove('hidden');
                 const targetBan = user.role === 'TB' ? user.banCode : filterBanCode;
@@ -5657,7 +5773,7 @@ function home336(){
                 filterNhomCode = user.nhomCode;
             }
 
-            // 3. Member dropdown (for AD, VIEWER, Trợ lý điều hành, TB, TN)
+            // 3. Member dropdown (for AD, VIEWER, Thư ký điều hành, TB, TN)
             if (canPickMember) {
                 memberSel.classList.remove('hidden');
                 memberSel.classList.toggle('col-span-2', canPickBan || !canPickNhom);
@@ -5716,7 +5832,7 @@ function home336(){
             el.innerHTML = `<span>Hiển thị (${escapeHtml(getOverviewPeriodLabel())}): <strong class="font-extrabold">${visible.length} lịch</strong></span><span class="text-slate-400">·</span><span><strong class="font-extrabold">${activeAgents} TVV/QL</strong> có lịch</span>${jfwSnippet}`;
         }
 
-        function applyCurrentUserRoleUI() {
+        function applyCurrentUserRoleUI() {document.body.classList.toggle('secretary337',desk337());
             document.querySelectorAll('button[onclick^="openModalForCategory"]').forEach(b=>{const m=b.getAttribute('onclick').match(/'([^']+)'/);if(m)b.style.display=v32.create(m[1])?'':'none'});
             ledger.authChange();v32.closeFiles();
             syncHnTabs(getCurrentUser());
@@ -5759,7 +5875,7 @@ function home336(){
             const shortName = user.name.split(' ').slice(-2).join(' ');
             if (badgeText) {
                 if (isViewer) badgeText.innerText = `BGĐ · ${shortName}`;
-                else if (isExec) badgeText.innerText = `Trợ lý ĐH · ${shortName}`;
+                else if (isExec) badgeText.innerText = `Thư ký · ${shortName}`;
                 else badgeText.innerText = `${user.role} · ${shortName}`;
             }
 
@@ -5768,7 +5884,7 @@ function home336(){
             if (roleLabel) {
                 if (user.role === 'AD') roleLabel.innerText = `AD Khu vực · ${user.name}`;
                 else if (isViewer) roleLabel.innerText = `Ban Giám đốc · ${user.name} (Chỉ xem)`;
-                else if (isExec) roleLabel.innerText = `Trợ lý điều hành · ${user.name} (${user.role})`;
+                else if (isExec) roleLabel.innerText = `Thư ký điều hành · ${user.name} (${user.role})`;
                 else if (user.role === 'TB') roleLabel.innerText = `Trưởng Ban ${user.ban} · ${user.name}`;
                 else if (user.role === 'TN') roleLabel.innerText = `Trưởng Nhóm ${user.nhom} · ${user.name}`;
                 else roleLabel.innerText = `TVV · ${user.name} (${user.nhom})`;
@@ -5778,7 +5894,7 @@ function home336(){
             const jfwTextEl = document.getElementById('btnFilterJfwText');
             if (jfwTextEl) jfwTextEl.innerText = isTvv ? 'Ca nhờ hỗ trợ JFW' : 'Cần hỗ trợ JFW';
 
-            // Show/hide AD / Trợ lý điều hành / VIEWER controls
+            // Show/hide AD / Thư ký điều hành / VIEWER controls
             document.getElementById('apm01MenuBtn')?.classList.toggle('hidden', !canUseAreaDesk);
             document.getElementById('firebaseAuthButton')?.classList.toggle('hidden', !isAd);
             document.getElementById('btnMasterResetPlan')?.classList.toggle('hidden', isTvv || isViewer);
@@ -5839,7 +5955,7 @@ function home336(){
             if (catSel) {
                 Array.from(catSel.options).forEach(opt => {
                     const adOnlyCats = ['HN Phòng', 'HN BOSS Tuyển dụng'];
-                    opt.hidden = (isTvv && adOnlyCats.includes(opt.value)) || (opt.value === 'HN Ban' && user.role !== 'TB');
+                    opt.hidden = (isTvv && adOnlyCats.includes(opt.value)) || (opt.value === 'HN Ban' && user.role !== 'TB' && !desk337());
                 });
             }
 
@@ -6098,7 +6214,7 @@ function home336(){
             const item = activities.find(a => String(a.id) === String(id));
             if (!item || !canUserEditActivity(getCurrentUser(), item)) return;
             document.getElementById('activityId').value = item.id;
-            document.getElementById('deleteEditingActivityButton').classList.remove('hidden');
+            document.getElementById('deleteEditingActivityButton').classList.toggle('hidden',!hnInScope(getCurrentUser(),item));
             document.getElementById('actTitle').value = item.title;
             document.getElementById('actDate').value = item.date;
             document.getElementById('actTime').value = item.time || '';
@@ -6110,9 +6226,9 @@ function home336(){
             document.getElementById('actNotes').value = item.notes || '';
             document.getElementById('actGroupFormat').value = item.groupFormat || 'Tiệc mặn';
             document.getElementById('actBossFormat').value = item.bossFormat || 'Tự điền';
-            document.getElementById('actCostPerGuest').value = item.costPerGuest || '';
-            document.getElementById('actSpeakerFee').value = item.speakerFee || '';
-            document.getElementById('actTransportFee').value = item.transportFee || '';
+            document.getElementById('actCostPerGuest').value = desk337()?'':item.costPerGuest || '';
+            document.getElementById('actSpeakerFee').value = desk337()?'':item.speakerFee || '';
+            document.getElementById('actTransportFee').value = desk337()?'':item.transportFee || '';
             document.getElementById('actTeamInvited').value = item.teamInvited || '';
             document.getElementById('actTvvNames').value = item.tvvNames || '';
             document.getElementById('actTvvCount').value = item.tvvCount || '';
@@ -6833,7 +6949,7 @@ function home336(){
         function openApm01ManagerModal() {
             closeUtilityMenu();
             if (!hasAreaDeskAccess(getCurrentUser())) {
-                showToast('Chức năng này chỉ dành cho AD / Trợ lý điều hành.', 'fa-lock');
+                showToast('Chức năng này chỉ dành cho AD / Thư ký điều hành.', 'fa-lock');
                 return;
             }
             pendingApm01MergedRoster = null;
@@ -6981,7 +7097,7 @@ function home336(){
                                 <td class="p-2.5 font-bold">${escapeHtml(d.name)}</td>
                                 <td class="p-2.5">${escapeHtml(d.ban)} · ${escapeHtml(d.nhom)}</td>
                                 <td class="p-2.5 font-extrabold">${d.role}</td>
-                                <td class="p-2.5 font-mono">${escapeHtml(d.password)}</td>
+                                <td class="p-2.5 font-mono">${desk337()?'—':escapeHtml(d.password)}</td>
                             </tr>`).join('')
                         : '<tr><td colspan="7" class="p-6 text-center text-gray-500">Danh sách hoạt động khớp với kỳ hiện tại; bấm Xác nhận để đồng bộ lại trạng thái PA mới nhất.</td></tr>';
                     document.getElementById('apm01DiffResult').classList.remove('hidden');
@@ -6997,7 +7113,10 @@ function home336(){
 
         function applyPendingApm01Update() {
             if (!pendingApm01MergedRoster) return;
-            orgRoster = pendingApm01MergedRoster;
+            if(desk337()){
+ const keep=orgRoster.filter(reserved337),codes=new Set(keep.map(x=>x.code.toUpperCase()));
+ orgRoster=keep.concat(pendingApm01MergedRoster.filter(x=>!codes.has(x.code.toUpperCase())&&!reserved337(x)));
+}else orgRoster = pendingApm01MergedRoster;
             pendingApm01MergedRoster = null;
             persistOrgRoster(true);
             document.getElementById('apm01DiffResult').classList.add('hidden');
@@ -7095,7 +7214,7 @@ function home336(){
             tbody.innerHTML = rows.map(r => {
                 const prev = existingByCode.get(r.code);
                 if (prev) updCnt++; else newCnt++;
-                const pass = prev?.password || `Bvnt@${r.code.slice(-4)}`;
+                const pass = desk337()?'—':prev?.password || `Bvnt@${r.code.slice(-4)}`;
                 return `
                     <tr>
                         <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${prev ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${prev ? 'Cập nhật' : 'Thêm mới'}</span></td>
@@ -7131,7 +7250,7 @@ function home336(){
             let added = 0, updated = 0;
             rows.forEach(r => {
                 const existingIdx = orgRoster.findIndex(u => String(u.code).toUpperCase() === r.code);
-                const defPass = `Bvnt@${r.code.slice(-4)}`;
+                if(desk337()&&reserved337(orgRoster[existingIdx]))return;const defPass = `Bvnt@${r.code.slice(-4)}`;
                 const record = {
                     code: r.code,
                     name: r.name,
@@ -7203,6 +7322,7 @@ function home336(){
             const password = `Bvnt@${code.slice(-4)}`;
 
             const existingIdx = orgRoster.findIndex(u => String(u.code).toUpperCase() === code);
+            if(desk337()&&(!['TVV','TN','TB'].includes(role)||reserved337(orgRoster[existingIdx])))return showToast('Tài khoản này do AD quản lý.');
             const record = {
                 code, name, role,
                 apmTitle: isViewer ? 'Ban Giám đốc / Khách theo dõi' : (role === 'TB' ? 'Trưởng ban' : (role === 'TN' ? 'Trưởng nhóm' : 'Tư vấn tài chính')),
@@ -7210,7 +7330,7 @@ function home336(){
                 supervisorCode: isViewer ? '' : 'L1805154288',
                 supervisorName: isViewer ? 'Khách theo dõi' : 'AD Nguyễn Trọng Nghĩa',
                 password: existingIdx !== -1 ? orgRoster[existingIdx].password : password,
-                isExecAssistant: isViewer ? false : Boolean(document.getElementById('quickAgentExecAssistant')?.checked),
+                isExecAssistant: isViewer||getCurrentUser()?.role!=='AD' ? false : Boolean(document.getElementById('quickAgentExecAssistant')?.checked),
                 canViewAdPrivate: isViewer ? Boolean(document.getElementById('quickAgentCanViewAdPrivate')?.checked) : false,
                 wave: isViewer ? 'Khách theo dõi' : 'Bổ sung giữa tháng',
                 status: 'ACTIVE'
@@ -7226,7 +7346,7 @@ function home336(){
             document.getElementById('rosterTotalCountBadge').innerText = orgRoster.filter(u => u.status !== 'PA').length;
             applyCurrentUserRoleUI();
             renderRosterDirectoryTable();
-            showToast(`Đã cấp tài khoản ${getRoleDisplayLabel(role)} · ${code} (MK: ${record.password})!`);
+            showToast(`Đã cấp tài khoản ${getRoleDisplayLabel(role)} · ${code} ${desk337()?'':'(MK: '+record.password+')'}!`);
         }
 
         function renderRosterDirectoryTable() {
@@ -7254,7 +7374,7 @@ function home336(){
                         <span class="text-[10px] font-bold ${checkedAdPriv ? 'text-indigo-800' : 'text-gray-400'}">${checkedAdPriv ? 'Xem riêng AD' : 'Ẩn riêng AD'}</span>
                        </label>`;
                 } else {
-                    permCell = `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" title="Tích chọn làm Trợ lý điều hành">
+                    permCell = `<label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none" title="Tích chọn làm Thư ký điều hành">
                         <input type="checkbox" class="w-3.5 h-3.5 accent-bvblue-600 rounded cursor-pointer" ${checkedExec ? 'checked' : ''} ${!isCurrentAd ? 'disabled' : ''} onchange="toggleExecAssistantFlag('${escapeHtml(u.code)}')">
                         <span class="text-[10px] font-bold ${checkedExec ? 'text-bvblue-800' : 'text-gray-400'}">${checkedExec ? 'Trợ lý ĐH' : 'Không'}</span>
                        </label>`;
@@ -7269,11 +7389,11 @@ function home336(){
                         <td class="p-2.5">${roleBadge}</td>
                         <td class="p-2.5 text-center">${permCell}</td>
                         <td class="p-2.5 text-gray-600">${escapeHtml(u.ban)} · ${escapeHtml(u.nhom)}</td>
-                        <td class="p-2.5 font-mono text-gray-700">${escapeHtml(u.password || '')}</td>
+                        <td class="p-2.5 font-mono text-gray-700">${desk337()?'—':escapeHtml(u.password || '')}</td>
                         <td class="p-2.5 text-center">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${isActive ? 'Hoạt động' : 'Tạm khóa PA'}</span>
                         </td>
-                        <td class="p-2.5 text-center space-x-1 whitespace-nowrap">
+                        <td class="p-2.5 text-center space-x-1 whitespace-nowrap" ${desk337()&&reserved337(u)?'hidden':''}>
                             <button type="button" onclick="resetSingleAgentPassword('${escapeHtml(u.code)}')" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded text-[10px] font-bold" title="Đặt lại mật khẩu mặc định">Đặt lại MK</button>
                             ${u.role !== 'AD' ? `<button type="button" onclick="toggleSingleAgentStatus('${escapeHtml(u.code)}')" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-[10px] font-bold">${isActive ? 'Khóa PA' : 'Mở khóa'}</button>` : ''}
                             ${u.role === 'VIEWER' && isCurrentAd ? `<button type="button" onclick="deleteViewerAccount('${escapeHtml(u.code)}')" class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-[10px] font-bold" title="Xóa tài khoản Khách theo dõi">Xóa</button>` : ''}
@@ -7284,7 +7404,7 @@ function home336(){
 
         async function resetSingleAgentPassword(code) {
             const idx = orgRoster.findIndex(u => u.code === code);
-            if (idx === -1) return;
+            if (idx === -1||desk337()&&reserved337(orgRoster[idx])) return;
             const defPass = `Bvnt@${code.slice(-4)}`;
             try{await accountVault.change(orgRoster[idx],defPass)}catch{showToast('Chưa đổi mật khẩu. Kiểm tra quyền và đồng bộ hồ sơ.');return}
             renderRosterDirectoryTable();
@@ -7293,7 +7413,7 @@ function home336(){
 
         function toggleSingleAgentStatus(code) {
             const idx = orgRoster.findIndex(u => u.code === code);
-            if (idx === -1) return;
+            if (idx === -1||desk337()&&reserved337(orgRoster[idx])) return;
             orgRoster[idx].status = orgRoster[idx].status === 'PA' ? 'ACTIVE' : 'PA';
             persistOrgRoster(true);
             document.getElementById('rosterTotalCountBadge').innerText = orgRoster.filter(u => u.status !== 'PA').length;
@@ -7314,8 +7434,8 @@ function home336(){
                 'Họ và tên': u.name,
                 'Chức vụ APM01': u.apmTitle || u.role,
                 'Vai trò Web': getRoleDisplayLabel(u.role),
-                'Quyền mở rộng': u.role === 'VIEWER' ? (u.canViewAdPrivate ? 'Xem lịch riêng AD' : 'Ẩn lịch riêng AD') : (u.isExecAssistant ? 'Trợ lý điều hành' : ''),
-                'Mật khẩu': u.password || `Bvnt@${u.code.slice(-4)}`,
+                'Quyền mở rộng': u.role === 'VIEWER' ? (u.canViewAdPrivate ? 'Xem lịch riêng AD' : 'Ẩn lịch riêng AD') : (u.isExecAssistant ? 'Thư ký điều hành' : ''),
+                'Mật khẩu': desk337()?'—': u.password || `Bvnt@${u.code.slice(-4)}`,
                 'Trạng thái': u.status === 'PA' ? 'Tạm khóa (PA)' : 'Đang hoạt động'
             }));
             const ws = XLSX.utils.json_to_sheet(rows);
@@ -7357,7 +7477,7 @@ function home336(){
             const t=hnStatusInfo(item);
             return '<span class="font-extrabold '+t.color+' '+(compact?'':'text-xs')+'" title="'+t.label+'" aria-label="'+t.label+'">'+(compact?t.icon:t.label)+'</span>';
         }
-        function hnPlannedTotal(item) {
+        function hnPlannedTotal(item) {if(desk337())return null;
             if(getCurrentUser()?.role==='TVV'&&!isExecAssistant(getCurrentUser()))return null;
             if(splitHN(item.category)&&item.splitVersion)return hnHas(item.ownPlan)?moneyK(item.ownPlan):null;
             if (!hnHas(item.hnPlannedBase)) return null;
@@ -7372,7 +7492,7 @@ function home336(){
         }
         function realUnit(x){return !!String(x||'').trim() && String(x).trim().toUpperCase()!=='ALL'}
         function sameUnit(x,y){return realUnit(x)&&String(x).trim()===String(y||'').trim()}
-        function canOpenHnManage(u){return !!u&&(u.role==='AD'||isViewerRole(u)||((u.role==='TB'||u.role==='TN'&&realUnit(u.nhomCode))&&realUnit(u.banCode)))}
+        function canOpenHnManage(u){return !!u&&(isExecAssistant(u)||u.role==='AD'||isViewerRole(u)||((u.role==='TB'||u.role==='TN'&&realUnit(u.nhomCode))&&realUnit(u.banCode)))}
         function personalTvnn(u,a){
             if(u?.role!=='TVV'||!['TVNN Tiệc mặn','TVNN Tặng quà'].includes(a?.category))return false;
             const host=String(a.hostCode||'').trim()||String(a.ownerCode||'').trim();
@@ -7382,11 +7502,11 @@ function home336(){
             if(tab==='boss')return canOpenHnManage(u);
             if(!['group','ban','room','hnManage'].includes(tab))return true;
             if(!canOpenHnManage(u))return false;
-            if(u.role==='AD'||isViewerRole(u))return true;
+            if(isExecAssistant(u)||u.role==='AD'||isViewerRole(u))return true;
             return tab==='group'||tab==='hnManage'||(tab==='ban'&&u.role==='TB');
         }
         function unitShared(u,a){
- if(!a||a._deleted||!canOpenHnManage(u)||!['TB','TN'].includes(u.role))return false;
+ if(isExecAssistant(u)||!a||a._deleted||!canOpenHnManage(u)||!['TB','TN'].includes(u.role))return false;
  const s=inferEffectiveScope(a);
  return a.category==='HN Phòng'&&a.ownerRole==='AD'&&s==='AREA'||
  a.category==='HN Ban'&&u.role==='TN'&&a.ownerRole==='TB'&&sameUnit(u.banCode,a.banCode)&&['BAN','AREA'].includes(s);
@@ -7407,11 +7527,11 @@ function resetUnitFilters(){
  renderHnManagement();
 }
 function unitRole(u){
- const el=id=>document.getElementById(id),p=el('unitPanel'),key=JSON.stringify([u?.role,u?.code,u?.banCode,u?.nhomCode]);
- const title=({TB:'Điều hành HNKH Ban',TN:'Điều hành HNKH Nhóm'})[u?.role];
- el('unitTab').textContent=title||'Quản trị HNKH';
- el('unitHeading').textContent=title||'Quản trị hội nghị khách hàng';
- el('unitAdminNote').hidden=!!title;
+ const el=id=>document.getElementById(id),p=el('unitPanel'),key=JSON.stringify([isExecAssistant(u),u?.role,u?.code,u?.banCode,u?.nhomCode]);
+ const title=!isExecAssistant(u)&&({TB:'Điều hành HNKH Ban',TN:'Điều hành HNKH Nhóm'})[u?.role];
+ el('unitTab').textContent=isExecAssistant(u)?'Điều hành HNKH Phòng':title||'Quản trị HNKH';
+ el('unitHeading').textContent=isExecAssistant(u)?'Điều hành HNKH Phòng':title||'Quản trị hội nghị khách hàng';
+ el('unitAdminNote').hidden=!!title||isExecAssistant(u);
  p.hidden=!title||!canOpenHnManage(u);
  el('sectionHnManage').classList.toggle('unitCompact',!p.hidden);
  if(p.dataset.user!==key){
@@ -7516,7 +7636,7 @@ function unitOverview(u){
         }
         function hnInScope(u,a){
             if(!u||!a||a._deleted)return false;
-            if(u.role==='AD'||isViewerRole(u))return true;
+            if(isExecAssistant(u))return !private337(a);if(u.role==='AD'||isViewerRole(u))return true;
             if(a.category==='HN BOSS Tuyển dụng')return sameUnit(u.banCode,a.banCode)&&(u.role==='TB'||u.role==='TN'&&sameUnit(u.nhomCode,a.nhomCode));
             if(!isManagedHn(a.category)&&!['TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category))return true;
             if(u.role==='TVV')return personalTvnn(u,a);
@@ -7530,12 +7650,12 @@ function unitOverview(u){
         }
         function reportVisible(){
             const u=getCurrentUser();
-            if(u?.role==='TVV')return (activities||[]).filter(a=>a&&!a._deleted&&personalTvnn(u,a));
+            if(u?.role==='TVV'&&!isExecAssistant(u))return (activities||[]).filter(a=>a&&!a._deleted&&personalTvnn(u,a));
             return getRoleVisibleActivities().filter(a=>hnInScope(u,a))
         }
         function eligibleFile(u,a){
             return !!u&&u.status!=='PA'&&!isViewerRole(u)&&hnInScope(u,a)&&canUserViewActivity(u,a)&&
-            (u.role==='AD'||u.role==='TB'||u.role==='TN'||personalTvnn(u,a));
+            (isExecAssistant(u)||u.role==='AD'||u.role==='TB'||u.role==='TN'||personalTvnn(u,a));
         }
         // Wrap a random content key separately for the signed-in accounts allowed by the roster.
         const accountVault=(()=>{
@@ -7562,6 +7682,7 @@ function unitOverview(u){
           }
           async function change(u,password){
             const actor=getCurrentUser(),old=u.password,next={...u,password},changes=[],cache=new Map();
+            if(isExecAssistant(actor)&&u.code!==actor.code&&reserved337(u))throw Error('Chỉ AD được quản lý tài khoản này.');
             if(!actor||actor.code!==u.code&&!hasAreaDeskAccess(actor))throw Error('Không có quyền đổi mật khẩu.');
             for(const a of activities)for(const prop of ['guestSheet','adBox']){
               const box=a[prop],row=box?.access?.find(r=>r.code===u.code);
@@ -7605,39 +7726,39 @@ function unitOverview(u){
             document.getElementById('hnManageKpis').innerHTML=kpis.map(([key,label,n,color])=>'<button type="button" onclick="hnSetStatus(\''+key+'\')" class="text-left p-3 rounded-xl border '+(document.getElementById('hnManageStatus').value===key?'border-bvblue-600 bg-bvblue-50':'border-gray-200 bg-white')+'"><span class="block text-xs text-gray-600">'+label+'</span><strong class="text-2xl '+color+'">'+n+'</strong></button>').join('');
             const planned=active.filter(a=>hnPlannedTotal(a)!==null);
             const totals=[['FYP mục tiêu (lịch lọc)',sum(active,a=>hnNumber(a.hnTargetFyp)).toLocaleString('vi-VN')+' trđ'],['FYP thực tế đã báo cáo',fyp.toLocaleString('vi-VN')+' trđ'],['Chi phí đã báo cáo, chưa gồm AD',hnMoney(cost)],['Chi phí/FYP chưa gồm AD',hnPct(cost,fyp*1000000)],['Ngân sách dự kiến ('+planned.length+' HN)',planned.length?hnMoney(sum(planned,a=>hnPlannedTotal(a))):'—'],['Hoàn thành mục tiêu ('+comparable.length+' HN)',hnPct(actualComparable,goal)],['Sau chốt Phòng / V30',hnMoney(sum(reported,a=>getActivityInvestment(a).postCloseSupport))],['Tỷ lệ báo cáo trên HN đến ngày',hnPct(reported.length,active.filter(a=>hnStatusInfo(a).key!=='planned').length)]];
-            document.getElementById('hnManageTotals').innerHTML=totals.map(([label,value])=>'<div class="p-3 rounded-xl bg-gray-50 border border-gray-200 min-w-0"><span class="block text-xs text-gray-600">'+label+'</span><strong class="text-base sm:text-xl text-bvblue-800 break-words">'+value+'</strong></div>').join('');
+            document.getElementById('hnManageTotals').innerHTML=totals.filter(([l])=>!desk337()||!/chi phí|ngân sách|sau chốt|đầu tư/i.test(l)).map(([label,value])=>'<div class="p-3 rounded-xl bg-gray-50 border border-gray-200 min-w-0"><span class="block text-xs text-gray-600">'+label+'</span><strong class="text-base sm:text-xl text-bvblue-800 break-words">'+value+'</strong></div>').join('');
             const withContracts=reported.filter(a=>hnHas(a.hnSignedT5)), withGuests=reported.filter(a=>hnHas(a.guestPlan)&&hnNumber(a.guestPlan)>0&&hnHas(a.guestCount));
             const contracts=sum(withContracts,a=>hnNumber(a.hnSignedT5));
             const extra=[['HĐ ký đến T+5 ('+withContracts.length+' HN)',withContracts.length?contracts:'—'],['Tỷ lệ khách tham dự ('+withGuests.length+' HN)',hnPct(sum(withGuests,a=>hnNumber(a.guestCount)),sum(withGuests,a=>hnNumber(a.guestPlan)))],['Chi phí/HĐ T+5',contracts?hnMoney(sum(withContracts,a=>getActivityInvestment(a).total)/contracts):'—'],['FYP/HĐ T+5',contracts?(sum(withContracts,a=>hnNumber(a.fyp))/contracts).toFixed(1)+' trđ':'—']];
-            document.getElementById('hnManageExtraKpis').innerHTML=extra.map(([label,value])=>'<div class="rounded-lg bg-gray-50 p-3 min-w-0"><span class="block text-xs text-gray-600">'+label+'</span><strong class="text-lg text-bvblue-800 break-words">'+value+'</strong></div>').join('');
+            document.getElementById('hnManageExtraKpis').innerHTML=extra.filter(([l])=>!desk337()||!l.startsWith("Chi phí")).map(([label,value])=>'<div class="rounded-lg bg-gray-50 p-3 min-w-0"><span class="block text-xs text-gray-600">'+label+'</span><strong class="text-lg text-bvblue-800 break-words">'+value+'</strong></div>').join('');
             const groups=new Map();
             active.forEach(a=>{
                 const key=a.category+' · '+(a.category==='HN Phòng'?'Phòng':a.category==='HN Ban'?a.banName||'Ban chưa xác định':(a.banName||'Ban')+' / '+(a.nhomName||'Nhóm'));
                 if(!groups.has(key))groups.set(key,[]);
                 groups.get(key).push(a);
             });
-            document.getElementById('hnManageSummary').innerHTML='<details class="border rounded-xl p-3"><summary class="font-bold cursor-pointer">Tổng hợp theo Phòng / Ban / Nhóm</summary><div class="mt-2 grid sm:grid-cols-2 gap-2">'+[...groups].map(([label,arr])=>{const done=arr.filter(x=>hnStatusInfo(x).key==='reported'),f=sum(done,x=>hnNumber(x.fyp)),c=sum(done,x=>getActivityInvestment(x).total);return '<div class="border rounded-lg p-3 text-sm"><strong>'+escapeHtml(label)+'</strong><div>'+arr.length+' HN · '+done.length+' báo cáo · '+arr.filter(x=>hnStatusInfo(x).key==='late').length+' quá hạn</div><div>FYP: '+f.toLocaleString('vi-VN')+' trđ · CP/FYP: '+hnPct(c,f*1000000)+'</div></div>';}).join('')+'</div></details>';
+            document.getElementById('hnManageSummary').innerHTML='<details class="border rounded-xl p-3"><summary class="font-bold cursor-pointer">Tổng hợp theo Phòng / Ban / Nhóm</summary><div class="mt-2 grid sm:grid-cols-2 gap-2">'+[...groups].map(([label,arr])=>{const done=arr.filter(x=>hnStatusInfo(x).key==='reported'),f=sum(done,x=>hnNumber(x.fyp)),c=sum(done,x=>getActivityInvestment(x).total);return '<div class="border rounded-lg p-3 text-sm"><strong>'+escapeHtml(label)+'</strong><div>'+arr.length+' HN · '+done.length+' báo cáo · '+arr.filter(x=>hnStatusInfo(x).key==='late').length+' quá hạn</div><div>FYP: '+f.toLocaleString('vi-VN')+' trđ'+(desk337()?'':' · CP/FYP: '+hnPct(c,f*1000000))+'</div></div>';}).join('')+'</div></details>';
             const weight={late:0,pending:1,planned:2,reported:3,cancelled:4};
             rows.sort((a,b)=>weight[hnStatusInfo(a).key]-weight[hnStatusInfo(b).key]||compareActivitiesChronologically(a,b));
             document.getElementById('hnManageRows').innerHTML='<p class="font-bold text-sm">Danh sách hội nghị ('+rows.length+') · ưu tiên quá hạn</p>'+ (rows.length?rows.map((a,i)=>{
                 const t=hnStatusInfo(a),actual=getActivityInvestment(a).total,due=hnDeadline(a.date),canEdit=canUserEditActivity(getCurrentUser(),a);
-                return '<article class="border rounded-xl p-3 sm:p-4 grid gap-3 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-center"><div class="min-w-0"><div class="text-xs text-gray-500">'+escapeHtml(a.category)+' · '+escapeHtml(formatDateVietnam(a.date))+' '+escapeHtml(a.time||a.session||'')+'</div><strong class="text-bvblue-800 break-words">'+escapeHtml(a.title||'Hội nghị')+'</strong><div class="text-sm text-gray-600">'+escapeHtml(a.ownerName||'Chưa rõ đầu mối')+' · '+escapeHtml(a.banName||'')+' '+escapeHtml(a.nhomName||'')+'</div><small>'+escapeHtml([a.venue,a.commune].filter(Boolean).join(' · '))+'</small></div><div class="text-sm"><strong class="'+t.color+'">'+t.label+'</strong><div>Hạn: '+escapeHtml(formatDateVietnam(due))+'</div></div><div class="text-sm"><div>FYP: '+(hnHas(a.fyp)?hnNumber(a.fyp)+' trđ':'—')+' / '+(hnHas(a.hnTargetFyp)?hnNumber(a.hnTargetFyp)+' trđ':'—')+'</div><div>'+(splitHN(a.category)?(a.splitVersion?'TB/TN thực tế '+ownText(a.ownActual):'Chi phí V30 '+hnMoney(actual)):'Chi phí đã nhập: '+hnMoney(actual))+'</div>'+(a.category==='HN Phòng'?ledger.action(a):splitHN(a.category)?'<div>TB/TN dự kiến '+ownText(a.ownPlan)+'</div>'+ledger.action(a):'<div>Sau chốt: '+hnMoney(getActivityInvestment(a).postCloseSupport)+'</div>')+(v32.fileLink(a)||paymentBadge(a))+'</div><button type="button" data-hn-row="'+i+'" class="hn-touch border border-bvblue-200 text-bvblue-700 font-bold rounded-xl px-3">'+(canEdit?'Xem / cập nhật':'Xem chi tiết')+'</button></article>';
+                return '<article class="border rounded-xl p-3 sm:p-4 grid gap-3 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-center"><div class="min-w-0"><div class="text-xs text-gray-500">'+escapeHtml(a.category)+' · '+escapeHtml(formatDateVietnam(a.date))+' '+escapeHtml(a.time||a.session||'')+'</div><strong class="text-bvblue-800 break-words">'+escapeHtml(a.title||'Hội nghị')+'</strong><div class="text-sm text-gray-600">'+escapeHtml(a.ownerName||'Chưa rõ đầu mối')+' · '+escapeHtml(a.banName||'')+' '+escapeHtml(a.nhomName||'')+'</div><small>'+escapeHtml([a.venue,a.commune].filter(Boolean).join(' · '))+'</small></div><div class="text-sm"><strong class="'+t.color+'">'+t.label+'</strong><div>Hạn: '+escapeHtml(formatDateVietnam(due))+'</div></div><div class="text-sm"><div>FYP: '+(hnHas(a.fyp)?hnNumber(a.fyp)+' trđ':'—')+' / '+(hnHas(a.hnTargetFyp)?hnNumber(a.hnTargetFyp)+' trđ':'—')+'</div><div>'+(desk337()?'':splitHN(a.category)?(a.splitVersion?'TB/TN thực tế '+ownText(a.ownActual):'Chi phí V30 '+hnMoney(actual)):'Chi phí đã nhập: '+hnMoney(actual))+'</div>'+(desk337()?'':a.category==='HN Phòng'?ledger.action(a):splitHN(a.category)?'<div>TB/TN dự kiến '+ownText(a.ownPlan)+'</div>'+ledger.action(a):'<div>Sau chốt: '+hnMoney(getActivityInvestment(a).postCloseSupport)+'</div>')+(v32.fileLink(a)||paymentBadge(a))+'</div><button type="button" data-hn-row="'+i+'" class="hn-touch border border-bvblue-200 text-bvblue-700 font-bold rounded-xl px-3">'+(canEdit?'Xem / cập nhật':'Xem chi tiết')+'</button></article>';
             }).join(''):'<p class="text-center text-gray-500 p-5">Không có hội nghị phù hợp.</p>');
             document.querySelectorAll('[data-hn-row]').forEach(b=>b.addEventListener('click',()=>editActivity(rows[Number(b.dataset.hnRow)].id)));
         }
         function exportHnManagement() {
             if (!canOpenHnManage(getCurrentUser())) return;
             if (!window.XLSX) {showToast('Thư viện Excel chưa sẵn sàng');return;}
-            const rows=hnManagementRows().map(a=>({'Ngày':a.date,'Cấp':a.category,'Tên HN':a.title,'Đầu mối':a.ownerName||'','Ban':a.banName||'','Nhóm':a.nhomName||'','Hạn T+5':hnDeadline(a.date),'Tiến độ':hnStatusInfo(a).label,'Hồ sơ thanh toán':paymentStage(a)[1],'Ghi nhận xuất':docTime(a.exportedAt||a.minutesAt),'Ghi nhận ký':docTime(a.signedAt),'Ghi nhận nộp':docTime(a.submittedAt),'Ngày báo cáo':a.hnReportedDate||'','FYP mục tiêu (trđ)':a.hnTargetFyp??'','Khách KH':a.guestPlan??'','Khách thực tế':a.guestCount??'','HĐ tại HN':a.closedContracts??'','HĐ ký T+5':a.hnSignedT5??'','FYP T+5 (trđ)':a.fyp??'','Chi phí dự kiến (đ)':hnPlannedTotal(a)??'','Sau chốt Phòng hoặc V30 (đ)':getActivityInvestment(a).postCloseSupport,'Chi phí đã nhập (đ)':getActivityInvestment(a).total,...ledger.excel(a)}));
+            const rows=hnManagementRows().map(a=>({'Ngày':a.date,'Cấp':a.category,'Tên HN':a.title,'Đầu mối':a.ownerName||'','Ban':a.banName||'','Nhóm':a.nhomName||'','Hạn T+5':hnDeadline(a.date),'Tiến độ':hnStatusInfo(a).label,'Hồ sơ thanh toán':paymentStage(a)[1],'Ghi nhận xuất':docTime(a.exportedAt||a.minutesAt),'Ghi nhận ký':docTime(a.signedAt),'Ghi nhận nộp':docTime(a.submittedAt),'Ngày báo cáo':a.hnReportedDate||'','FYP mục tiêu (trđ)':a.hnTargetFyp??'','Khách KH':a.guestPlan??'','Khách thực tế':a.guestCount??'','HĐ tại HN':a.closedContracts??'','HĐ ký T+5':a.hnSignedT5??'','FYP T+5 (trđ)':a.fyp??'','Người nhập':actor337(a.enteredBy,a.enteredByName),'Cập nhật gần nhất':actor337(a.updatedBy,a.updatedByName),...(desk337()?{}:{'Chi phí dự kiến (đ)':hnPlannedTotal(a)??'','Sau chốt Phòng hoặc V30 (đ)':getActivityInvestment(a).postCloseSupport,'Chi phí đã nhập (đ)':getActivityInvestment(a).total,...ledger.excel(a)})}));
             const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Quản trị HNKH');org334().stats('hnManage',hnManagementRows(),wb);XLSX.writeFile(wb,'Quan_tri_HNKH_'+(hnSelectedMonth||'Tat_ca')+'.xlsx');
         }
         const hnFormFields={hnTargetFyp:'hnTargetFyp',hnPlannedBase:'hnPlannedBase',hnPlannedSupport:'hnPlannedSupport',hnActualGuest:'hnActualGuest',hnActualSupport:'hnActualSupport',hnSignedT5:'hnSignedT5',hnSupportNote:'hnSupportNote'};
         function loadHnFields(item) {v32.load(item);
             for(const id of ['ownPlan','ownActual','ownMemo']) document.getElementById(id).value=item?.[id]??'';
-            for(const [id,key] of Object.entries(hnFormFields)) document.getElementById(id).value=item?.[key]??'';
+            for(const [id,key] of Object.entries(hnFormFields)) document.getElementById(id).value=desk337()&&/Support|ActualGuest|PlannedBase/.test(key)?'':item?.[key]??'';
             document.getElementById('hnReportDone').checked=!!item?.hnReportedAt;
             const u=getCurrentUser();
-            if(item && isManagedHn(item.category) && (u?.role!=='TVV'||isExecAssistant(u))){
+            if(!desk337()&&item && isManagedHn(item.category) && (u?.role!=='TVV'||isExecAssistant(u))){
                 for(const [id,key] of [['actCostPerGuest','costPerGuest'],['actSpeakerFee','speakerFee'],['actTransportFee','transportFee']]) if(hnHas(item[key]))document.getElementById(id).value=hnFeeVnd(item,key)/1000;
             }
         }
@@ -7741,11 +7862,11 @@ function splitFields(a,cat){
 }
 const v32=(()=>{
 const $=id=>document.getElementById(id),val=id=>$(id).value,esc=x=>escapeHtml(String(x??'')),active=()=>orgRoster.filter(u=>u.status!=='PA'&&u.role!=='VIEWER'),tv=c=>['TVNN Tiệc mặn','TVNN Tặng quà'].includes(c),event=c=>isManagedHn(c)||tv(c),area=c=>splitHN(c)||c==='HN Phòng';
-let original=null,dirty=false,previous='',oldTitle='',requested=false;
+let deskActor337='',original=null,dirty=false,previous='',oldTitle='',requested=false;
 const role=()=>getCurrentUser()?.role;
 function create(c){
  if(!getCurrentUser()||isViewerRole(getCurrentUser())||window.__BVNT_READONLY_MODE__)return false;
- if(c==='HN Phòng')return role()==='AD';
+ if(desk337()&&conference337(c))return true; if(c==='HN Phòng')return role()==='AD';
  if(c==='HN Ban')return role()==='TB';
  if(c==='HN Nhóm')return ['TB','TN'].includes(role());
  return c!=='HN BOSS Tuyển dụng'||canOpenHnManage(getCurrentUser());
@@ -7757,20 +7878,93 @@ for(const c of personal)for(const id of ['actCategory','categoryFilter'])if($(id
 const form=$('activityForm'),categoryRow=$('actCategory').parentElement.parentElement,titleRow=$('actTitle').parentElement;
 const fields=['guestPlan','guestCount','tvvCount','closedContracts','fyp','fypRegistered','hnTargetFyp','hnSignedT5','venue','commune','speakerName','targetContracts','tvvList','tvvPlan'];
 const cost=k=>'<div class="vgrid"><label>Tiệc mặn<select class="hn-input" id="v'+k+'mode"><option value="sum">Nhập tổng tiền</option><option value="each">Theo suất</option></select></label>'+num(k+'meal','Tiền tiệc / đơn giá')+num(k+'qty','Số suất')+num(k+'speaker','Thuyết trình')+num(k+'car','Hỗ trợ xe')+num(k+'other','Chi khác')+'</div><strong id="v'+k+'sum"></strong>';
-titleRow.insertAdjacentHTML('afterend','<div id="vhHost" class="vpanel" hidden><label id="vhostLabel">TVV tổ chức<select id="vhost" class="hn-input"></select></label><div id="vunit"></div><p id="vwho"></p></div>');
+titleRow.insertAdjacentHTML('afterend','<div id="vhHost" class="vpanel" hidden><div class="vgrid" id="branches337" hidden><label>Ban<select id="ban337" class="hn-input"></select></label><label>Nhóm<select id="team337" class="hn-input"></select></label></div><label id="vhostLabel"><span id="host337">TVV tổ chức</span><select id="vhost" class="hn-input"></select></label><div id="vunit"></div><p id="vwho"></p><div id="summary371" aria-live="polite" hidden></div><small id="audit337"></small></div>');
 $('specialFields').insertAdjacentHTML('beforebegin','<section id="vhPanel" class="vpanel" hidden><div class="vgrid">'+pick('venue','Địa điểm tổ chức')+pick('commune','Xã / Phường')+num('guestPlan','Khách dự kiến')+num('tvvPlan','TVV dự kiến')+pick('hnTargetFyp','Mục tiêu FYP (triệu đ)','number','step="any"')+num('targetContracts','Mục tiêu HĐ')+pick('speakerName','Người thuyết trình')+'<label id="vformatWrap">Hình thức<select id="vformat" class="hn-input"><option>Tiệc mặn</option><option>Tặng quà</option></select></label></div><div id="vteam">'+pick('tvvList','TVV tham gia · nhập tên cách nhau bằng dấu phẩy')+'<details><summary>Chọn TVV từ APM01</summary><input class="hn-input" id="vlookup" placeholder="Tìm tên hoặc mã TVV"><div id="vpeople"></div><button type="button" id="vuse">Dùng danh sách đã chọn</button></details></div><details id="vown"><summary>Chi phí tự đầu tư · nghìn đồng</summary><p>Chưa bao gồm hỗ trợ Công ty</p><fieldset id="vplanCost">'+cost('p')+'</fieldset></details><div id="vfiles"></div><details id="vresults"><summary>Kết quả kinh doanh T+5</summary><p id="vdue"></p><div class="vgrid">'+num('guestCount','KH thực tế')+num('tvvCount','TVV thực tế')+num('closedContracts','HĐ chốt tại HN')+num('hnSignedT5','HĐ ký đến T+5')+pick('fypRegistered','FYP đăng ký (triệu đ)','number','step="any"')+pick('fyp','FYP đến T+5 (triệu đ)','number','step="any"')+'</div><div id="vactual"><h4>Chi phí tự đầu tư thực tế · nghìn đồng</h4><fieldset id="vactualCost"><button id="vcopy" type="button">Dùng chi phí dự kiến</button>'+cost('a')+pick('memo','Ghi chú chi phí')+'</fieldset></div><label><input id="vdone" type="checkbox"> Xác nhận đã báo cáo T+5</label></details><div id="vadlink"></div></section>');
 for(const id of ['vfyp','vfypRegistered','vhnTargetFyp'])$(id).step='any';
 $('actTitle').insertAdjacentHTML('afterend','<datalist id="vnames">'+titles.map(x=>'<option value="'+x+'"></option>').join('')+'</datalist>');
 const unit=(a,u)=>({banCode:a?.banCode||u.banCode||'',banName:a?.banName||u.ban||'',nhomCode:a?.nhomCode&&a.nhomCode!=='ALL'?a.nhomCode:(u.nhomCode&&u.nhomCode!=='ALL'?u.nhomCode:u.role==='TB'?'QLTT-'+u.banCode:''),nhomName:a?.nhomName&&a.nhomCode!=='ALL'?a.nhomName:(u.nhom&&u.nhom!=='ALL'?u.nhom:'Nhóm trực tiếp '+u.name)});
 function host(){return active().find(u=>u.code===val('vhost'))||getCurrentUser()}
+const small371=matchMedia('(max-width:767px)');
+const more371=document.createElement('details');
+more371.id='more371';more371.hidden=true;
+more371.innerHTML='<summary>Thông tin bổ sung</summary><div class="vgrid"></div>';
+const movable371=[$('vhnTargetFyp').parentElement,$('vtargetContracts').parentElement,$('vspeakerName').parentElement,$('vteam'),$('actNotes').parentElement].map(node=>{
+ const marker=document.createComment('original position');node.before(marker);return {node,marker}
+});
+let ordinary371='';
+function confirm371(){
+ const c=val('actCategory'),box=$('summary371'),actor=getCurrentUser(),a=original;
+ box.replaceChildren();box.hidden=!isExecAssistant(actor)||!conference337(c);
+ if(box.hidden)return;
+ const code=a?(a.hostCode||a.ownerCode):val('vhost'),h=active().find(p=>p.code===code);
+ const name=a?.hostName||a?.ownerName||h?.name||code;
+ const head=document.createElement('strong'),line=document.createElement('div'),by=document.createElement('small');
+ const roleLabel=({AD:'AD',TN:'Trưởng Nhóm',TB:'Trưởng Ban',TVV:'TVV'})[a?.ownerRole||h?.role]||'';
+ head.textContent=name?(a?'Người tổ chức · ':actor.code===code?'Đăng ký cho mình · ':'Đăng ký thay cho ')+[roleLabel,name].filter(Boolean).join(' '):'Chọn người tổ chức trong APM01';
+ if(name){
+  const org=unit(a,h||a),room=c==='HN Phòng'||(c==='HN BOSS Tuyển dụng'&&(a?.ownerRole||h?.role)==='AD');
+  const clean=(n,prefix)=>n&&n!=='ALL'?(n.toLowerCase().startsWith(prefix.toLowerCase()+' ')?n:prefix+' '+n):'';
+  const group=c==='HN Ban'||(c==='HN BOSS Tuyển dụng'&&(a?.ownerRole||h?.role)==='TB')?'':clean(org.nhomName,'Nhóm');
+  line.textContent=room?'Cấp Phòng':[group,clean(org.banName,'Ban')].filter(Boolean).join(' · ');
+ }
+ by.textContent='Người thực hiện · '+actor.name+' · Thư ký điều hành';
+ box.append(head,line,by)
+}
+function layout371(reset=false){
+ const c=val('actCategory'),modal=$('activityModal'),enabled=desk337()&&conference337(c),compact=enabled&&small371.matches;
+ const title=$('modalTitle');
+ if(enabled){
+  if(!modal.classList.contains('delegate371')||reset&&previous==='')ordinary371=title.textContent;
+  title.textContent=original?'Cập nhật hội nghị thay mặt đơn vị':'Đăng ký hội nghị thay mặt đơn vị';
+ }else if(modal.classList.contains('delegate371')&&previous&&ordinary371)title.textContent=ordinary371;
+ modal.classList.toggle('delegate371',enabled);
+ more371.hidden=!compact;
+ if(reset){more371.open=false;modal.firstElementChild.scrollTop=0}
+ if(compact){
+  const boss=!event(c);
+  if(boss)$('scope371').after(more371);else $('vfiles').before(more371);
+  more371.firstElementChild.textContent=boss?'Ghi chú bổ sung':tv(c)?'Mục tiêu FYP và ghi chú':'Mục tiêu, thuyết trình, danh sách TVV và ghi chú';
+  movable371.forEach(({node,marker},i)=>{
+   if(boss&&i<4)marker.after(node);
+   else (i<3?more371.children[1]:more371).append(node)
+  });
+ }else{
+  more371.remove();movable371.forEach(({node,marker})=>{if(node.previousSibling!==marker)marker.after(node)})
+ }
+ confirm371()
+}
+small371.addEventListener('change',()=>{if($('activityModal').classList.contains('delegate371'))layout371()});
+form.addEventListener('invalid',e=>{if(more371.contains(e.target))more371.open=true},true);
 function drawUnit(){
+ confirm371();
+ if(desk337()&&!original&&!val('vhost')){$('vunit').textContent=$('vwho').textContent=$('vpeople').textContent='';return}
  const c=val('actCategory'),u=host(),a=original,org=unit(a,u);
- $('vunit').innerHTML='<b>'+esc(c==='HN Phòng'?'Phòng phụ trách · '+u.name:org.banName+(c==='HN Ban'?'':' / '+org.nhomName))+'</b>';
+ $('vunit').innerHTML='<b>'+esc(u.role==='AD'&&c==='HN BOSS Tuyển dụng'?u.name:c==='HN Phòng'?'Phòng phụ trách · '+u.name:org.banName+(c==='HN Ban'?'':' / '+org.nhomName))+'</b>';
  $('vwho').textContent=(tv(c)?'TVV tổ chức · ':'Đầu mối · ')+(a?.hostName||u.name)+' · '+(a?.hostCode||u.code);
  $('vpeople').replaceChildren();
  if(!tv(c))for(const p of active().filter(p=>c==='HN Phòng'||(p.banCode===org.banCode&&(c==='HN Ban'||p.nhomCode===org.nhomCode)))){
  const l=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.value=p.name;b.checked=val('vtvvList').split(/[,;\n]/).map(t=>t.trim()).includes(p.name);l.append(b,' '+p.name+' · '+p.code);$('vpeople').append(l)}
 }
+
+function picker337(reset){
+ const c=val('actCategory'),people=hosts337(c),b=$('ban337'),t=$('team337'),h=$('vhost');
+ const group=p=>unit(null,p).nhomCode||'QLTT-'+p.banCode;
+ function list(el,items,label,old){
+  el.replaceChildren(new Option(label,''),...Array.from(new Map(items),([k,n])=>new Option(n,k)));
+  el.value=old||'';if(el.selectedIndex<0)el.selectedIndex=0
+ }
+ if(reset)list(b,people.filter(p=>p.role!=='AD').map(p=>[p.banCode,p.ban||p.banCode]),'Tất cả Ban');
+ const teams=people.filter(p=>(!b.value||p.banCode===b.value));
+ const showTeam=!['HN Ban','HN Phòng'].includes(c);
+ t.parentElement.hidden=!showTeam;
+ list(t,teams.filter(p=>p.role!=='AD'&&(p.role!=='TB'||c!=='HN BOSS Tuyển dụng')).map(p=>[p.banCode+'/'+group(p),unit(null,p).nhomName||'Trực tiếp Ban']),'Tất cả Nhóm',reset?null:t.value);
+ const pool=teams.filter(p=>!t.value||p.banCode+'/'+group(p)===t.value);
+ list(h,pool.map(p=>[p.code,p.name+' · '+p.role+' · '+p.code]),'Chọn người tổ chức');
+ if(pool.length===1)h.value=pool[0].code;
+ drawUnit()
+}
+$('ban337').onchange=()=>{$('team337').value='';picker337(false)};
+$('team337').onchange=()=>picker337(false);
 $('vhost').onchange=drawUnit;
 $('vlookup').oninput=()=>{for(const l of $('vpeople').children)l.hidden=!l.textContent.toLowerCase().includes(val('vlookup').toLowerCase())};
 $('vuse').onclick=()=>{const list=[...$('vpeople').querySelectorAll(':checked')];$('vtvvList').value=list.map(b=>b.value).join(', ');$('vtvvPlan').value=list.length;dirty=true};
@@ -7783,7 +7977,7 @@ form.addEventListener('input',()=>{dirty=true;total('p');total('a')});
 $('actDate').addEventListener('change',due);
 function due(){$('vdue').textContent='Hạn báo cáo '+formatDateVietnam(hnDeadline(val('actDate')))}
 function load(a){
- original=a;previous='';dirty=false;oldTitle='';requested=false;
+ deskActor337=desk337()?getCurrentUser().code:'';original=a;previous='';dirty=false;oldTitle='';requested=false;
  for(const k of fields)$('v'+k).value=a?.[k]??'';
  $('vtvvList').value=a?.tvvList??(tv(a?.category)?'':a?.tvvNames||'');
  $('vtvvPlan').value=a?.tvvPlan??a?.tvvCount??'';
@@ -7794,18 +7988,27 @@ function load(a){
 function update(){
  const c=val('actCategory'),u=getCurrentUser(),a=original,on=event(c);if(!u)return;
  for(const o of $('actCategory').options){o.disabled=!create(o.value)&&a?.category!==o.value;o.hidden=o.disabled&&!(u.role==='AD'&&area(o.value))}
- if(on||u.role==='TVV')form.prepend(categoryRow);else $('quickScheduleSummary').after(categoryRow);
- toggle('vhHost',on);toggle('vhPanel',on);$('actPriorityContainer').hidden=on||u.role==='TVV';$('actVisibilityScope').parentElement.hidden=on;
+ if(on||u.role==='TVV'||desk337()&&conference337(c))form.prepend(categoryRow);else $('quickScheduleSummary').after(categoryRow);
+ const delegated=desk337()&&conference337(c);
+ layout371(previous!==c);
+ toggle('vhHost',on||delegated);toggle('branches337',delegated&&!a&&c!=='HN Phòng');
+ $('host337').textContent=delegated?'Người tổ chức · APM01':'TVV tổ chức';
+ $('audit337').textContent=a&&(on||delegated)&&a.enteredBy&&(desk337()||u.role==='AD')?'Người nhập: '+actor337(a.enteredBy,a.enteredByName)+' · Cập nhật: '+actor337(a.updatedBy,a.updatedByName):'';
+ if(delegated&&!a&&previous!==c)picker337(true);
+ if(delegated&&!on&&a){$('vunit').textContent=[a.banName,a.nhomName].filter(Boolean).join(' / ');$('vwho').textContent=actor337(a.hostCode||a.ownerCode,a.hostName||a.ownerName)}
+ toggle('vhostLabel',delegated&&!a);
+ if(delegated&&!on)$('specialFields').querySelectorAll('input,select').forEach(x=>x.disabled=false);
+ toggle('vhPanel',on);$('actPriorityContainer').hidden=delegated||on||u.role==='TVV';$('actVisibilityScope').parentElement.hidden=delegated||on;
  $('actTitle').setAttribute('list',on&&!tv(c)?'vnames':'no-list');
- titleRow.querySelector('label').textContent=on?'Tên hội nghị *':'Tên sự kiện / Nội dung công việc *';
+ titleRow.querySelector('label').textContent=on||delegated?'Tên hội nghị *':'Tên sự kiện / Nội dung công việc *';
  $('actTitle').placeholder=on?'Chọn gợi ý hoặc nhập tên hội nghị':'Nhập nội dung hoạt động';
- if(!a&&(!val('actTitle')||val('actTitle')===oldTitle)){oldTitle=tv(c)?c:u.role==='TVV'&&!on?c:'';$('actTitle').value=oldTitle}
+ if(!a&&(!val('actTitle')||val('actTitle')===oldTitle)){oldTitle=tv(c)||delegated&&!on?c:u.role==='TVV'&&!on?c:'';$('actTitle').value=oldTitle}
  $('vhPanel').querySelectorAll('input,select').forEach(x=>x.disabled=!on);
  $('specialFields').querySelectorAll('input,select').forEach(x=>{if(on)x.disabled=true});
  if(!on){previous=c;return}
  $('specialFields').classList.add('hidden');
- if(previous!==c){const opts=tv(c)&&role()==='AD'&&!a?active():[active().find(p=>p.code===(a?.hostCode||a?.ownerCode))||u];$('vhost').replaceChildren(...opts.map(p=>new Option(p.name+' · '+p.code,p.code)));$('vhost').value=a?.hostCode||a?.ownerCode||u.code;if(!$('vhost').value)$('vhost').selectedIndex=0;drawUnit()}
- previous=c;toggle('vhostLabel',tv(c)&&role()==='AD'&&!a);
+ if(previous!==c&&(!delegated||a)){const opts=tv(c)&&role()==='AD'&&!a?active():[active().find(p=>p.code===(a?.hostCode||a?.ownerCode))||u];$('vhost').replaceChildren(...opts.map(p=>new Option(p.name+' · '+p.code,p.code)));$('vhost').value=a?.hostCode||a?.ownerCode||u.code;if(!$('vhost').value)$('vhost').selectedIndex=0;drawUnit()}
+ previous=c;toggle('vhostLabel',delegated&&!a||tv(c)&&role()==='AD'&&!a);
  toggle('vteam',!tv(c));toggle('vformatWrap',c==='HN Nhóm');
  for(const k of ['tvvPlan','tvvCount','speakerName','targetContracts','closedContracts','fypRegistered'])$('v'+k).parentElement.hidden=tv(c);
  const own=splitHN(c)&&ownEditor(a,c);toggle('vown',own);toggle('vactual',own);$('vplanCost').disabled=$('vactualCost').disabled=!own;
@@ -7815,9 +8018,11 @@ function update(){
  total('p');total('a');due()
 }
 function prepare(){
+ if(deskActor337&&(!desk337()||getCurrentUser().code!==deskActor337)){alert('Quyền Thư ký đã thay đổi. Vui lòng mở lại lịch.');return false}
  const c=val('actCategory'),a=original;
+ if(!a&&desk337()&&conference337(c)&&!hosts337(c).some(p=>p.code===val('vhost'))){alert('Chọn người tổ chức từ APM01.');$('vhost').focus();return false}
  if((!a||a.category!==c)&&!create(c)){alert('Tài khoản không được đăng ký cấp này.');return false}
- if(a&&a.category!==c&&(event(a.category)||event(c))){alert('Vui lòng giữ nguyên loại hội nghị đã lưu.');return false}
+ if(a&&a.category!==c&&(event(a.category)||event(c)||desk337()&&(conference337(c)||conference337(a.category)))){alert('Vui lòng giữ nguyên loại hội nghị đã lưu.');return false}
  if(!event(c))return true;
  if(!a&&tv(c)&&role()==='AD'&&val('vhost')===getCurrentUser().code&&!confirm('AD đang đứng tên TVNN. Tiếp tục?'))return false;
  if(!val('vvenue').trim()&&!a){alert('Nhập địa điểm tổ chức.');$('vvenue').focus();return false}
@@ -7832,7 +8037,7 @@ function prepare(){
  $('actTvvNames').value=tv(c)?a?.tvvNames||'':val('vtvvList');
  $('ownPlan').value=total('p');$('ownActual').value=total('a');$('ownMemo').value=val('vmemo');
  $('actTeamInvited').value=tv(c)?host().name:(a?.teamInvited||unit(a,host()).nhomName);
- if(tv(c)&&$('vdone').checked&&(!hnHas(val('vfyp'))||!hnHas(val('vguestCount'))||val('actDate')>formatDateIso(getVietnamNow()))){alert('Kiểm tra ngày tổ chức, khách thực tế và FYP T+5. Nhập 0 nếu không phát sinh.');return false}
+ if(tv(c)&&val('actStatus')!=='CANCELLED'&&$('vdone').checked&&(!hnHas(val('vfyp'))||!hnHas(val('vguestCount'))||val('actDate')>formatDateIso(getVietnamNow()))){alert('Kiểm tra ngày tổ chức, khách thực tế và FYP T+5. Nhập 0 nếu không phát sinh.');return false}
  return true
 }
 function extend(d,a){
@@ -8224,7 +8429,7 @@ function openFile(id){
  by('signed').onchange=by('submitted').onchange=mark;
  function commit(patch){
  const b=live();if(!valid()||!writable()||b.guestSheet?.ct!==token)throw Error('Dữ liệu đã thay đổi. Mở lại hồ sơ để đối chiếu.');
- const next={...b,...patch,updatedAt:new Date().toISOString()};activities[activities.indexOf(b)]=next;saveToStorage();token=next.guestSheet?.ct;
+ const next={...b,...patch,updatedAt:new Date().toISOString()};stamp337(next,b,getCurrentUser());activities[activities.indexOf(b)]=next;saveToStorage();token=next.guestSheet?.ct;
  paintStage();
  if(val('activityId')===id){original=next;$('vfiles').innerHTML=fileLink(next)}
  if(val('activityId')===id&&Object.hasOwn(patch,'guestCount')){original=next;$('vguestCount').value=next.guestCount;$('actGuestCount').value=next.guestCount;$('vfiles').innerHTML=fileLink(next)}
@@ -8253,12 +8458,12 @@ function openFile(id){
  by('word').onclick=()=>{if(!exportable())return;const link=doc.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff<html><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%}td,th{border:1px solid black;padding:6px}</style>'+by('printable').innerHTML+'</html>'],{type:'application/msword'}));link.download='Bien_ban_'+id+'.doc';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);msg('Bản tạm không cập nhật trạng thái hồ sơ thanh toán.')};
 }
 function summary(){
- document.body.classList.toggle('personal32',getCurrentUser()?.role==='TVV');
+ document.body.classList.toggle('personal32',getCurrentUser()?.role==='TVV'&&!desk337());
 }
 function stats(rows){
  const arr=rows.filter(a=>tv(a.category)&&a.status!=='CANCELLED'),done=arr.filter(a=>hnStatusInfo(a).key==='reported'),n=new Set(arr.map(a=>a.hostCode||a.ownerCode)).size;
  const sum=(l,f)=>l.reduce((s,x)=>s+hnNumber(f(x)),0),f=sum(done,x=>x.fyp);
- const user=getCurrentUser(),team=org334().enabled('hnManage')?active().filter(p=>p.role==='TVV'&&org334().member(p)&&(user.role==='AD'||sameUnit(user.banCode,p.banCode)&&(user.role==='TB'||sameUnit(user.nhomCode,p.nhomCode)))):active().filter(p=>p.role==='TVV'&&(['AD','VIEWER'].includes(user.role)?(filterBanCode==='ALL'||p.banCode===filterBanCode):p.banCode===user.banCode)&&(user.role==='TN'?p.nhomCode===user.nhomCode:(filterNhomCode==='ALL'||p.nhomCode===filterNhomCode)));
+ const user=getCurrentUser(),team=org334().enabled('hnManage')?active().filter(p=>p.role==='TVV'&&org334().member(p)&&(desk337()||user.role==='AD'||sameUnit(user.banCode,p.banCode)&&(user.role==='TB'||sameUnit(user.nhomCode,p.nhomCode)))):active().filter(p=>p.role==='TVV'&&(['AD','VIEWER'].includes(user.role)?(filterBanCode==='ALL'||p.banCode===filterBanCode):p.banCode===user.banCode)&&(user.role==='TN'?p.nhomCode===user.nhomCode:(filterNhomCode==='ALL'||p.nhomCode===filterNhomCode)));
  const owners=new Set(arr.map(a=>a.hostCode||a.ownerCode)),ratio=hnPct(team.filter(p=>owners.has(p.code)).length,team.length);
  $('vstats').innerHTML=arr.length?'<details class="vpanel"><summary>Hiệu quả TVNN · '+arr.length+' cuộc / '+n+' người tổ chức</summary><p>TVV hoạt động có tổ chức TVNN · '+ratio+'</p><p>'+(arr.length/(n||1)).toFixed(1)+' cuộc/người · '+done.length+' đã báo cáo</p><p>Khách/cuộc '+(done.length?(sum(done,x=>x.guestCount)/done.length).toFixed(1):'—')+' · FYP/cuộc '+(done.length?(f/done.length).toFixed(1)+' trđ':'—')+' · Có doanh thu '+hnPct(done.filter(x=>hnNumber(x.fyp)>0).length,done.length)+' · Chi phí/FYP '+hnPct(sum(done,x=>getActivityInvestment(x).total),f*1e6)+'</p></details>':''
 }
@@ -8279,9 +8484,11 @@ const ledger=(()=>{
  function allowed(){return financeAD()&&owner===getCurrentUser().code&&!!key}
  function records(){return activities.filter(a=>a.adBox&&!a._deleted)}
  function read(a){const c=cache.get(a.id);return allowed()&&c&&c.token===a.adBox?.ct?c.value:null}
+ function rateFor(a,v){return v.rate??(a.category==='HN Ban'?150:a.category==='HN Phòng'?'':80)}
  function calc(a,v,plan=false){
-   const persons=hnNumber(plan?a.guestPlan:a.guestCount)+(a.category==='HN Ban'?hnNumber(plan?v.tvvPlan:a.tvvCount):0);
-   const guest=Math.round(persons*moneyK(a.category==='HN Ban'?150:v.rate));
+   const attendees=hnNumber(plan?a.guestPlan:a.guestCount);
+   const persons=a.category==='HN Nhóm'?Math.min(20,attendees):attendees+(a.category==='HN Ban'?hnNumber(plan?v.tvvPlan:a.tvvCount):0);
+   const guest=Math.round(persons*moneyK(rateFor(a,v)));
    const total=guest+moneyK(v.speaker)+moneyK(v.car)+moneyK(v.reward),paid=moneyK(v.paid);
    return {persons,guest,total,paid,left:Math.max(0,total-paid),state:!total&&!paid?'Chưa phát sinh':paid>total?'Cần đối chiếu':paid===total?'Đã thanh toán đủ':paid?'Đã thanh toán một phần':'Chưa thanh toán'};
  }
@@ -8351,10 +8558,12 @@ const ledger=(()=>{
    $('adName').textContent=a.category+' · '+a.title;
    $('adSave').textContent='Lưu chi phí Công ty';
    const ban=a.category==='HN Ban';
-   $('adRate').value=ban?150:(v.rate??(a.category==='HN Phòng'?'':80));$('adRate').readOnly=ban;
+   $('adRate').value=rateFor(a,v);
    $('adTVVBox').hidden=!ban;$('adTVV').value=v.tvvPlan??a.tvvPlan??a.tvvCount??'';
    for(const k of ['speaker','car','reward','paid']) $('ad'+k).value=v[k]??'';
-   $('adTip').textContent='Khách dự kiến '+(a.guestPlan||0)+' · Thực tế '+(a.guestCount||0)+' khách'+(ban?' + '+(a.tvvCount||0)+' TVV':'')+' · '+hnStatusInfo(a).label;
+   $('adPayment').open=false;
+   $('adDialog').scrollTop=0;
+   $('adTip').textContent='Thực tế tham dự · '+hnNumber(a.guestCount)+' KH · '+hnNumber(a.tvvCount)+' TVV';
    const legacy=a.originalV30??(!a.splitVersion?getActivityInvestment(a).total:0);
    if(legacy)$('adTip').textContent+=' · V30 đã ghi '+hnMoney(legacy)+' (đối chiếu trước khi lưu).';
    preview();
@@ -8363,31 +8572,38 @@ const ledger=(()=>{
  function preview(){
    const a=current();if(!allowed()||!a)return;
    const v=values(),d=calc(a,v),p=calc(a,v,true);
-   $('adSummary').textContent='Dự kiến '+hnMoney(p.total)+' · Thực tế '+d.persons+' người × '+hnMoney(moneyK(v.rate))+' = '+hnMoney(d.guest)+'\nCông ty đầu tư '+hnMoney(d.total)+' · Còn trả '+hnMoney(d.left)+'\n'+d.state+' · Chi phí Công ty/FYP '+hnPct(d.total,hnNumber(a.fyp)*1e6);
+   $('adMeal').textContent=hnMoney(d.guest);
+   $('adSummary').textContent=hnMoney(d.total);
+   const unit=a.category==='HN Nhóm'?' KH':' người';
+   $('adBalance').textContent='Còn trả · '+hnMoney(d.left)+' · '+d.state+
+     '\nDự kiến · '+p.persons+unit+' · '+hnMoney(p.total)+
+     '\nThực tế · '+d.persons+unit+' × '+hnMoney(moneyK(v.rate))+' = '+hnMoney(d.guest)+
+     '\nChi phí Công ty/FYP · '+hnPct(d.total,hnNumber(a.fyp)*1e6)+' · '+hnStatusInfo(a).label;
  }
+ $('adPayment').addEventListener('invalid',()=>$('adPayment').open=true,true);
  async function save(){
    const a=current(),e=epoch;if(!a||!allowed())return;
    if(JSON.stringify(a)!==version)throw Error('Lịch đã thay đổi. Mở lại để đối chiếu.');
    const v=values(),d=calc(a,v);
    if(moneyK(v.reward)>0&&hnStatusInfo(a).key!=='reported')throw Error('Cần có kết quả T+5 trước khi nhập thưởng.');
-   if(d.paid>d.total)throw Error('Số đã trả vượt hỗ trợ thực tế. Kiểm tra lại số người và khoản chi.');
+   if(d.paid>d.total){$('adPayment').open=true;throw Error('Số đã trả vượt hỗ trợ thực tế. Kiểm tra lại số người và khoản chi.')}
    const access=await accountVault.share(key,null);
    const iv=rand(12),ct=base(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(String(a.id))},key,enc.encode(JSON.stringify(v))));
    if(epoch!==e||!allowed()||JSON.stringify(current())!==version)throw Error('Lịch đã thay đổi, vui lòng mở lại.');
    const next={...a,adBox:{s:salt,iv:base(iv),ct,access},updatedAt:new Date().toISOString()};
    if(a.category==='HN Phòng')next.room32=true;if(!a.splitVersion){next.originalV30=getActivityInvestment(a).total;next.splitVersion=1}
-   activities[activities.indexOf(a)]=next;cache.set(a.id,{token:ct,value:v});saveToStorage();$('adDialog').close();refreshAllViews();refresh();showToast('Đã lưu chi phí Công ty trên thiết bị. Kiểm tra trạng thái đồng bộ Firebase.');
+   stamp337(next,a,getCurrentUser());activities[activities.indexOf(a)]=next;cache.set(a.id,{token:ct,value:v});saveToStorage();$('adDialog').close();refreshAllViews();refresh();showToast('Đã lưu chi phí Công ty trên thiết bị. Kiểm tra trạng thái đồng bộ Firebase.');
  }
  $('adForm').onsubmit=async ev=>{
   ev.preventDefault();$('adError').textContent='';$('adSave').disabled=true;
   try{if($('adEdit').hidden)await unlock();else await save()}catch(err){$('adError').textContent=err.message}finally{$('adSave').disabled=false}
  };
  $('adEdit').oninput=preview;
- $('adDialog').onclose=()=>{if(!allowed())epoch++;$('adSave').disabled=false;$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';$('adTip').textContent='';focusId=null};
+ $('adDialog').onclose=()=>{$('adPayment').open=false;$('adMeal').textContent=$('adBalance').textContent='';if(!allowed())epoch++;$('adSave').disabled=false;$('adForm').reset();$('adSummary').textContent='';$('adName').textContent='';$('adTip').textContent='';focusId=null};
  function action(a){
    if(!financeAD()||!(splitHN(a.category)||a.category==='HN Phòng'))return '';
    const d=info(a);
-   return '<button type="button" class="hn-touch rounded-lg px-3 bg-bvblue-50 text-bvblue-800 font-bold" data-ledger="'+escapeHtml(String(a.id))+'">'+(d?hnMoney(d.total)+' · '+d.state:!allowed()?'Mở chi phí Công ty':a.adBox?'Mở lại sổ':'Nhập chi phí Công ty')+'</button>'+(d?'<div class="text-xs mt-1">Công ty/FYP '+hnPct(d.total,hnNumber(a.fyp)*1e6)+' · Tổng hai nguồn '+((a.category==='HN Phòng'||hnHas(a.ownActual))?hnMoney(d.all):'chờ TB/TN')+'</div>':'');
+   return '<button type="button" class="hn-touch rounded-lg px-3 bg-bvblue-50 text-bvblue-800 font-bold" data-ledger="'+escapeHtml(String(a.id))+'">'+(d?hnMoney(d.total)+' · '+d.state:!allowed()?'Mở chi phí Công ty':a.adBox?'Mở lại sổ':'Nhập chi phí Công ty')+'</button>'+(d?'<div class="text-xs mt-1">'+(a.category==='HN Nhóm'?'Hỗ trợ '+d.persons+'/'+hnNumber(a.guestCount)+' KH · ':'')+'Công ty/FYP '+hnPct(d.total,hnNumber(a.fyp)*1e6)+' · Tổng hai nguồn '+((a.category==='HN Phòng'||hnHas(a.ownActual))?hnMoney(d.all):'chờ TB/TN')+'</div>':'');
  }
  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ledger]');if(b)show(b.dataset.ledger)});
  function stats(rows){
@@ -8400,10 +8616,10 @@ const ledger=(()=>{
    cards.push(['Tiệc mặn / người dự',hnMoney(total('guest'))],...['speaker','car','reward'].map((k,i)=>[['Thuyết trình','Hỗ trợ xe','Thưởng T+5'][i],hnMoney(sum(ok,a=>moneyK(info(a).v[k])))]));
    box.innerHTML='<div class="flex items-center justify-between gap-2"><strong>Chi phí Công ty đầu tư · Phòng, Ban, Nhóm</strong><button class="hn-touch px-3 rounded-xl bg-bvblue-700 text-white" onclick="ledger.'+(allowed()?'lock()':'show()')+'">'+(allowed()?'Khóa sổ':'Mở sổ AD')+'</button></div>'+(allowed()?'<p class="text-sm">Đã nhập '+ok.length+'/'+list.length+' HN. Chi phí Công ty được tính riêng với chi phí TB/TN.</p><div class="grid grid-cols-2 lg:grid-cols-3 gap-2">'+cards.map(([k,v])=>'<div class="bg-bvblue-50 rounded-xl p-3 text-sm">'+k+'<strong class="block text-bvblue-800">'+v+'</strong></div>').join('')+'</div><details><summary class="cursor-pointer py-2 font-bold">Chưa thanh toán đủ hoặc cần đối chiếu</summary>'+ok.filter(a=>info(a).left||info(a).paid>info(a).total).map(a=>'<div class="py-2">'+escapeHtml(a.title)+' · '+hnMoney(info(a).left)+' '+action(a)+'</div>').join('')+'</details>':'');
  }
- function excel(a){
+ function excel(a){if(desk337())return {};
   if(!(splitHN(a.category)||a.category==='HN Phòng'))return {};
   const d=info(a);
-  return {'Chi phí V30 lưu đối chiếu (đ)':a.originalV30??'','TB/TN dự kiến (đ)':hnHas(a.ownPlan)?moneyK(a.ownPlan):'','TB/TN thực tế (đ)':hnHas(a.ownActual)?moneyK(a.ownActual):'',...(d?{'Định mức AD (đ)':moneyK(d.v.rate),'Hỗ trợ người dự (đ)':d.guest,'Thuyết trình (đ)':moneyK(d.v.speaker),'Xe (đ)':moneyK(d.v.car),'Thưởng T+5 (đ)':moneyK(d.v.reward),'Công ty dự kiến (đ)':d.plan,'Công ty thực tế (đ)':d.total,'Đã trả (đ)':d.paid,'Còn trả (đ)':d.left,'Thanh toán':d.state,'Công ty/FYP':hnPct(d.total,hnNumber(a.fyp)*1e6),'Tổng hai nguồn (đ)':(a.category==='HN Phòng'||hnHas(a.ownActual))?d.all:''}:{})};
+  return {'Chi phí V30 lưu đối chiếu (đ)':a.originalV30??'','TB/TN dự kiến (đ)':hnHas(a.ownPlan)?moneyK(a.ownPlan):'','TB/TN thực tế (đ)':hnHas(a.ownActual)?moneyK(a.ownActual):'',...(d?{...(a.category==='HN Nhóm'?{'KH tính hỗ trợ dự kiến':calc(a,d.v,true).persons,'KH tính hỗ trợ thực tế':d.persons}:{}),'Định mức AD (đ)':moneyK(rateFor(a,d.v)),'Hỗ trợ người dự (đ)':d.guest,'Thuyết trình (đ)':moneyK(d.v.speaker),'Xe (đ)':moneyK(d.v.car),'Thưởng T+5 (đ)':moneyK(d.v.reward),'Công ty dự kiến (đ)':d.plan,'Công ty thực tế (đ)':d.total,'Đã trả (đ)':d.paid,'Còn trả (đ)':d.left,'Thanh toán':d.state,'Công ty/FYP':hnPct(d.total,hnNumber(a.fyp)*1e6),'Tổng hai nguồn (đ)':(a.category==='HN Phòng'||hnHas(a.ownActual))?d.all:''}:{})};
  }
  return {action,stats,excel,show,lock,authChange,allowed};
 })();
