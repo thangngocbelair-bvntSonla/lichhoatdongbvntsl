@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v34.4.2)</title>
+    <title>Bảo Việt Nhân Thọ - Schedule & Performance Tracker (v34.4.4)</title>
     <meta name="theme-color" content="#003B73">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2459,7 +2459,7 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
                 }
 
                 if(remote.tv343?.rev!==local.tv343?.rev){
-                    if(remote.tv343&&!local.tv343?.prior?.includes(remote.tv343.rev)||local.tv343?.source==='review'&&remote.updatedAt&&local.tv343.baseTime!==remote.updatedAt){
+                    if(remote.tv343&&!local.tv343?.prior?.includes(remote.tv343.rev)||!remote.tv343&&local.tv343?.source==='review'&&remote.updatedAt&&local.tv343.baseTime!==remote.updatedAt){
                         const clean={...remote};delete clean._deleted;mergedById.set(id,clean);
                         if(local.tv343)showToast('TVNN có thay đổi đồng thời. Đã giữ bản Firebase, vui lòng kiểm tra lại.');
                     }else pendingWrites.push(normalizeActivityForCloud(local));
@@ -2888,7 +2888,38 @@ Trên Firestore: ${cloudActiveCount} kế hoạch.
  return filters335.api={sync,clear,apply,active,has:t=>tabs.includes(t),reset:()=>{states.clear();tab='';sync()}};
 }
 
+
+// Display only. Suggestions never authorize access to records or files.
+function legacy43(a){
+ if(!a||!['TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category)||a.tv343?.source==='review'||a.tv343?.changes?.some(c=>c.action==='host')||private337(a))return null;
+ const code=a.hostCode||a.ownerCode,proxy=orgRoster.find(p=>p.code===code);
+ if(!proxy?.isExecAssistant)return null;
+ const norm=s=>normalizeTvnnFilterText(s).replace(/\s+/g,' ');
+ const raw=String(a.teamInvited||'').split(/KH tham dự/i)[0].replace(/\s*[-–—]\s*$/,'').trim();
+ const bits=raw.split(/\s+[-–—]\s+/),who=norm(bits.at(-1));
+ if(who===norm(proxy.name)||!who&&(a.hostCode||a.tv343?.source==='APM01'))return null;
+ const hits=orgRoster.filter(p=>['TVV','TN','TB'].includes(p.role)&&p.status!=='PA'&&who&&norm(p.name)===who);
+ const x=hits.length===1?hits[0]:null,hint=norm(bits[0]).replace(/^nhom /,'');
+ const match=x&&bits.length===2&&hint&&[norm(x.nhom).replace(/^nhom /,''),norm(x.ban),norm(x.ban).split(' ').map(w=>w[0]).join('')].includes(hint);
+ const p=match&&x.code&&x.code!==code&&realUnit(x.banCode)&&(realUnit(x.nhomCode)||x.role==='TB')?x:null;
+ return {proxy,p,raw};
+}
+function display43(a){
+ if(!hasAreaDeskAccess(getCurrentUser()))return a;
+ const r=legacy43(a);if(!r)return a;
+ const p=r.p;
+ return {...a,review43:true,hostName:p?.name||'Cần xác minh TVV',ownerName:'',hostCode:p?.code||'',ownerCode:'',ownerRole:p?.role||'',banName:p?.ban||'',banCode:p?.banCode||'',nhomName:p?(realUnit(p.nhom)?p.nhom:'Trực tiếp Ban (QLTT)'):'',nhomCode:p?(realUnit(p.nhomCode)?p.nhomCode:'QLTT-'+p.banCode):''};
+}
+function cell43(a){
+ const d=display43(a),esc=s=>escapeHtml(String(s||''));
+ const tag=d.review43?(financeAD()?'<button type="button" style="display:block;color:#92400e;background:#fef3c7;border-radius:6px;padding:6px;margin-top:4px" data-review43="'+esc(a.id)+'">'+(d.hostCode?'Đề xuất · Xác minh TVV':'Chọn TVV theo mã')+'</button>':'<small style="display:block;color:#92400e">Chờ xác minh · Dùng Đổi TVV</small>'):'';
+ return esc(d.hostName||tvLabel343(a))+'<br><span class="text-[10px] text-gray-400">'+esc([d.nhomName,d.banName].filter(Boolean).join(' · '))+'</span>'+tag
+}
+document.getElementById('tvnnTableBody').addEventListener('click',e=>{
+ const b=e.target.closest('[data-review43]');if(b&&financeAD())check343.show(b.dataset.review43)
+});
 function tvLabel343(a){
+ const d=display43(a);if(d.review43)return d.hostName+(d.hostCode?' (chờ xác minh)':'');
  const raw=String(a.teamInvited||'').split(/KH tham dự/i)[0].replace(/\s*[-–—]\s*$/,'').trim();
  return a.hostName||a.ownerName||raw||'Chưa xác định TVV'
 }
@@ -2917,6 +2948,7 @@ const check343=(()=>{
   const proxy=stored&&isExecAssistant(stored);
   const clear=!!(guess&&valid(p)&&matches&&different&&proxy&&(!a.hostCode||a.hostCode===p.code||a.hostCode===stored.code)&&!private337(a));
   const reason=private337(a)?'Lịch riêng của AD · giữ nguyên':!valid(p)?'Thiếu mã TVV hoặc đơn vị':exact.length>1?'Trùng tên · cần đối chiếu mã':clear?'Tên và đơn vị khớp APM01 · kiểm tra đăng ký hộ':different?'Người tổ chức khác người đứng tên':diff?'Khác đơn vị · kiểm tra lịch sử chuyển Nhóm':!a.hostCode||text&&!guess||bits.length>1&&!matches?'Cần đối chiếu thông tin cũ':'Đang khớp';
+  const pending43=legacy43(a);if(pending43&&!pending43.p)return {a,raw:JSON.stringify(a),text,reason:'Cần chọn đúng TVV theo mã APM01',clear:false,chosen:false,p:null,keep:false,blocked:!!(a.guestSheet&&!a.guestSheet.access?.some(x=>x.code===admin))};
   return {a,raw:JSON.stringify(a),text,reason,clear,chosen:false,p:valid(p)&&exact.length<2&&(!text||!!guess||!!a.hostCode)?p:null,keep:false,blocked:private337(a)||!!(a.guestSheet&&!a.guestSheet.access?.some(x=>x.code===admin))}
  }
  function proposed(r){
@@ -2962,11 +2994,11 @@ const check343=(()=>{
  $('clear343').onclick=()=>{entries.forEach(r=>r.chosen=false);draw()};
  $('close343').onclick=()=>dialog.close();
  dialog.onclose=()=>{token++;entries=[];people=[];admin='';$('list343').replaceChildren();$('find343').value=''};
- function show(){
+ function show(onlyId=null){
   if(!financeAD()||busy||dialog.open)return;
   admin=getCurrentUser().code;token++;
   people=orgRoster.filter(x=>['TVV','TN','TB'].includes(x.role)&&x.status!=='PA'&&realUnit(x.code)).map(x=>({code:x.code,name:x.name,role:x.role,ban:x.ban,banCode:x.banCode,nhom:x.nhom,nhomCode:x.nhomCode,isExecAssistant:isExecAssistant(x)})).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
-  entries=activities.filter(a=>!a._deleted&&!a.tv343&&v32.tv(a.category)&&canUserViewActivity(getCurrentUser(),a)).map(inspect).sort((a,b)=>Number(b.clear)-Number(a.clear)||Number(a.reason==='Đang khớp')-Number(b.reason==='Đang khớp'));
+  entries=activities.filter(a=>!a._deleted&&v32.tv(a.category)&&canUserViewActivity(getCurrentUser(),a)&&(!a.tv343||legacy43(a))&&(onlyId===null||String(a.id)===onlyId)).map(inspect).sort((a,b)=>Number(b.clear)-Number(a.clear)||Number(a.reason==='Đang khớp')-Number(b.reason==='Đang khớp'));
   entries.forEach((r,i)=>{r.i=i;r.search=norm([info(r.a),r.text,r.a.date,formatDateVietnam(r.a.date),r.a.venue,r.p?info(person(r.p)):''].join(' '))});
   $('find343').value=$('err343').textContent='';draw();dialog.showModal();$('list343').scrollTop=0
  }
@@ -2984,7 +3016,7 @@ const check343=(()=>{
     verify(r);
     const a=r.a,d=proposed(r),before={};
     for(const k of Object.keys(d))if(a[k]!=null)before[k]=k==='teamInvited'?r.text:a[k];
-    const next={...a,...d,updatedAt:time,tv343:{rev:crypto.randomUUID(),before,at:time,by:admin,source:'review',baseTime:a.updatedAt||'',unitFrom:r.keep?'Lịch cũ':'APM01'}};
+    const next={...a,...d,updatedAt:time,tv343:{...a.tv343,prior:[...(a.tv343?.prior||[]),...(a.tv343?.rev?[a.tv343.rev]:[])],rev:crypto.randomUUID(),before,at:time,by:admin,source:'review',baseTime:a.updatedAt||'',unitFrom:r.keep?'Lịch cũ':'APM01'}};
     if(!a.enteredBy&&a.ownerCode!==d.ownerCode&&orgRoster.some(x=>x.code===a.ownerCode&&isExecAssistant(x))){next.enteredBy=a.ownerCode;next.enteredByName=a.ownerName||''}
     if(a.guestSheet){
      const key=await accountVault.open(a.guestSheet,actor);
@@ -3028,10 +3060,11 @@ function org334(){
   draw();
  }
  function data(a,person=false){
+  if(!person)a=display43(a);
   if(!person&&splitHN(a.category)){const o=org34(a);a={...a,banCode:o.b,nhomCode:o.n,banName:o.bn,nhomName:o.nn}}
   let b=clean(a.banCode),n=clean(a.nhomCode),h=clean(person?a.code:a.hostCode)||clean(a.ownerCode);
   // Read-only resolution for legacy records, after role checks. Never use guest text as a label.
-  if(!person&&(desk337()||getCurrentUser()?.role==='AD')&&(!b||!n||!h)&&['HN Nhóm','TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category)){
+  if(!a.review43&&!person&&(desk337()||getCurrentUser()?.role==='AD')&&(!b||!n||!h)&&['HN Nhóm','TVNN Tiệc mặn','TVNN Tặng quà'].includes(a.category)){
    const parts=norm(a.teamInvited).split(/\s+[-–—]\s+/),group=norm(a.nhomName||parts[0]).replace(/^(nhom|n)\s+/,'');
    const who=norm(a.hostName||parts[1]);
    const hits=directory.filter(x=>realUnit(x.nhomCode)&&realUnit(x.banCode)&&(!b||b===x.banCode)&&(n?n===x.nhomCode:group&&norm(x.nhom).replace(/^(nhom|n)\s+/,'')===group));
@@ -4049,12 +4082,12 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
                             <td class="p-3 border-b font-bold ${isBanquet ? 'text-amber-700' : 'text-rose-700'}">
                                 ${isBanquet ? '🍲 Tiệc mặn (500k/cuộc)' : '🎁 Tặng quà (65k/bộ)'}
                             </td>
-                            <td class="p-3 border-b font-semibold text-gray-700">${escapeHtml(tvLabel343(item))}<br><span class="text-[10px] text-gray-400">${escapeHtml([item.nhomName,item.banName].filter(Boolean).join(' · '))}</span><br>${v32.fileLink(item)}<span></span></td>
+                            <td class="p-3 border-b font-semibold text-gray-700">${cell43(item)}<br>${v32.fileLink(item)}<span></span></td>
                             <td class="p-3 border-b text-center font-bold text-bvblue-700">${item.tvvCount || 0}</td>
                             <td class="p-3 border-b text-center font-bold text-gray-800">${guest} <span class="text-[10px] text-gray-400 font-normal">(KH: ${item.guestPlan || 0})</span></td>
                             <td class="p-3 border-b text-center font-extrabold text-purple-700">${item.closedContracts || 0} HĐ</td>
                             <td class="p-3 border-b text-right font-extrabold text-emerald-600">${hnHas(item.fyp)?escapeHtml(String(item.fyp))+' trđ':'—'}</td>
-                            <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}</td>
+                            <td class="p-3 border-b text-center">${getActivityStatusBadge(item.status)} ${hnStatusBadge(item)}${cancelText44(item)?'<small style="display:block;overflow-wrap:anywhere;color:#8e3025;margin-top:4px">Lý do hủy · '+escapeHtml(cancelText44(item))+'</small>':''}</td>
                             <td class="p-3 border-b text-center space-x-1">
                                 <button onclick="editActivity('${item.id}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg" title="${isViewerRole(getCurrentUser()) ? 'Xem chi tiết' : 'Cập nhật kết quả'}"><i class="fa-solid ${isViewerRole(getCurrentUser()) ? 'fa-eye' : 'fa-pen'}"></i></button>
                                 ${hnInScope(getCurrentUser(),item)?`<button onclick="deleteActivity('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>`:''}
@@ -4491,6 +4524,7 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
         }
 
         function closeModal() {
+            cancel44.abort();
             document.getElementById('activityModal').classList.add('hidden');
         }
 
@@ -4634,7 +4668,65 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             document.getElementById('supportDetail').innerText = detail;
         }
 
-        function saveActivity(e) {
+
+function cancelText44(a){
+ if(a?.status!=='CANCELLED'||!v32.tv(a.category)||a.scheduleOnly)return '';
+ const changes=a.tv343?.changes;
+ if(!Array.isArray(changes))return '';
+ const entry=changes.slice().reverse().find(x=>x.action==='cancel');
+ return entry?.reason==='Lý do khác'?entry.detail||entry.reason:entry?.reason||''
+}
+function record44(d,u,reason){
+ const at=new Date().toISOString(),v=d.tv343||{};
+ d.status='CANCELLED';d.updatedAt=at;
+ d.tv343={...v,source:v.source||'edit',prior:[...(v.prior||[]),...(v.rev?[v.rev]:[])],rev:crypto.randomUUID(),
+ changes:[...(v.changes||[]),{at,by:u.code,action:'cancel',from:d.hostCode||d.ownerCode||'',to:'',...reason}]}
+}
+const cancel44=(()=>{
+ const dlg=document.createElement('dialog');
+ dlg.id='cancelDialog44';dlg.setAttribute('aria-labelledby','title44');
+ dlg.innerHTML=`<style>
+ #cancelDialog44{margin:auto;padding:0;width:min(436px,94vw);max-height:90dvh;overflow:auto;border:none;border-radius:18px;box-shadow:0 18px 55px #00295740;color:#133955;background:white;font-size:14px;line-height:1.5}
+ #cancelDialog44::backdrop{background:#071e37a1}
+ #cancelDialog44 form{padding:clamp(14px,4vw,22px);display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+ #cancelDialog44 h3{font-size:18px;font-weight:800;color:#003e73}
+ #cancelDialog44 label{font-weight:700;display:block}
+ #cancelDialog44 [hidden]{display:none!important}
+ #cancelDialog44 select,#cancelDialog44 textarea{font:inherit;font-size:16px;font-weight:400;color:#163450;background:white;width:100%;min-height:46px;margin-top:6px;padding:9px;border-radius:10px;border:1px solid #a9bbca}
+ #cancelDialog44 :focus-visible{outline:3px solid #4689ca;outline-offset:2px}
+ #cancelDialog44 button{min-height:46px;font-weight:700;border-radius:10px;padding:8px 6px}
+ #event44{background:#f2f7fc;border-radius:10px;padding:12px;white-space:pre-line;overflow-wrap:anywhere}
+ </style><form><h3 id="title44">Hủy cuộc TVNN</h3><div id="event44"></div>
+ <label>Lý do hủy <span style="color:#a61919">*</span><select id="reason44" required autofocus>
+ <option value="">Chọn lý do hủy</option><option>Khách hàng bận đột xuất</option><option>TVV đề nghị hủy</option><option>Không đủ số lượng khách</option><option>Đăng ký trùng</option><option>Đăng ký nhầm</option><option>Lý do khác</option></select></label>
+ <label id="other44" hidden>Ghi rõ lý do <textarea id="detail44" rows="2" maxlength="200" placeholder="Nhập tối đa 200 ký tự"></textarea></label>
+ <p style="color:#486177;font-size:13px">Lịch và hồ sơ khách hàng vẫn được lưu để tra cứu. Cuộc đã hủy được loại khỏi tổng số cuộc, khách và doanh thu TVNN.</p>
+ <div style="display:grid;grid-template-columns:2fr 3fr;gap:10px"><button type="button" id="back44" style="background:#eaf1f8;color:#07437b">Quay lại</button><button type="submit" id="confirm44" style="background:#b42318;color:white">Xác nhận hủy</button></div></form>`;
+ document.body.append(dlg);
+ const el=id=>dlg.querySelector('#'+id),form=dlg.querySelector('form'),select=el('reason44'),other=el('detail44');
+ let resolve;
+ function finish(result=null){
+  const cb=resolve;resolve=null;dlg.close();form.reset();other.setCustomValidity('');el('event44').textContent='';cb?.(result)
+ }
+ select.onchange=()=>{const yes=select.value==='Lý do khác';el('other44').hidden=!yes;other.disabled=!yes;other.required=yes;other.setCustomValidity('');if(yes)other.focus()};
+ other.oninput=()=>other.setCustomValidity('');
+ el('back44').onclick=()=>finish();
+ dlg.oncancel=e=>{e.preventDefault();finish()};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const detail=other.disabled?'':other.value.trim();
+  if(!other.disabled&&!detail){other.setCustomValidity('Vui lòng nhập lý do hủy.');other.reportValidity();return}
+  finish({reason:select.value,detail})
+ };
+ function ask(a){
+  if(resolve)return Promise.resolve(null);
+  form.reset();select.onchange();
+  el('event44').textContent=[a.category+' · '+formatDateVietnam(a.date)+(a.time?' · '+a.time:''),tvLabel343(a),a.venue||a.title].filter(Boolean).join('\n');
+  return new Promise(done=>{resolve=done;dlg.showModal()})
+ }
+ return {ask,abort:()=>{if(resolve)finish()}}
+})();
+        async function saveActivity(e) {
             e.preventDefault();
             if (isViewerRole(getCurrentUser())) {
                 showToast('Tài khoản Khách theo dõi không có quyền lưu hoặc chỉnh sửa lịch.', 'fa-lock');
@@ -4739,6 +4831,22 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
             if(existing?.adBox&&!locked342(existing)&&['guestCount','tvvCount','guestPlan','tvvPlan'].some(k=>String(dataObj[k]??'')!==String(existing[k]??'')))mark342(dataObj,existing);
 
             if(category==='HN BOSS Tuyển dụng'&&!hnInScope(user,dataObj)){showToast('HN BOSS không thuộc đơn vị quản lý.','fa-lock');return;}
+
+            if(v32.tv(category)&&dataObj.status==='CANCELLED'&&existing?.status!=='CANCELLED'){
+                const before=JSON.stringify(existing),actor=user.code;
+                const reason=await cancel44.ask(dataObj);
+                if(!reason){
+                    if(document.getElementById('activityId').value===id)document.getElementById('actStatus').value=existing?.status||'UPCOMING';
+                    return;
+                }
+                const live=id?activities.find(a=>String(a.id)===id):null,u=getCurrentUser();
+                if(window.__BVNT_READONLY_MODE__||!u||actor!==u.code||u.status==='PA'||isViewerRole(u)||document.getElementById('activityModal').classList.contains('hidden')||
+                   document.getElementById('activityId').value!==id||document.getElementById('actCategory').value!==category||
+                   JSON.stringify(live)!==before||live&&(!canUserViewActivity(u,live)||!canUserEditActivity(u,live))||!v32.prepare()){
+                    alert('Lịch hoặc quyền đã thay đổi. Mở lại lịch để kiểm tra.');return
+                }
+                record44(dataObj,u,reason);
+            }
             if(id) {
                 const index = activities.findIndex(a => a.id === id);
                 if(index !== -1) {
@@ -5507,9 +5615,10 @@ if(item.status!=='CANCELLED'){fyp += fypValue;}
               records.forEach((a,i)=>detailRows[i].push(actor337(a.enteredBy,a.enteredByName),actor337(a.updatedBy,a.updatedByName)));
             }
             headers.push('Ban tổ chức','Nhóm tổ chức','Kỳ chốt','Đăng ký/KH','Chốt/đăng ký');
-            detailRows.forEach((row,i)=>{const a=records[i],o=org34(a);row.push(o.bn||'',o.nn||'',v32.event(a.category)?term34(a):'',...(isManagedHn(a.category)?results34(a):['','']))});
-            if(records.some(a=>v32.tv(a.category))){headers.push('Mã TVV tổ chức');records.forEach((a,i)=>detailRows[i].push(v32.tv(a.category)?a.hostCode||a.ownerCode||'':''))}
+            detailRows.forEach((row,i)=>{const a=display43(records[i]),o=org34(a);row.push(o.bn||'',o.nn||'',v32.event(a.category)?term34(a):'',...(isManagedHn(a.category)?results34(a):['','']))});
+            if(records.some(a=>v32.tv(a.category))){headers.push('Mã TVV tổ chức');records.forEach((a,i)=>detailRows[i].push(v32.tv(a.category)?display43(a).hostCode||display43(a).ownerCode||'':''))}
             if(financeAD()&&ledger.allowed()){headers.push('Công ty đầu tư (đ)','Phát sinh (đ)');records.forEach((a,i)=>detailRows[i].push(ledger.info(a)?.total??'',extra34.amount(a)??''))}
+            if(records.some(a=>v32.tv(a.category))){headers.push('Lý do hủy TVNN');records.forEach((a,i)=>detailRows[i].push(cancelText44(a)))}
 
             const detailSheet = XLSX.utils.aoa_to_sheet([headers, ...detailRows]);
             detailSheet['!cols'] = [12, 9, 10, 34, 22, 13, 14, 18, 30, 25, 28, 10, 16, 16, 16, 20, 20, 14, 16, 24, 22, 18, 20, 20, 22, 22, 22, 18, 15, 24].map(wch => ({ wch }));
@@ -8568,7 +8677,7 @@ const movable371=[$('vhnTargetFyp').parentElement,$('vtargetContracts').parentEl
 let ordinary371='';
 function delegated373(c){return (desk337()&&conference337(c))||(!original&&adRegistration373(getCurrentUser(),c))}
 function confirm371(){
- const c=val('actCategory'),box=$('summary371'),actor=getCurrentUser(),a=original;
+ const c=val('actCategory'),box=$('summary371'),actor=getCurrentUser(),a=original?display43(original):null;
  box.replaceChildren();box.hidden=!delegated373(c);
  if(box.hidden)return;
  const code=a?(a.hostCode||a.ownerCode):val('vhost'),h=active().find(p=>p.code===code);
@@ -8583,6 +8692,7 @@ function confirm371(){
   line.textContent=room?'Cấp Phòng':[group,clean(org.banName,'Ban')].filter(Boolean).join(' · ');
  }
  by.textContent='Người thực hiện · '+actor.name+(actor.role==='AD'?' · AD quản lý':' · Thư ký điều hành');
+ if(a?.review43){head.textContent=a.hostCode?'Đề xuất · '+name:'Cần xác minh TVV';line.textContent=[a.nhomName,a.banName,'Chưa xác nhận'].filter(Boolean).join(' · ');by.textContent='Đang đứng tên · '+(original.hostName||original.ownerName||'')+' · Chọn Đổi TVV để sửa'}
  if(!a&&code)line.textContent=[code,line.textContent].filter(Boolean).join(' · ');
  box.append(head,line,by)
 }
@@ -8619,6 +8729,7 @@ function drawUnit(){
  $('vunit').innerHTML='<b>'+esc(u.role==='AD'&&c==='HN BOSS Tuyển dụng'?u.name:c==='HN Phòng'?'Phòng phụ trách · '+u.name:org.banName+(c==='HN Ban'?'':' / '+org.nhomName))+'</b>';
  if(splitHN(c)&&!delegated373(c))$('vunit').textContent=a?[org34(a).nn,org34(a).bn].filter(Boolean).join(' · '):(c==='HN Nhóm'?'Nhóm tổ chức · '+org.nhomName+' — ':'')+'Ban tổ chức · '+org.banName;
  $('vwho').textContent=(tv(c)?'TVV tổ chức · ':'Đầu mối · ')+(a?.hostName||a?.ownerName||u.name)+' · '+(a?.hostCode||a?.ownerCode||u.code);
+ if(a&&display43(a).review43){const d=display43(a);$('vwho').textContent=tvLabel343(a)+' · Dùng Đổi TVV để xác nhận';$('vunit').textContent=[d.nhomName,d.banName].filter(Boolean).join(' / ')}
  if(a?.tv343?.source==='review'&&financeAD()){
   const b=a.tv343.before;
   $('vwho').textContent+=' · AD đã đối chiếu '+docTime(a.tv343.at)+' · Trước đó: '+[b.hostName||b.ownerName,b.nhomName,b.banName].filter(Boolean).join(' / ');
@@ -8755,6 +8866,7 @@ function due(){const a=original||{category:val('actCategory')},t=term34(a);
  if(!stats.hidden){const [r,s]=results34({closedContracts:val('vclosedContracts'),guestCount:val('vguestCount'),hnSignedT5:val('vhnSignedT5')});stats.textContent='Đăng ký/KH '+r+' · Chốt/đăng ký '+s}}
 $('vresults').addEventListener('input',due);
 function load(a){
+ cancel44.abort();
  mealActor3441=!a&&role()==='AD'?getCurrentUser().code:'';mealUnit3441='';
  deskActor337=desk337()?getCurrentUser().code:'';original=a;previous='';dirty=false;oldTitle='';requested=false;
  editUser42=getCurrentUser()?.code; snapshot42=JSON.stringify(a);dlg42.close();
@@ -8776,6 +8888,7 @@ function update(){
  $('host337').textContent=delegated?'Người tổ chức · APM01':'TVV tổ chức';
  $('audit337').textContent=a&&(on||delegated)&&a.enteredBy&&(desk337()||u.role==='AD')?'Người nhập: '+actor337(a.enteredBy,a.enteredByName)+' · Cập nhật: '+actor337(a.updatedBy,a.updatedByName):'';
  $('actions42').hidden=!allowed42(a);
+ $('savedReason44').hidden=!cancelText44(a);$('savedReason44').textContent=cancelText44(a)?'Lý do hủy · '+cancelText44(a):'';
  if(delegated&&!a&&previous!==c)picker337(true);
  if(previous!==c||!delegated||a)mode372();
  if(delegated&&!a&&splitHN(c)){
@@ -8863,6 +8976,7 @@ const windows=new Map();
 
 let editUser42,snapshot42,busy42=false;
 $('audit337').insertAdjacentHTML('afterend','<div id="actions42" hidden style="margin-top:8px"><button type="button" id="switch42" style="padding:10px 12px;background:#004580;color:white;border-radius:9px;min-height:44px">Đổi TVV</button> <button type="button" id="cancel42" style="padding:10px;color:#a21c18;background:white;border:1px solid #edb9b6;border-radius:9px;min-height:44px">Hủy cuộc TVNN</button></div>');
+$('audit337').insertAdjacentHTML('beforebegin','<p id="savedReason44" hidden style="color:#8e3025;overflow-wrap:anywhere"></p>');
 const dlg42=document.createElement('dialog');
 dlg42.style.cssText='margin:auto;width:min(440px,94vw);border-radius:16px;padding:18px;color:#123653;max-height:88dvh;font-size:14px';
 dlg42.innerHTML='<button type="button" style="float:right;padding:6px" id="back42">Đóng ✕</button><b style="font-size:17px">Đổi TVV tổ chức</b><p id="old42" style="margin:12px 0"></p><input type="search" class="hn-input" style="font-size:16px;width:100%;padding:10px;border:1px solid #acbfd1;border-radius:8px" id="search42" aria-label="Tìm trong APM01" placeholder="Tên, mã TVV, Ban hoặc Nhóm"><div id="list42" style="max-height:45dvh;overflow:auto;margin-top:8px"></div>';
@@ -8895,7 +9009,7 @@ function draw42(){
 $('search42').oninput=draw42;
 $('back42').onclick=()=>dlg42.close();
 $('switch42').onclick=()=>{
- try{check42(original);$('old42').textContent='Hiện tại · '+actor337(original.hostCode||original.ownerCode,original.hostName||original.ownerName);$('search42').value='';draw42();dlg42.showModal();$('search42').focus()}catch(e){alert(e.message)}
+ try{check42(original);$('old42').textContent='Hiện tại · '+actor337(original.hostCode||original.ownerCode,original.hostName||original.ownerName);$('search42').value=legacy43(original)?.p?.name||'';draw42();dlg42.showModal();$('search42').focus()}catch(e){alert(e.message)}
 };
 $('cancel42').onclick=()=>commit42(original,null);
 async function commit42(a,p){
@@ -8904,7 +9018,8 @@ async function commit42(a,p){
  try{
   check42(a,p);
   const u=getCurrentUser(),from=actor337(a.hostCode||a.ownerCode,a.hostName||a.ownerName);
-  if(!confirm(a.category+' · '+a.date+' · '+(a.venue||a.title)+'\n'+from+'\n'+(p?'Đổi sang '+describe42(p)+'?\nQuyền xem hồ sơ KH sẽ chuyển theo TVV mới. Nếu đã xuất biên bản, cần xuất lại.':'Hủy cuộc TVNN này? Lịch và hồ sơ vẫn được giữ để tra cứu.')))return;
+  if(p&&!confirm(a.category+' · '+a.date+' · '+(a.venue||a.title)+'\n'+from+'\n'+('Đổi sang '+describe42(p)+'?\nQuyền xem hồ sơ KH sẽ chuyển theo TVV mới. Nếu đã xuất biên bản, cần xuất lại.')))return;
+  const cancellation=p?null:await cancel44.ask(a);if(!p&&!cancellation)return;check42(a,p);
   const at=new Date().toISOString(),v=a.tv343||{},next={...a,updatedAt:at,tv343:{...v,source:v.source||'edit',prior:[...(v.prior||[]),...(v.rev?[v.rev]:[])],rev:crypto.randomUUID(),changes:[...(v.changes||[]),{at,by:u.code,action:p?'host':'cancel',from:a.hostCode||a.ownerCode||'',to:p?.code||''}]}};
   if(p){
    Object.assign(next,unit(null,p),{ownerCode:p.code,ownerName:p.name,ownerRole:p.role,hostCode:p.code,hostName:p.name,teamInvited:p.name,visibilityScope:'PERSONAL'});
@@ -8912,9 +9027,10 @@ async function commit42(a,p){
     const key=await accountVault.open(a.guestSheet,u);
     next.guestSheet={...a.guestSheet,access:await accountVault.share(key,next)};
    }
-  }else next.status='CANCELLED';
+  }else {next.tv343=a.tv343;record44(next,u,cancellation)}
   check42(a,p);
   stamp337(next,a,u);
+  if(p&&!a.enteredBy&&legacy43(a)&&!a.hostCode){next.enteredBy=a.ownerCode;next.enteredByName=a.ownerName||''}
   persist342(activities.find(x=>x.id===a.id),next);
   const file=windows.get(a.id);if(file){file.w.close();windows.delete(a.id)}
   dlg42.close();closeModal();refreshAllViews();rerenderActiveHnTab();
@@ -8941,7 +9057,7 @@ function openFile(id){
  const simple=tv(a.category),inv=active().filter(x=>a.category==='HN Phòng'||(x.banCode===a.banCode&&(a.category!=='HN Nhóm'||a.nhomCode===x.nhomCode)));
  doc.open();doc.write(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hồ sơ · ${esc(a.title)}</title><style>
  *{box-sizing:border-box}body{margin:0;background:#f2f6fa;font:16px/1.5 Arial;color:#163756}main{max-width:960px;margin:auto;padding:16px}header,section,details{background:white;border:1px solid #dce5ee;border-radius:15px;margin:12px 0;padding:16px}header{background:#003b73;color:white;border-top:5px solid #fdb813}h2,p{margin:4px 0}button,input,textarea,select{font:inherit;border:1px solid #bfcedd;border-radius:9px;padding:10px;max-width:100%;min-width:0}button{background:#e7f1fb;color:#004780;font-weight:bold;cursor:pointer;margin:3px}button.main{background:#005bac;color:white}input[type=checkbox]{width:21px;height:21px;vertical-align:middle}summary{cursor:pointer;font-weight:bold}.line{display:grid;grid-template-columns:26px 2fr ${simple?'':'2fr'} 94px 48px;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #e4edf4}.line input,.line select{width:100%}.line input[type=checkbox]{width:20px}#msg{color:#9a4400;font-weight:bold;position:sticky;top:0;background:#fff5da}#bar{position:sticky;bottom:0;background:white;padding:10px;box-shadow:0 -3px 12px #001c4114}table{width:100%;border-collapse:collapse}td,th{border:1px solid #789;padding:6px;text-align:left;overflow-wrap:anywhere}#paper{overflow-wrap:anywhere}small{display:block}.formgrid,.extra{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:8px 0}.extra{grid-column:2/-1}.formgrid input,.formgrid textarea{width:100%;display:block}.formgrid label{font-weight:bold;font-size:15px}.formgrid input,.formgrid textarea{font-weight:400;font-size:16px}@media(max-width:600px){.formgrid,.extra{grid-template-columns:1fr}}section[hidden],div[hidden]{display:none}@media(max-width:600px){main{padding:6px}.line{grid-template-columns:24px 1fr 46px}.line select{grid-column:2}.line label{grid-column:2}.line button{grid-column:3;grid-row:1}section{padding:10px}}@page{size:A4;margin:16mm}@media print{body,main,#paper{background:white;color:black;margin:0;padding:0;border:none}main>*:not(#paper),#paper button{display:none!important}tr{break-inside:avoid}}
- </style><main><header>BẢO VIỆT NHÂN THỌ · HỒ SƠ HỘI NGHỊ<h2>${esc(a.title)}</h2>${esc(a.hostName||a.ownerName)} · ${esc(a.nhomName)} · ${esc(a.banName)}<br>${esc(formatDateVietnam(a.date))} · ${esc(a.time||a.session)} · ${esc(a.venue||a.notes)} ${esc(a.commune)}</header><p id="msg" role="status"></p>
+ </style><main><header>BẢO VIỆT NHÂN THỌ · HỒ SƠ HỘI NGHỊ<h2>${esc(a.title)}</h2>${display43(a).review43?esc(tvLabel343(a))+' · Xác minh trước khi xuất biên bản':esc(a.hostName||a.ownerName)+' · '+esc(a.nhomName)+' · '+esc(a.banName)}<br>${esc(formatDateVietnam(a.date))} · ${esc(a.time||a.session)} · ${esc(a.venue||a.notes)} ${esc(a.commune)}</header><p id="msg" role="status"></p>
  <section id="unlock"><b id="unlockLabel">Đang mở hồ sơ…</b><div id="oldPass" hidden><p>Hồ sơ này đã mã hóa ở bản cũ. Nhập mật khẩu hồ sơ cũ để chuyển sang mở bằng tài khoản.</p><input id="pass" type="password" placeholder="Mật khẩu hồ sơ cũ" autocomplete="off"></div><button id="open" class="main" hidden>Tiếp tục</button></section>
  <div id="work" hidden><details id="importer"><summary>Dán danh sách hoặc nhập Excel</summary><p>Mỗi dòng một khách. Cột đầu là họ tên, cột hai là mã hoặc tên TVV mời. Có thể nhập lại file Excel đã xuất.</p><textarea id="paste" rows="4" style="width:100%"></textarea><button id="append">Thêm danh sách</button><input id="xlsx" type="file" accept=".xlsx,.xls,.csv"></details>
  <section><b id="count"></b><p id="warn"></p><div id="lines"></div><button id="add">+ Thêm khách</button><button id="all">Tích tất cả tham dự</button><div id="byAgent"></div></section>
@@ -9312,7 +9428,7 @@ function openFile(id){
  const n=attend().length;commit({guestSheet:{ct,iv:base(iv),salt,access,...(gift?{giftName:by('fgift').value.trim()}:{}),size:named().length,count:n},guestCount:String(n)});pending=false;summary();msg('Đã lưu trên thiết bị · '+n+' khách tham dự. Xem trạng thái đồng bộ ở lịch chính.')
  }catch(e){msg(e.message)}finally{by('save').disabled=false}
  };
- function exportable(){if(!valid())return false;if(pending){msg('Lưu danh sách trước khi xuất.');return false}return true}
+ function exportable(){if(!valid())return false;if(simple&&(legacy43(live())||live()?.tv343?.rev!==a.tv343?.rev)){msg('Cần xác minh TVV tổ chức và mở lại hồ sơ trước khi xuất biên bản.');return false}if(pending){msg('Lưu danh sách trước khi xuất.');return false}return true}
  by('export').onclick=()=>{if(!exportable())return;if(!window.XLSX)return msg('Chưa tải được thư viện Excel.');const wb=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet([['STT','Họ tên KH','Mã TVV','TVV mời','Nhóm','Tham dự',...(official?['Địa chỉ',meal?'Số điện thoại':'Ghi chú']:[])],...named().map((r,i)=>[i+1,r.name,simple?a.hostCode||a.ownerCode:r.agent,simple?a.hostName||a.ownerName:agentName(r),r.group||inv.find(x=>x.code===r.agent)?.nhom||a.nhomName||'',r.yes?'Có':'Không',...(official?[r.address||'',(meal?r.phone:r.note)||'']:[])])]);sheet['!cols']=[7,32,20,26,28,14,44,22].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,sheet,'Khách hàng');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Hội nghị',live().title],['Ngày',live().date],['Địa điểm',live().venue||''],['Tham dự',attend().length],['FYP '+term34(live())+' (triệu đ)',live().fyp??'']]),'Thông tin');XLSX.writeFile(wb,'Danh_sach_KH_'+id+'.xlsx')};
  by('preview').onclick=()=>{if(!exportable())return;const b=live();by('printable').innerHTML='<center>BẢO VIỆT NHÂN THỌ SƠN LA<h2>BIÊN BẢN TỔ CHỨC '+(simple?'TVNN':'HỘI NGHỊ')+'</h2><small>Mẫu tạm · '+esc(b.category)+'</small></center><h3>'+esc(b.title)+'</h3><p>Người tổ chức: '+esc(b.hostName||b.ownerName)+' · '+esc(b.hostCode||b.ownerCode)+'</p><p>Ban / Nhóm: '+esc(b.banName)+' / '+esc(b.nhomName)+'</p><p>Thời gian: '+esc(b.time||b.session)+' · '+esc(formatDateVietnam(b.date))+'</p><p>Địa điểm: '+esc(b.venue||b.notes)+' · '+esc(b.commune)+'</p>'+(gift?'<p>Quà lựa chọn: '+esc(by('fgift').value||'……………………………')+'</p>':'')+'<p>Khách tham dự: '+attend().length+' · FYP '+term34(b)+': '+(hnHas(b.fyp)?hnNumber(b.fyp)+' triệu đồng':'Chưa cập nhật')+'</p><table><thead><tr><th>STT</th><th>Họ và tên khách hàng</th><th>Ký xác nhận</th></tr></thead><tbody>'+attend().map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td></td></tr>').join('')+'</tbody></table><p style="text-align:right;margin:40px 40px 100px">Người tổ chức (ký, ghi rõ họ tên)</p>';by('paper').hidden=false;by('paper').scrollIntoView()};
  by('back').onclick=()=>by('paper').hidden=true;
